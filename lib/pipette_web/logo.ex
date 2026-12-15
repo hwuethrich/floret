@@ -1,8 +1,5 @@
 defmodule PipetteWeb.Logo do
-  @moduledoc """
-  The landing page builds the Pipette mark from five runnable sketches.
-  Only these literal steps can be opened from a playground link.
-  """
+  @moduledoc "Bundled sketches for bookmarks to the original logo walkthrough."
 
   @header "import Pipette\n\n"
   @drop "drop(86)\n"
@@ -31,56 +28,13 @@ defmodule PipetteWeb.Logo do
   |> in_fan()
   |> spin(every: 60 / value(rpm))
   """
-  @step_seconds 4
-  @steps [
-    {"drop", "Draw a drop", "Start with a violet drop 86 units tall.", "", @drop <> ~s[|> colored("#935fff")]},
-    {"shade", "Add a gradient", "Shift the highlight left to give the drop depth.", @drop, @gradient},
-    {"fan", "Form a flower", "Move the drop off center and fan out six copies.", @drop <> @gradient, @fan},
-    {"spin", "Make it spin", "Turn the flower once every #{@spin_seconds} seconds.", @drop <> @gradient <> @fan, @spin},
-    {"interactive", "Make it interactive", "Adjust the petal count and turns per minute.", "", @controls}
-  ]
+  @shaded @drop <> @gradient
+  @flower @shaded <> @fan
 
-  def steps, do: for({id, title, _, _, _} <- @steps, do: {id, title})
-
-  for {{id, _title, tip, prefix, change}, index} <- Enum.with_index(@steps) do
-    next = @steps |> Enum.at(rem(index + 1, length(@steps))) |> elem(0)
-    suffix = if id == "interactive", do: "\n" <> @drop <> @gradient <> @interactive, else: ""
-    source = String.trim_trailing(@header <> prefix <> change <> suffix)
-    lines = length(String.split(source, "\n"))
-    added = change |> String.trim_trailing() |> String.split("\n") |> length()
-    sketch = Code.string_to_quoted!(source, file: "logo.exs")
-
-    def source(unquote(id)), do: unquote(source)
-    def draw(unquote(id)), do: unquote(sketch)
-
-    def step(unquote(id)) do
-      %{
-        id: unquote(id),
-        next: unquote(next),
-        seconds: unquote(if(id == "interactive", do: @spin_seconds - @step_seconds, else: @step_seconds)),
-        tip: unquote(tip),
-        source: unquote(source),
-        numbers: unquote(Enum.join(1..lines, "\n")),
-        added: unquote(added),
-        offset: unquote(length(String.split(@header <> prefix, "\n")) - 1)
-      }
-    end
-  end
-
+  def source("drop"), do: @header <> @drop <> ~s[|> colored("#935fff")]
+  def source("shade"), do: @header <> String.trim_trailing(@shaded)
+  def source("fan"), do: @header <> String.trim_trailing(@flower)
+  def source("spin"), do: @header <> @flower <> String.trim_trailing(@spin)
+  def source("interactive"), do: @header <> @controls <> "\n" <> @shaded <> String.trim_trailing(@interactive)
   def source(_), do: nil
-
-  @drop_size 114
-  @flower_size 206
-
-  def preview(id, values \\ %{}) do
-    size = if id in ["drop", "shade"], do: @drop_size, else: @flower_size
-
-    Pipette.Slider.collect(values, fn ->
-      id |> draw() |> Pipette.show(background: :transparent, size: {size, size})
-    end)
-  end
-
-  def fan_layout do
-    %{count: @petals, distance: @distance / @flower_size, scale: @drop_size / @flower_size}
-  end
 end

@@ -1,46 +1,40 @@
 defmodule PipetteWeb.HomeLive do
-  @moduledoc "The Pipette flower walkthrough and gallery of editable sketches."
+  @moduledoc "Play with a Pipette sketch before opening the full editor."
   use PipetteWeb, :live_view
 
+  import PipetteWeb.HomeComponents
+
   alias PipetteWeb.Gallery
-  alias PipetteWeb.Logo
+  alias PipetteWeb.GuideLive.Examples
+  alias PipetteWeb.HomeLive.Sketch
+
+  # Only the artwork crosses the bridge. Swimming and pointer movement are local.
+  @swimmers (for {ink, seconds} <- [cyan: 3, hotpink: 2, gold: 4, violet: 3, aquamarine: 5] do
+               ink
+               |> Examples.swimmer(seconds)
+               |> Pipette.show(background: :transparent, view: {-21, -35, 42, 72})
+               |> Pipette.Asobi.to_reel()
+             end)
 
   @impl true
   def mount(_params, _session, socket) do
-    socket =
-      socket
-      |> assign(steps: Logo.steps(), fan: Logo.fan_layout(), revision: 0, gallery: Gallery.sketches())
-      |> show_step("drop")
-
-    {:ok, socket}
+    {:ok,
+     assign(socket,
+       flower: Sketch.flower(),
+       numbers: Sketch.numbers(),
+       swimmers: JSON.encode!(@swimmers),
+       gallery: Gallery.sketches()
+     )}
   end
 
   @impl true
-  def handle_event("step", %{"id" => id}, socket) do
-    if Logo.source(id) do
-      {:noreply, show_step(socket, id)}
-    else
-      {:noreply, socket}
-    end
+  def handle_event("change", %{"demo" => name, "index" => index, "value" => value}, socket)
+      when name in ["flower", "numbers"] do
+    key = if name == "flower", do: :flower, else: :numbers
+    {:noreply, update(socket, key, &Sketch.change(&1, index, value))}
   end
 
-  def handle_event("adjust", %{"revision" => revision, "values" => values}, socket) do
-    if revision == socket.assigns.revision and socket.assigns.sliders != [] and is_map(values) do
-      {:noreply, preview(socket, values)}
-    else
-      {:noreply, socket}
-    end
-  end
-
-  defp show_step(socket, id) do
-    socket
-    |> update(:revision, &(&1 + 1))
-    |> assign(:step, Logo.step(id))
-    |> preview(%{})
-  end
-
-  defp preview(socket, values) do
-    {scene, sliders} = Logo.preview(socket.assigns.step.id, values)
-    assign(socket, scene: scene, sliders: sliders)
+  def handle_event("list", %{"action" => action}, socket) do
+    {:noreply, update(socket, :numbers, &Sketch.rearrange(&1, action))}
   end
 end

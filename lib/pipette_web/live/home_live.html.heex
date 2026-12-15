@@ -1,86 +1,119 @@
 <Layouts.app page={:home}>
   <main class="landing">
-    <section
-      id="logo-walkthrough"
-      aria-label="Build the Pipette logo"
-      phx-hook="LogoWalkthrough"
-      data-step={@step.id}
-      data-next={@step.next}
-      data-seconds={@step.seconds}
-      data-fan={JSON.encode!(@fan)}
-    >
-      <div class="logo-demo">
-        <div class="logo-source" id="logo-source" phx-hook="CodeExample">
-          <div class="file-bar">
-            <h1>logo.exs</h1>
-            <.copy_code_button />
-          </div>
-          <div class="logo-code" style={"--offset: #{@step.offset}lh; --added: #{@step.added}lh"}>
-            <pre aria-hidden="true" class="logo-numbers">{@step.numbers}</pre>
-            <pre><code>{@step.source}</code></pre>
-          </div>
-          <.link class="edit-logo" patch={Router.logo_path(@step.id)}>
-            Edit in playground <.icon name={:arrow} />
-          </.link>
-        </div>
-        <div class="logo-art">
-          <div class="logo-frame">
-            <.sketch_preview
-              id="spinning-logo"
-              picture={@scene}
-              animated={@step.id in ["spin", "interactive"]}
-              controls={false}
-              alt={
-                if @step.id in ["spin", "interactive"],
-                  do: "Violet drops spinning in a flower",
-                  else: @step.tip
-              }
-              width={800}
-              height={800}
-            />
-            <div id="logo-transition" phx-update="ignore" aria-hidden="true"></div>
-            <button id="logo-playback" type="button" phx-update="ignore">Play</button>
-          </div>
-          <p :if={@sliders == []} class="step-tip" aria-live="polite">{@step.tip}</p>
-          <.slider_controls id="logo-controls" sliders={@sliders} revision={@revision} />
-        </div>
+    <section id="flower" class="spread" aria-labelledby="flower-title">
+      <h1 id="flower-title">Grow a <em>flower.</em></h1>
+      <div class="experiment">
+        <.snippet sketch={@flower} />
       </div>
-      <div class="logo-steps" role="group" aria-label="Logo steps">
-        <button
-          :for={{id, label} <- @steps}
-          type="button"
-          phx-click="step"
-          phx-value-id={id}
-          aria-pressed={to_string(@step.id == id)}
-          aria-label={label}
-          title={label}
-        ></button>
+      <div class="flower-art">
+        <svg viewBox="0 0 500 480" class="scribbles" aria-hidden="true">
+          <path
+            transform="translate(4 11) scale(.74)"
+            d="M21 126Q52 124 58 75Q60 122 91 128Q58 130 52 172Q50 130 21 126Z"
+          />
+          <path
+            transform="translate(1 5) scale(.67)"
+            d="M6 67Q24 66 28 42Q28 66 45 69Q26 71 23 91Q23 71 6 67Z"
+          />
+          <path
+            transform="translate(128 97) scale(.72)"
+            d="M406 413Q432 411 439 374Q438 413 465 416Q437 419 433 454Q433 419 406 413Z"
+          />
+          <path
+            transform="translate(135 83) scale(.72)"
+            d="M455 366Q470 365 474 342Q474 363 490 366Q472 369 469 391Q468 369 455 366Z"
+          />
+          <path
+            class="swoop"
+            d="M380 21q41 19 67 54m-38-51q18 9 31 24M94 436q-30-15-49-47m28 51q-18-10-25-24"
+          />
+        </svg>
+        <div
+          id="bloom"
+          phx-update="ignore"
+          phx-hook="Bloom"
+          data-reel={JSON.encode!(Pipette.Asobi.to_reel(@flower.scene))}
+        >
+          <canvas
+            role="img"
+            aria-label="A flower drawn with the code beside it"
+            width="960"
+            height="960"
+          ></canvas>
+          <button type="button" class="motion-toggle">Play</button>
+        </div>
       </div>
     </section>
 
-    <section class="gallery" aria-label="Example sketches">
-      <.link :for={sketch <- @gallery} patch={Router.example_path(sketch.id)}>
-        <img src={sketch.image} alt="" />
-        <span>{sketch.label} <.icon name={:arrow} /></span>
+    <section id="draw-list" class="spread" aria-labelledby="list-title">
+      <h2 id="list-title">Draw a <em>list.</em></h2>
+      <div class="experiment">
+        <p>Change a number. Watch what grows.</p>
+        <.list_controls demo={@numbers} />
+        <.snippet sketch={@numbers} />
+      </div>
+      <div class="list-art">
+        <.sketch_preview
+          id="row"
+          picture={@numbers.scene}
+          alt={"A row drawn from #{Enum.join(tl(@numbers.values), ", ")}"}
+        />
+      </div>
+    </section>
+
+    <section id="sea" aria-labelledby="sea-title">
+      <svg viewBox="0 0 1440 40" preserveAspectRatio="none" class="wave-edge" aria-hidden="true">
+        <path d="M0 20Q90 50 180 20T360 20T540 20T720 20T900 20T1080 20T1260 20T1440 20V40H0Z" />
+      </svg>
+      <h2 id="sea-title">Make a <em>splash.</em></h2>
+      <p>Tap the water to add a jellyfish.</p>
+      <div id="pool" phx-hook="Pool" phx-update="ignore" data-swimmers={@swimmers}>
+        <button type="button" class="water" aria-label="Add a jellyfish">
+          <canvas aria-hidden="true"></canvas>
+        </button>
+        <span class="swimmer-count" role="status"></span>
+        <button type="button" class="motion-toggle">Play</button>
+      </div>
+      <.link class="edit-sketch" patch={Router.example_path("jellyfish")}>
+        See how they swim <.icon name={:arrow} />
       </.link>
     </section>
 
-    <section class="about-pipette" aria-label="About Pipette">
-      <p>
-        Pipette is an Elixir tech demo inspired by <a
-          href="https://asobi.myura.me/"
-          target="_blank"
-          rel="noopener"
-        >Asobi</a>,
-        Hayato1031’s creative coding library for Ruby.
-        The sketches above use Asobi’s animation player.
-      </p>
-      <p>
-        <a href="https://popcorn.swmansion.com/" target="_blank" rel="noopener">Popcorn</a>
-        runs Elixir and
-        <a href="https://hexdocs.pm/phoenix_live_view/" target="_blank" rel="noopener">Phoenix LiveView</a>
-        in your browser. Once the page loads, you can keep drawing offline.
-      </p>
+    <section class="gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Keep <em>playing.</em></h2>
+      <div class="sketches">
+        <article
+          :for={sketch <- @gallery}
+          id={"gallery-#{sketch.id}"}
+          phx-hook="MotionPreview"
+          phx-update="ignore"
+          data-reel={sketch.reel}
+        >
+          <.link patch={Router.example_path(sketch.id)}>
+            <canvas width="640" height="360" aria-hidden="true"></canvas>
+            <span>{sketch.label} <.icon name={:arrow} /></span>
+          </.link>
+          <button type="button" class="motion-toggle">Play</button>
+        </article>
+      </div>
     </section>
   </main>
+  <footer class="about-pipette" aria-label="About Pipette">
+    <h2>About Pipette</h2>
+    <p>
+      Pipette is an experiment in drawing and animating with Elixir.
+      It’s inspired by <a href="https://asobi.myura.me/" target="_blank" rel="noopener">Asobi</a>,
+      Hayato1031’s creative coding library for Ruby, and uses its animation player.
+    </p>
+    <p>
+      <a href="https://popcorn.swmansion.com/" target="_blank" rel="noopener">Popcorn</a>
+      runs Elixir and
+      <a href="https://hexdocs.pm/phoenix_live_view/" target="_blank" rel="noopener">Phoenix LiveView</a>
+      right here in your browser. Once the page loads, you can disconnect and keep drawing.
+    </p>
+    <nav aria-label="Explore Pipette">
+      <.link patch={Router.guide_path()}>Read the guide</.link>
+      <.link patch={Router.playground_path()}>Open playground</.link>
+    </nav>
+  </footer>
 </Layouts.app>

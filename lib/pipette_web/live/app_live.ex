@@ -12,7 +12,8 @@ defmodule PipetteWeb.AppLive do
     page = Router.page(params)
     topic = if page == :guide, do: Map.get(params, "topic", "start"), else: socket.assigns.topic
     # Keep the selected sketch on other pages so Back preserves any edits.
-    playground = if page == :playground, do: Map.take(params, ~w(logo example)), else: socket.assigns.playground
+    playground =
+      if page == :playground, do: Map.take(params, ~w(logo example demo values)), else: socket.assigns.playground
 
     socket =
       socket

@@ -6,6 +6,7 @@ defmodule PipetteWeb.PlaygroundLive do
 
   alias Pipette.Evaluator
   alias PipetteWeb.Gallery
+  alias PipetteWeb.HomeLive.Sketch
   alias PipetteWeb.Logo
   alias PipetteWeb.Playground.Examples
 
@@ -26,7 +27,7 @@ defmodule PipetteWeb.PlaygroundLive do
 
   @impl true
   def update(params, socket) do
-    source = Logo.source(params["logo"]) || Gallery.source(params["example"])
+    source = Sketch.source(params) || Logo.source(params["logo"]) || Gallery.source(params["example"])
 
     cond do
       !socket.assigns[:initialized] ->

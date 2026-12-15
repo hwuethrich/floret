@@ -353,6 +353,10 @@ defmodule PipetteWeb.GuideLive.Examples do
       # Define the example modules once, under this namespace. Opening the
       # chapter never replaces a reader's own Jelly or protocol implementation.
       picture = Pipette.Script.eval(source, __ENV__)
+
+      # The homepage pool uses individual swimmers from the same implementation.
+      def swimmer(color, period), do: Pipette.draw(%__MODULE__.Jelly{color: color, period: period})
+
       def get(unquote(id)), do: {unquote(source), unquote(Macro.escape(picture))}
     else
       sketch = Code.string_to_quoted!(source, file: "guide/#{id}.exs")

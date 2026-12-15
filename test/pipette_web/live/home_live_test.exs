@@ -6,11 +6,11 @@ defmodule PipetteWeb.HomeLiveTest do
   alias PipetteWeb.AppLive
   alias PipetteWeb.Gallery
   alias PipetteWeb.HomeLive
-  alias PipetteWeb.Logo
+  alias PipetteWeb.HomeLive.Sketch
   alias PipetteWeb.PlaygroundLive
   alias PipetteWeb.Router
 
-  test "the root opens the walkthrough without starting an editor" do
+  test "the root opens the interactive sketches without starting an editor" do
     {:ok, socket} = AppLive.mount(%{}, %{}, %Socket{})
     {:noreply, home} = AppLive.handle_params(%{}, "/", socket)
     assert home.assigns.page == :home
@@ -41,57 +41,69 @@ defmodule PipetteWeb.HomeLiveTest do
     end
   end
 
-  test "the walkthrough loops after one full rotation" do
-    {ids, _} = Enum.unzip(Logo.steps())
-    steps = Enum.map(ids, &Logo.step/1)
-    assert Enum.map(steps, & &1.next) == tl(ids) ++ [hd(ids)]
-    assert ids == ~w(drop shade fan spin interactive)
-    assert Enum.map(steps, & &1.seconds) == [4, 4, 4, 4, 8]
-    {interactive, sliders} = Logo.preview("interactive")
-    {spin, []} = Logo.preview("spin")
-    assert [%{name: "petals", value: 6}, %{name: "speed", value: 5}] = sliders
-    assert Asobi.to_reel(interactive) == Asobi.to_reel(spin)
-  end
-
-  test "the interactive example uses the declared sliders and ignores events for earlier steps" do
+  test "the flower starts as the logo, and the code tracks each control" do
     {:ok, home} = HomeLive.mount(%{}, %{}, %Socket{})
-    {:noreply, home} = HomeLive.handle_event("step", %{"id" => "interactive"}, home)
-    params = %{"revision" => home.assigns.revision, "values" => %{"petals" => 9, "speed" => 15}}
-    {:noreply, changed} = HomeLive.handle_event("adjust", params, home)
-    assert ["word", %{"every" => 4.0}, ["group", petals], _] = Asobi.to_reel(changed.assigns.scene)["scene"]
-    assert length(petals) == 9
-    {:noreply, drop} = HomeLive.handle_event("step", %{"id" => "drop"}, changed)
-    assert {:noreply, ^drop} = HomeLive.handle_event("adjust", params, drop)
+    flower = home.assigns.flower
+    reel = Asobi.to_reel(flower.scene)
+    assert [["radial", -9.6, 5, 44, _]] = reel["gradients"]
+    assert ["word", %{"every" => 12}, ["group", petals], _] = reel["scene"]
+    assert length(petals) == 6
+    assert flower.source =~ "drop(86)"
+    assert_round_trip(flower)
+
+    for {index, value} <- [{0, 1}, {0, 2}, {0, 3}, {1, 20}, {2, 75}, {3, 24}, {4, 1}, {5, 3}] do
+      event = %{"demo" => "flower", "index" => index, "value" => value}
+      {:noreply, changed} = HomeLive.handle_event("change", event, home)
+      assert Enum.at(changed.assigns.flower.values, index) == value
+      assert changed.assigns.numbers == home.assigns.numbers
+      assert_round_trip(changed.assigns.flower)
+    end
   end
 
-  test "the visible code reproduces the drawing and round-trips through the editor link" do
-    {:ok, socket} = HomeLive.mount(%{}, %{}, %Socket{})
-    assert socket.assigns.step.id == "drop"
+  test "the same list can be drawn in three ways and resized between two and eight items" do
+    numbers = Sketch.numbers()
+    assert numbers.source =~ "|> draw()"
+    shuffled = Sketch.rearrange(numbers, "shuffle")
+    assert Enum.sort(shuffled.values) == Enum.sort(numbers.values)
+    short = Enum.reduce(1..8, shuffled, fn _, sketch -> Sketch.rearrange(sketch, "remove") end)
+    assert length(tl(short.values)) == 2
+    long = Enum.reduce(1..8, short, fn _, sketch -> Sketch.rearrange(sketch, "add") end)
+    assert length(tl(long.values)) == 8
 
-    for {id, _} <- Logo.steps() do
-      {:noreply, updated} = HomeLive.handle_event("step", %{"id" => id}, socket)
-      step = updated.assigns.step
-      assert step.id == id
-      params = id |> Router.logo_path() |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query()
-      assert Router.page(params) == :playground
-      assert step.source == Logo.source(params["logo"])
-      assert String.starts_with?(step.source, "import Pipette\n\n")
-      assert step.source =~ "drop(86)\n|> colored("
-      result = Pipette.Script.eval(step.source)
-      assert result == Logo.draw(id)
-      assert updated.assigns.scene.picture == result
-      assert step.offset + step.added <= length(String.split(step.source, "\n"))
+    for list <- [numbers, short, long], mode <- 0..2 do
+      sketch = list |> Sketch.change(0, mode) |> Sketch.change(1, 16)
+      assert [^mode, 16 | _] = sketch.values
+      assert_round_trip(sketch)
+    end
+  end
+
+  test "links and controls accept only bounded choices" do
+    for {demo, values} <- [
+          {"flower", "0,86,51,6,12,0;exit()"},
+          {"flower", "0,86,51,9999,12,0"},
+          {"flower", "0,86,51,6,12,-1"},
+          {"numbers", "0,14,nil"},
+          {"numbers", "1,4,3,2,1,1,1,1,1,1"},
+          {"numbers", "0,1,10000"},
+          {"unknown", "0,4,3"}
+        ] do
+      assert is_nil(Sketch.source(%{"demo" => demo, "values" => values}))
     end
 
-    assert {:noreply, ^socket} = HomeLive.handle_event("step", %{"id" => "unknown"}, socket)
-    assert Logo.source("circle(5)") == nil
+    flower = Sketch.flower()
+    assert Sketch.change(flower, 1, 0) == flower
+    assert Sketch.change(flower, -1, 2) == flower
+    assert Sketch.change(flower, 0, "File.read!") == flower
   end
 
-  test "the logo uses six copies of one shaded drop" do
-    reel = "fan" |> Logo.draw() |> Asobi.to_reel()
-    assert length(reel["shapes"]) == 1
-    assert [["radial", -9.6, 5, 44, _]] = reel["gradients"]
-    assert ["group", parts] = reel["scene"]
-    assert length(parts) == 6
+  defp assert_round_trip(sketch) do
+    path = Router.demo_path(sketch)
+    params = URI.decode_query(URI.parse(path).query)
+    {:ok, app} = AppLive.mount(%{}, %{}, %Socket{})
+    {:noreply, page} = AppLive.handle_params(params, path, app)
+    {:ok, editor} = PlaygroundLive.mount(%{}, %{}, %Socket{})
+    {:ok, opened} = PlaygroundLive.update(page.assigns.playground, editor)
+    assert opened.assigns.initial_source == sketch.source
+    assert Pipette.Script.eval(sketch.source) == sketch.scene.picture
   end
 end

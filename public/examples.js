@@ -6,14 +6,14 @@ export const CodeExample = {
     this.el.querySelector(".copy-example").onclick = async event => {
       const status = event.currentTarget.querySelector("[role=status]");
       const code = this.el.querySelector("pre code");
-      const source = code.textContent;
+      const source = this.el.dataset.source ?? code.textContent;
       try {
         await navigator.clipboard.writeText(source);
-        if (code.textContent !== source) return;
+        if ((this.el.dataset.source ?? code.textContent) !== source) return;
         status.textContent = "Copied";
       } catch {
         // Browsers can deny clipboard access. Leave the code selected for manual copying.
-        if (code.textContent !== source) return;
+        if ((this.el.dataset.source ?? code.textContent) !== source) return;
         window.getSelection().selectAllChildren(code);
         status.textContent = "Code selected";
       }
