@@ -51,26 +51,34 @@ defmodule PipetteWeb.HomeComponents do
     ~H"""
     <button
       type="button"
-      class={if @part[:colors], do: "ink-sample", else: "shape-name"}
-      style={
-        if @part[:colors],
-          do: "--ink: radial-gradient(circle at 36% 25%, #{Enum.join(@part.colors, ",")})"
-      }
+      class={if @part[:colors], do: "gradient-choice", else: "shape-name"}
       data-index={@part.index}
       data-next={rem(Enum.at(@sketch.values, @part.index) + 1, @part.max + 1)}
-      title={@part.label <> " · " <> @part.text}
-      aria-label={@part.label}
-    >{@part.text}</button>
+      title={@part.label}
+      aria-label={
+        if @part[:colors],
+          do: "Change gradient, currently #{Enum.join(@part.colors, " to ")}",
+          else: @part.label
+      }
+    ><.palette :if={@part[:colors]} colors={@part.colors} />{@part[:text]}</button>
     """
   end
 
   defp part(assigns) do
     ~H"""
-    <span
-      class="ink-sample"
-      style={"--ink: linear-gradient(90deg, #{Enum.join(@part.colors, ",")})"}
-      title={@part.text}
-    >{@part.text}</span>
+    <.palette colors={@part.colors} />
+    """
+  end
+
+  defp palette(assigns) do
+    ~H"""
+    <span class="palette">[<span class="palette-inks"><.ink :for={{color, i} <- Enum.with_index(@colors)} color={color} index={i} /></span>]</span>
+    """
+  end
+
+  defp ink(assigns) do
+    ~H"""
+    {if @index > 0, do: ", "}<span class="named-ink" style={"--ink: #{@color}"}>{inspect(@color)}</span>
     """
   end
 

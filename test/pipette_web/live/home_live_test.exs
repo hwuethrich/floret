@@ -51,7 +51,7 @@ defmodule PipetteWeb.HomeLiveTest do
     end
   end
 
-  test "the flower starts as the logo, and the code tracks each control" do
+  test "the flower starts with six drops and the code tracks each control" do
     {:ok, home} = HomeLive.mount(%{}, %{}, %Socket{})
     flower = home.assigns.flower
     reel = Asobi.to_reel(flower.scene)
@@ -59,6 +59,7 @@ defmodule PipetteWeb.HomeLiveTest do
     assert ["word", %{"every" => 12}, ["group", petals], _] = reel["scene"]
     assert length(petals) == 6
     assert flower.source =~ "drop(86)"
+    assert flower.source =~ "[:lavender, :blueviolet]"
     assert_round_trip(flower)
 
     for {index, value} <- [{0, 1}, {0, 2}, {0, 3}, {1, 20}, {2, 75}, {3, 24}, {4, 1}, {5, 3}] do

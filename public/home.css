@@ -140,20 +140,37 @@ html:has(#home-page:not([hidden])) {
   font: 600 1.09em/1.4 "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
   color: var(--violet);
 }
-.snippet .ink-sample {
+/* Every color is an Elixir atom. The dot previews its CSS value. */
+.palette { color: #433553; }
+.named-ink { white-space: nowrap; }
+.named-ink::before {
+  content: "";
   display: inline-block;
-  width: 2.8em;
-  height: 1em;
-  min-height: 0;
-  vertical-align: -.12em;
+  width: .68em;
+  height: .68em;
+  margin-right: .16em;
+  vertical-align: .02em;
+  border-radius: 50%;
   background: var(--ink);
-  color: transparent;
-  overflow: hidden;
-  border-radius: 2em;
-  padding: 0;
-  font: inherit;
+  box-shadow: inset 0 0 0 1px #30214024;
 }
-button.ink-sample:hover { outline: 2px solid #bfaaf7; outline-offset: 2px; }
+.gradient-choice {
+  display: inline-block;
+  padding: .04em .24em;
+  min-height: 0;
+  font: inherit;
+  line-height: 1.32;
+  border-radius: .3em;
+  background: #ece5ff;
+}
+.gradient-choice:hover { background: #dfd3ff; }
+.gradient-choice::after {
+  content: "↻";
+  display: inline-block;
+  color: #5d36bb;
+  margin-left: .3em;
+  font-weight: 600;
+}
 .code-actions { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
 .code-actions .copy-example { position: relative; top: auto; right: auto; flex-direction: row; }
 .code-actions .copy-example span { background: none; }
@@ -193,7 +210,9 @@ button.ink-sample:hover { outline: 2px solid #bfaaf7; outline-offset: 2px; }
 #code-numbers code { font-size: clamp(15px, 3.85cqi, 18px); min-height: 7em; white-space: pre-wrap; }
 #code-numbers .scrub { background: #ffdfa1; color: #763905; }
 #code-numbers .scrub:hover { background: #ffc767; }
-#code-numbers .ink-sample { width: 5em; }
+#code-numbers .palette { color: #663a35; }
+#code-numbers .palette-inks { display: block; padding-left: 2ch; text-wrap: balance; }
+#code-flower code { line-height: 1.6; font-size: min(4.4cqi, 19px); }
 
 #sea {
   position: relative;
@@ -313,6 +332,7 @@ button.ink-sample:hover { outline: 2px solid #bfaaf7; outline-offset: 2px; }
   .flower-art .motion-toggle { right: -5%; width: 32px; height: 32px; }
   .experiment { width: min(100%, 424px); }
   #code-flower { margin-top: 0; }
+  #code-flower code { font-size: min(4.85cqi, 18px); }
   .snippet code { font-size: min(5.1cqi, 19px); line-height: 1.8; }
   #draw-list { padding: 60px 0 88px; }
   .list-art { width: min(100%, 450px); height: 144px; display: grid; align-items: center; }

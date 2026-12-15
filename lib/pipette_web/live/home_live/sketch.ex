@@ -7,13 +7,14 @@ defmodule PipetteWeb.HomeLive.Sketch do
   import Pipette
 
   @shapes [:drop, :heart, :triangle, :square]
-  @inks [
-    ["#d1b6ff", "#935fff", "#5424c2"],
-    ["#ffe69c", "#ff9174", "#e92b58"],
-    ["#b6ffe9", "#3ad2c3", "#0c609d"],
-    ["#fff5ad", "#ffc22f", "#f56716"]
+  @gradients [
+    [:lavender, :blueviolet],
+    [:gold, :crimson],
+    [:aqua, :teal],
+    [:ivory, :orange]
   ]
-  @colors ["#7045dc", "#ff7549", "#ffbd10", "#179f88", "#ff8fb2", "#4586e6", "#ed5436", "#8157e0"]
+  @gradient_indices 0..(length(@gradients) - 1)
+  @colors [:slateblue, :coral, :orange, :seagreen, :hotpink, :royalblue, :tomato, :indigo]
 
   def flower, do: build("flower", [0, 86, 51, 6, 12, 0])
   def numbers, do: build("numbers", [0, 4, 9, 6, 13, 5, 8])
@@ -49,9 +50,9 @@ defmodule PipetteWeb.HomeLive.Sketch do
 
   defp build("flower", [shape, size, distance, count, seconds, ink] = values)
        when shape in 0..3 and size in 20..100 and distance in 10..75 and count in 2..24 and seconds in 1..30 and
-              ink in 0..3 do
+              ink in @gradient_indices do
     form = Enum.at(@shapes, shape)
-    colors = Enum.at(@inks, ink)
+    colors = Enum.at(@gradients, ink)
     light = {-9.6, 5, 44}
 
     picture =
@@ -68,9 +69,9 @@ defmodule PipetteWeb.HomeLive.Sketch do
       %{index: 0, text: Atom.to_string(form), label: "Change shape", max: 3},
       "(",
       number(1, "Size", size, 20..100),
-      ")\n|> colored(",
-      %{index: 5, text: "#{inspect(colors)}, around: #{inspect(light)}", label: "Change color", max: 3, colors: colors},
-      ")\n|> move(down: ",
+      ")\n|> colored(\n  ",
+      %{index: 5, label: "Change gradient", max: @gradient_indices.last, colors: colors},
+      ",\n  around: #{inspect(light)}\n)\n|> move(down: ",
       number(2, "Distance", distance, 10..75),
       ")\n|> repeat(",
       number(3, "Petals", count, 2..24),
@@ -79,7 +80,7 @@ defmodule PipetteWeb.HomeLive.Sketch do
       ")"
     ]
 
-    # Keep the initial logo large while allowing wide shapes to grow outwards.
+    # Keep the initial flower large while allowing wide shapes to grow outwards.
     edge = max(206, ceil(2 * (distance + size * 0.72)))
     scene = show(picture, background: :transparent, size: {edge, edge})
     snippet("flower", values, parts, scene)
@@ -107,7 +108,7 @@ defmodule PipetteWeb.HomeLive.Sketch do
 
       parts =
         ["["] ++
-          Enum.intersperse(items, ", ") ++ ["]\n|> #{code}\n|> colored(", %{text: inspect(palette), colors: palette}, ")"]
+          Enum.intersperse(items, ", ") ++ ["]\n|> #{code}\n|> colored(", %{colors: palette}, ")"]
 
       scene = picture |> colored(palette) |> show(margin: 0.5, background: :transparent)
       snippet("numbers", choices, parts, scene)
@@ -123,6 +124,7 @@ defmodule PipetteWeb.HomeLive.Sketch do
   defp snippet(name, values, parts, scene) do
     code =
       Enum.map_join(parts, fn
+        %{colors: colors} -> inspect(colors)
         %{text: text} -> text
         text -> text
       end)

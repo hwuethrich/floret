@@ -62,9 +62,10 @@ export async function checkHome(page, url) {
   await page.waitForFunction(() => document.querySelector("#flower").getBoundingClientRect().top < 2 && window.scrollY < 200);
   assert.equal(await petals.getAttribute("aria-valuenow"), "10");
   await home.getByRole("button", { name: "Change shape" }).click();
-  await home.getByRole("button", { name: "Change color" }).click();
-  await page.waitForFunction(() => document.querySelector("#code-flower").dataset.source.includes("#ffe69c"));
+  await home.getByRole("button", { name: /Change gradient/ }).click();
+  await page.waitForFunction(() => document.querySelector("#code-flower").dataset.source.includes("[:gold, :crimson]"));
   const flower = await home.locator("code").textContent();
+  assert.equal(await home.locator(".gradient-choice").innerText(), "[:gold, :crimson]");
   assert.match(flower, /heart\(86\)/);
   assert.match(flower, /repeat\(10\)/);
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
@@ -90,6 +91,7 @@ export async function checkHome(page, url) {
   assert.equal(await home.locator("code").textContent(), flower);
 
   const list = page.locator("#draw-list");
+  assert.match(await list.locator(".palette").innerText(), /:slateblue, :coral, :orange/);
   const original = await list.locator("img").getAttribute("src");
   await list.getByRole("slider", { name: "Number 1" }).press("End");
   await page.waitForFunction(src => document.querySelector("#draw-list img").src !== src, original);
