@@ -28,7 +28,7 @@ export async function checkHome(page, url) {
 
   const drawings = new Set();
   for (const [id, line] of [
-    ["drop", "|> drop()"], ["shade", "around: {-9.6, 5, 44}"],
+    ["drop", "drop(86)"], ["shade", "around: {-9.6, 5, 44}"],
     ["fan", "|> repeat(6)\n|> in_fan()"], ["spin", "|> spin(every: 12)"]
   ]) {
     await choose(id);

@@ -52,8 +52,7 @@ Use `move(10, -5)` or `move(right: 10, up: 5)`, `rotate(30, around: :bottom)`, `
 ```elixir
 import Pipette
 
-30
-|> petal(12)
+petal(30, 12)
 |> repeat(12)
 |> in_fan()
 |> colored([:purple, :cyan])

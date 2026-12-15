@@ -18,8 +18,7 @@ history =
   end
 
 bar = fn n ->
-  5
-  |> rect(n * 4)
+  rect(5, n * 4)
   |> colored(hsl(n * 11 + 170, 85, 62))
 end
 

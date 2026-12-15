@@ -5,7 +5,7 @@ indigo = "#1f3a68"
 
 circles =
   for radius <- [20, 15, 10, 5] do
-    radius |> circle() |> stroke(indigo, width: 1.6)
+    circle(radius) |> stroke(indigo, width: 1.6)
   end
 
 crest = group(circles)

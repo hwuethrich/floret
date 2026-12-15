@@ -9,13 +9,11 @@ end
 defimpl Pipette.ToArt, for: Planet do
   def to_art(p, _opts) do
     path =
-      p.distance
-      |> circle()
+      circle(p.distance)
       |> outlined("#414b7c", width: 0.45)
 
     planet =
-      p.size
-      |> circle()
+      circle(p.size)
       |> colored(p.color)
       |> orbit(radius: p.distance, every: p.year)
       |> trail(30, gap: 0.02)
@@ -26,8 +24,7 @@ defimpl Pipette.ToArt, for: Planet do
 end
 
 sun =
-  8
-  |> circle()
+  circle(8)
   |> colored([:white, :gold], around: true)
   |> glowing(9)
 

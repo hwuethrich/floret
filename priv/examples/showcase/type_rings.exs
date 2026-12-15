@@ -21,7 +21,7 @@ show(
   [
     [outer, inner] |> colored(ink) |> spin(every: 12),
     middle |> colored(red) |> spin(every: 12, clockwise: false),
-    18 |> heart() |> colored(red) |> pulse(to: 1.15, every: 2)
+    heart(18) |> colored(red) |> pulse(to: 1.15, every: 2)
   ],
   background: paper,
   grain: 0.08

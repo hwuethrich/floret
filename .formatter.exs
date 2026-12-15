@@ -2,9 +2,9 @@
 [
   import_deps: [:phoenix],
   plugins: [Phoenix.LiveView.HTMLFormatter, Styler],
+  subdirectories: ["priv/examples"],
   inputs: [
     "{mix,.formatter}.exs",
-    "{config,lib,test}/**/*.{ex,exs,heex}",
-    "priv/examples/**/*.exs"
+    "{config,lib,test}/**/*.{ex,exs,heex}"
   ]
 ]

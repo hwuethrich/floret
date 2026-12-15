@@ -5,10 +5,7 @@ defmodule PipetteWeb.Logo do
   """
 
   @header "import Pipette\n\n"
-  @drop """
-  86
-  |> drop()
-  """
+  @drop "drop(86)\n"
   @gradient """
   |> colored(
     ["#d1b6ff", "#935fff", "#5424c2"],

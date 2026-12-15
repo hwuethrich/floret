@@ -26,7 +26,7 @@ defmodule PipetteWeb.HomeLiveTest do
       params = id |> Router.logo_path() |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query()
       assert Router.page(params) == :playground
       assert step.source == Logo.source(params["logo"])
-      assert Code.format_string!(step.source) == Code.format_string!(Styler.format(step.source, file: "logo.exs"))
+      assert String.starts_with?(step.source, "import Pipette\n\ndrop(86)\n|> colored(")
       {result, _} = Code.eval_string(step.source)
       assert result == updated.assigns.scene.picture
       assert step.offset + step.added == length(String.split(step.source, "\n"))

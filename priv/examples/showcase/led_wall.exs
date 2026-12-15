@@ -2,8 +2,7 @@ import Pipette
 
 # Sample one light curve for the entire wall.
 led =
-  2.8
-  |> circle()
+  circle(2.8)
   |> animate(2, fn dot, t ->
     wave = (1 + :math.cos(2 * :math.pi() * t)) / 2
     opacity(dot, 0.07 + 0.93 * wave ** 6)

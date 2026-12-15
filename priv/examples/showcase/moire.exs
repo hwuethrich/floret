@@ -3,7 +3,7 @@ import Pipette
 # The two sets of rings are identical.
 circles =
   for i <- 1..56 do
-    (6 * i) |> circle() |> outlined(width: 2.4)
+    circle(6 * i) |> outlined(width: 2.4)
   end
 
 rings = group(circles)

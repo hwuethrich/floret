@@ -5,8 +5,7 @@ inner_stars =
   for i <- 1..1100 do
     lightness = 80 - i * 0.02
 
-    (1.9 - i * 0.001)
-    |> circle()
+    circle(1.9 - i * 0.001)
     |> colored(hsl(50 - i * 0.12, 95, lightness))
   end
 
@@ -21,8 +20,7 @@ disc =
   |> spin(every: 8)
 
 stars =
-  0.6
-  |> circle()
+  circle(0.6)
   |> repeat(500)
   |> in_spiral(spacing: 11)
   |> fade(to: 0, every: 2)

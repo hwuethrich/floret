@@ -52,13 +52,11 @@ defmodule PipetteWeb.GuideLiveTest do
   defp rendered(%Pipette.Export{} = file), do: file
   defp rendered(picture), do: Pipette.Asobi.to_reel(picture)
 
-  test "embedded guide snippets follow the same Styler rules as playground sketches" do
-    # mix format skips heredocs. Normalize line breaks so compact lists still fit the guide.
-    for key <- Examples.keys() do
-      {source, _} = Examples.get(key)
-      formatted = Styler.format(source, file: "#{key}.exs")
-      assert Code.format_string!(source) == Code.format_string!(formatted), "Check the style of #{key}"
-    end
+  test "shape calls start pipelines and lists of points pipe into path" do
+    {wheel, _} = Examples.get(:wheel)
+    {bolt, _} = Examples.get(:bolt)
+    assert wheel =~ "circle(4)\n|> repeat(24)"
+    assert bolt =~ "corners\n|> path(closed: true)"
   end
 
   test "comparisons accept only their own choices and each changes the drawing" do

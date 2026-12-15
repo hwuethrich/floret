@@ -45,7 +45,7 @@ Mix tracks each example as an external resource. Compilation embeds the source a
 
 ## Build and test
 
-Run `mix format` to apply Styler to Elixir source, tests and examples. Phoenix's HTML formatter handles HEEx templates. Start a pipeline with its input, as in `corners |> path(closed: true) |> colored(:gold)`. Keep standalone calls such as `to_art([1, 2, 3])` direct. The guide tests check the snippets inside heredocs because `mix format` skips their contents.
+Run `mix format` to apply Styler to the application and tests. Phoenix's HTML formatter handles HEEx templates. The playground sketches use [Elixir's standard formatter](../priv/examples/.formatter.exs) so shape constructors keep their arguments, as in `drop(86) |> colored(:violet)`. Start data pipelines with the input, as in `corners |> path(closed: true) |> colored(:gold)`. The guide and home tests also check examples embedded in strings.
 
 Run these checks from the repository root after `mix deps.get`.
 
