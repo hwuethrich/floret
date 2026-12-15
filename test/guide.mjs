@@ -17,8 +17,8 @@ export async function checkGuide(page) {
   await page.click("#guide");
   await page.waitForSelector("#guide-content");
   assert.equal(new URL(page.url()).search, "?page=guide");
-  assert.equal(await page.locator("#guide-view-host").getAttribute("data-pop-view"), "PipetteWeb.GuideLive");
-  assert.equal(await page.title(), "Guide · Pipette");
+  assert.equal(await page.locator("#guide-view-host").getAttribute("data-pop-view"), "FloretWeb.GuideLive");
+  assert.equal(await page.title(), "Guide · Floret");
   assert.ok(await source.isHidden());
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   await page.keyboard.press("Control+Enter");
@@ -36,7 +36,7 @@ export async function checkGuide(page) {
     return el.querySelector(".example-preview").getBoundingClientRect().top > code.bottom;
   }));
   const copied = await copyExample(page, flower);
-  assert.match(copied, /^import Pipette\n\npetal\(34, 12\)\n\|> repeat\(9\)/);
+  assert.match(copied, /^import Floret\n\npetal\(34, 12\)\n\|> repeat\(9\)/);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.click('.chapters [href*="topic=motion"]');
@@ -200,7 +200,7 @@ export async function checkGuideEntry(page, url, checkReady) {
     await previews.evaluateAll(images => Promise.all(images.map(img => img.decode())));
     assert.ok(await page.locator(".guide-example").evaluateAll(examples => examples.every(el => {
       const code = el.querySelector("pre");
-      return code.textContent.startsWith("import Pipette\n\n") && code.querySelector(".function") &&
+      return code.textContent.startsWith("import Floret\n\n") && code.querySelector(".function") &&
         code.getBoundingClientRect().right <= el.querySelector(".example-preview").getBoundingClientRect().left;
     })));
     if (topic === "inputs") await checkInputs(page);

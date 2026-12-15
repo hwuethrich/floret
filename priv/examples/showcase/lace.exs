@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 # Offset each fold by a twelfth of a cycle.
 fold = fn ellipse, count, angle ->

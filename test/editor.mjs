@@ -7,19 +7,19 @@ export async function checkEditor(page) {
   const list = page.locator("#functions");
   const docs = page.locator("#function-doc");
   const selected = list.locator('[aria-selected="true"]');
-  const header = "import Pipette\n\n";
+  const header = "import Floret\n\n";
   const type = text => source.pressSequentially(text);
 
   const ellipse = await page.locator("#highlight .function").first().boundingBox();
   await page.mouse.move(ellipse.x + 6, ellipse.y + 5);
   await docs.waitFor();
-  assert.match(await docs.innerText(), /Pipette\.ellipse.*\nDraw an ellipse/);
+  assert.match(await docs.innerText(), /Floret\.ellipse.*\nDraw an ellipse/);
   await page.mouse.move(0, 0);
 
   await source.fill(header);
   await type("cir");
   assert.match(await selected.innerText(), /^circle/);
-  assert.match(await docs.innerText(), /Pipette\.circle\(radius.*10\)/);
+  assert.match(await docs.innerText(), /Floret\.circle\(radius.*10\)/);
   assert.equal(await source.getAttribute("aria-activedescendant"), await selected.getAttribute("id"));
   await source.press("Tab");
   assert.equal(await source.inputValue(), header + "circle()");
@@ -33,7 +33,7 @@ export async function checkEditor(page) {
   assert.match(await selected.innerText(), /^spin/);
   assert.match(await docs.innerText(), /clockwise: false/);
   await source.press("ArrowDown");
-  assert.match(await docs.innerText(), /Pipette\.space/);
+  assert.match(await docs.innerText(), /Floret\.space/);
   await source.press("ArrowUp");
   await source.press("Enter");
   await type("every: 3)");
@@ -41,7 +41,7 @@ export async function checkEditor(page) {
   assert.equal(await popup.isVisible(), false);
   await source.press("ArrowLeft");
   await source.press("Control+Shift+Space");
-  assert.match(await docs.innerText(), /Pipette\.spin/);
+  assert.match(await docs.innerText(), /Floret\.spin/);
   await source.press("Escape");
   assert.equal(await popup.isVisible(), false);
 
@@ -56,12 +56,12 @@ export async function checkEditor(page) {
   await type("&1))");
   assert.equal(await source.inputValue(), header + "1..4 |> Enum.map(&circle(&1))");
 
-  await source.fill("Pipette.cir(25)");
-  await source.evaluate(el => el.setSelectionRange(11, 11));
+  await source.fill("Floret.cir(25)");
+  await source.evaluate((el, cursor) => el.setSelectionRange(cursor, cursor), "Floret.cir".length);
   await source.press("Control+Space");
   await source.press("Enter");
-  assert.equal(await source.inputValue(), "Pipette.circle(25)");
-  assert.equal(await source.evaluate(el => el.selectionStart), "Pipette.circle(".length);
+  assert.equal(await source.inputValue(), "Floret.circle(25)");
+  assert.equal(await source.evaluate(el => el.selectionStart), "Floret.circle(".length);
 
   for (const literal of ['# cir', '"cir', ':cir', 'unknown.cir']) {
     await source.fill(header + literal);

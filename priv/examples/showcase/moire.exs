@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 # The two sets of rings are identical.
 circles =

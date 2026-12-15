@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 petals = slider(:petals, 3..16, default: 8)
 hue = value(slider(:hue, 0..360, default: 265))

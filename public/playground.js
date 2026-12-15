@@ -1,7 +1,7 @@
 import { mountEditor } from "./editor.js";
 import { mountPlayer } from "./player.js";
 
-const recoveryKey = "pipette:reset:" + location.pathname;
+const recoveryKey = "floret:reset:" + location.pathname;
 let firstMount = true;
 
 function recover() {
@@ -59,11 +59,11 @@ export const Playground = {
     const { loadExample, snapshot } = mountEditor(source, this.controls.signal, saved?.draft);
     bindControls(run, this.controls.signal, this.js());
     this.player = mountPlayer(this.el.querySelector("#preview"));
-    this.handleEvent("pipette:example", ({ source }) => {
+    this.handleEvent("floret:example", ({ source }) => {
       loadExample(source);
       run.click();
     });
-    this.handleEvent("pipette:render", result => {
+    this.handleEvent("floret:render", result => {
       try {
         this.player.present(result);
       } catch (error) {

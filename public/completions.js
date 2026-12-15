@@ -11,7 +11,7 @@ const modules = new Map(Object.entries(index).map(([module, functions]) => [
 
 function functions(module) {
   if (module) return modules.get(module) ?? [];
-  return [...modules.get("Pipette"), ...modules.get("Kernel")];
+  return [...modules.get("Floret"), ...modules.get("Kernel")];
 }
 
 // An unqualified identifier, a remote call (including :math) or a blank
@@ -42,8 +42,8 @@ export function complete(code, pos, manual = false) {
 
 export function insertion(code, token, entry) {
   const { start, end, module, piped } = token;
-  const qualify = !module && entry.module === "Pipette" && !/\bimport\s+Pipette\b/.test(code);
-  const name = (qualify ? "Pipette." : "") + entry.name;
+  const qualify = !module && entry.module === "Floret" && !/\bimport\s+Floret\b/.test(code);
+  const name = (qualify ? "Floret." : "") + entry.name;
   const existing = code[end] === "(";
   const capture = code[end] === "/";
   const args = entry.docs.some(({ signature }) =>

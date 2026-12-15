@@ -1,0 +1,27 @@
+<header id={@masthead_id} class="masthead" phx-update="ignore">
+  <.link patch={Router.home_path()} class="wordmark" aria-label="Floret home">
+    <img src={mark()} width="36" height="36" alt="" />Floret
+  </.link>
+  <span :if={@page != :home} class="subtitle">Elixir playground</span>
+  <nav aria-label="Floret">
+    {render_slot(@actions)}
+    <.link :if={@page == :home} class="guide-link" patch={Router.guide_path()}>
+      Guide
+    </.link>
+    <.link :if={@page == :home} class="launch-link" patch={Router.playground_path()}>
+      Open playground <.icon name={:arrow} />
+    </.link>
+    <.link :if={@page == :playground} id="guide" class="page-link" patch={Router.guide_path()}>
+      <.icon name={:book} /> Guide
+    </.link>
+    <.link
+      :if={@page == :guide}
+      id="back-to-playground"
+      class="page-link"
+      patch={Router.playground_path()}
+    >
+      <.icon name={:back} /> Playground
+    </.link>
+  </nav>
+</header>
+{render_slot(@inner_block)}

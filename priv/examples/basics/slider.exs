@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 # Hover over the preview to reveal the slider.
 heart(24)

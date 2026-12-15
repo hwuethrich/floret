@@ -1,6 +1,6 @@
-import Pipette
+import Floret
 
-"Pipette"
+"Floret"
 |> String.graphemes()
 |> Enum.map(&text(&1, size: 26))
 |> in_row(gap: 1)

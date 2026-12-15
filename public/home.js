@@ -93,7 +93,7 @@ export const Pool = {
     const canvas = water.querySelector("canvas");
     const ctx = canvas.getContext("2d");
     const status = this.el.querySelector("[role=status]");
-    // Each skin is the guide's real Pipette drawing. Reuse five small canvases
+    // Each skin is the guide's real Floret drawing. Reuse five small canvases
     // even when the visitor fills the pool with swimmers.
     const skins = JSON.parse(this.el.dataset.swimmers).map(reel => {
       const sprite = document.createElement("canvas");

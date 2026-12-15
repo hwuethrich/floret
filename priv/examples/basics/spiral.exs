@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 1..100
 |> Enum.map(&(:math.sin(&1 / 10) * 20 + 25))

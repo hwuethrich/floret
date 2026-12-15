@@ -1,6 +1,6 @@
-# Pipette drawing reference
+# Floret drawing reference
 
-Use `import Pipette` in the editor. Return a picture, a list of pictures layered back to front, a scene or a file prepared with `save/2`. Each call produces a new value. The origin is the canvas center by default, x increases rightward, y increases downward and positive angles turn clockwise in degrees.
+Use `import Floret` in the editor. Return a picture, a list of pictures layered back to front, a scene or a file prepared with `save/2`. Each call produces a new value. The origin is the canvas center by default, x increases rightward, y increases downward and positive angles turn clockwise in degrees.
 
 ## Data and composition
 
@@ -19,7 +19,7 @@ Use `import Pipette` in the editor. Return a picture, a list of pictures layered
 
 Use a comprehension to create different shapes from scratch. For example, `for r <- 1..8, do: circle(r)` builds eight discs. [LED wall](priv/examples/showcase/led_wall.exs) uses two generators to set a delay for each row and column. [Spiral galaxy](priv/examples/showcase/galaxy.exs) uses `i / count` to compute each star’s position in the sequence after layout.
 
-Define your struct in a top-level `defmodule`, then implement `Pipette.Drawable.draw/1` for it. In the same sketch you can use `%Jelly{}` for the defaults or `%Jelly{color: :gold, period: 4}` to override them. Elixir checks the field names as it compiles the sketch. See [Planetary orbits](priv/examples/showcase/orbits.exs) for a complete example.
+Define your struct in a top-level `defmodule`, then implement `Floret.Drawable.draw/1` for it. In the same sketch you can use `%Jelly{}` for the defaults or `%Jelly{color: :gold, period: 4}` to override them. Elixir checks the field names as it compiles the sketch. See [Planetary orbits](priv/examples/showcase/orbits.exs) for a complete example.
 
 ## Shapes
 
@@ -54,7 +54,7 @@ Use `move(10, -5)` or `move(right: 10, up: 5)`, `rotate(30, around: :bottom)`, `
 ## Motion
 
 ```elixir
-import Pipette
+import Floret
 
 petal(30, 12)
 |> repeat(12)
@@ -77,7 +77,7 @@ Named motions take `every:` in seconds or `beats:` with optional `bpm:` (default
 `mouse(:x)`, `mouse(:y)`, `key("a")`, `toggle("space")` and `slider(:twist)` each describe an input. Use `by/2` after a motion to control its position live, or pass an input to a screen effect. Here one slider controls two things.
 
 ```elixir
-import Pipette
+import Floret
 
 twist = slider(:twist)
 
@@ -94,7 +94,7 @@ Hover over the preview to see the player slider. The player uses its position fr
 Use `value/1` when you need a number in Elixir. Only sliders have a numeric value during evaluation. The pointer, keyboard and audio inputs update during playback.
 
 ```elixir
-import Pipette
+import Floret
 
 petals = slider(:petals, 3..16, default: 6)
 hue = slider(:hue, 0..360, default: 265)
@@ -143,4 +143,4 @@ Layout collections are limited to 10,000 items. Repeat accepts 2–10,000 copies
 | `by(:mouse_x)` or `by(:slider, :size)` after a motion | `by(mouse(:x))` or `by(slider(:size))` |
 | `repeat(pic, slider(:count, 1..10))` | `count = slider(:count, 1..10)` then `repeat(pic, value(count))` |
 
-For custom structs, change the protocol from `Pipette.ToArt` to `Pipette.Drawable` and implement `draw(value)`. To turn a nested list into a grid, flatten one level with `Enum.concat/1` and choose the column count with `in_grid/2`.
+For custom structs, implement `Floret.Drawable` with `draw(value)`. To turn a nested list into a grid, flatten one level with `Enum.concat/1` and choose the column count with `in_grid/2`.

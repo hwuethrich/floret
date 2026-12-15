@@ -1,10 +1,10 @@
-defmodule Pipette.EvaluatorTest do
+defmodule Floret.EvaluatorTest do
   use ExUnit.Case
 
-  alias Pipette.Evaluator
+  alias Floret.Evaluator
 
   @source """
-  import Pipette
+  import Floret
   n = Enum.sum([5, 7])
   ellipse(12, 38) |> move(0, -45) |> repeat(n) |> in_fan() |> colored(["#ff5c7d"])
   """
@@ -25,16 +25,16 @@ defmodule Pipette.EvaluatorTest do
 
   test "a new struct works in patterns and literals on the first run and after field changes" do
     source = """
-    import Pipette
-    alias Pipette, as: P
+    import Floret
+    alias Floret, as: F
     size = value(slider(:size, 1..10, default: 4))
 
     defmodule SketchDisc do
       defstruct [:radius]
     end
 
-    defimpl Pipette.Drawable, for: SketchDisc do
-      def draw(%SketchDisc{radius: r}), do: P.circle(r)
+    defimpl Floret.Drawable, for: SketchDisc do
+      def draw(%SketchDisc{radius: r}), do: F.circle(r)
     end
 
     draw(%SketchDisc{radius: size})
@@ -70,13 +70,13 @@ defmodule Pipette.EvaluatorTest do
   end
 
   test "speed is no longer a presentation option" do
-    assert %{"ok" => false, "message" => message} = evaluate("import Pipette\nstar() |> show(speed: :slider)")
+    assert %{"ok" => false, "message" => message} = evaluate("import Floret\nstar() |> show(speed: :slider)")
     assert message =~ "speed"
   end
 
   test "slider values can change a sketch's geometry and timing independently" do
     source = """
-    import Pipette
+    import Floret
     petals = slider(:petals, 3..16, default: 6)
     speed = slider(:speed, 1..20, default: 12)
 
@@ -98,7 +98,7 @@ defmodule Pipette.EvaluatorTest do
 
   test "a slider used for geometry and motion shares one current value" do
     source = """
-    import Pipette
+    import Floret
     size = slider(:size, 2..10, default: 4)
     circle(value(size)) |> pulse() |> by(size)
     """
@@ -119,9 +119,9 @@ defmodule Pipette.EvaluatorTest do
     pid = Process.whereis(Evaluator)
 
     for {source, expected} <- [
-          {"42", "Expected a Pipette drawing"},
-          {"import Pipette\ncount =", "sketch.exs:2"},
-          {"import Pipette\n\nmissing()", "sketch.exs:3"},
+          {"42", "Expected a Floret drawing"},
+          {"import Floret\ncount =", "sketch.exs:2"},
+          {"import Floret\n\nmissing()", "sketch.exs:3"},
           {"\nraise \"oops\"", "sketch.exs:2"},
           {"\n1 / 0", "sketch.exs:2"},
           {"throw(:oops)", "oops"},

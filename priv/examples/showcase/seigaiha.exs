@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 paper = "#f3ecdc"
 indigo = "#1f3a68"

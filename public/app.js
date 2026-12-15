@@ -16,9 +16,9 @@ const Navigation = {
   syncPage(focus) {
     const { page } = this.el.dataset;
     document.title = {
-      home: "Pipette",
-      playground: "Pipette · Elixir playground",
-      guide: "Guide · Pipette"
+      home: "Floret",
+      playground: "Floret · Elixir playground",
+      guide: "Guide · Floret"
     }[page];
     if (focus) {
       this.el.querySelector("#" + page + "-page").focus({ preventScroll: true });
@@ -48,8 +48,8 @@ const help = "Check the Popcorn files and isolation headers, then reload the pag
 boot().then(() => {
   // LLV boots asynchronously and reports worker startup failures to the console.
   setTimeout(() => {
-    if (startup.isConnected) startup.textContent = "Still starting Pipette. " + help;
+    if (startup.isConnected) startup.textContent = "Still starting Floret. " + help;
   }, 15000);
 }).catch(error => {
-  startup.textContent = "Could not start Pipette. " + error.message + " " + help;
+  startup.textContent = "Could not start Floret. " + error.message + " " + help;
 });

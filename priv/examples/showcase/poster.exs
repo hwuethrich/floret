@@ -1,7 +1,7 @@
-import Pipette
+import Floret
 
 # Fit whole phrases around each circle.
-phrase = "ELIXIR • PIPETTE • あそび • "
+phrase = "ELIXIR • FLORET • あそび • "
 
 rings = [
   {62, 5},

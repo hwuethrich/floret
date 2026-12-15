@@ -1,10 +1,10 @@
-# <img src="public/mark.svg" width="36" height="36" alt="" align="center"> Pipette
+# <img src="public/mark.svg" width="36" height="36" alt="" align="center"> Floret
 
-**Creative coding in Elixir.** Pipette is a drawing library and a browser playground. Turn a list into a picture, arrange shapes with a pipeline, and animate the result. You can download a still as SVG or share a loop as a standalone HTML file.
+**Creative coding in Elixir.** Floret is a drawing library and a browser playground. Turn a list into a picture, arrange shapes with a pipeline, and animate the result. You can download a still as SVG or share a loop as a standalone HTML file.
 
-Pipette takes its inspiration and its animation player from [Asobi](https://github.com/Hayato1031/asobi), Hayato1031’s creative coding library for Ruby. [Popcorn and LocalLiveView](https://github.com/software-mansion/popcorn) run the Elixir editor logic and your sketches in the browser. The whole playground ships as static files.
+Floret takes its inspiration and its animation player from [Asobi](https://github.com/Hayato1031/asobi), Hayato1031’s creative coding library for Ruby. [Popcorn and LocalLiveView](https://github.com/software-mansion/popcorn) run the Elixir editor logic and your sketches in the browser. The whole playground ships as static files.
 
-[![Pipette running Phyllotaxis. Elixir arranges 400 glowing dots in a spiral.](docs/playground.png)](priv/examples/showcase/phyllotaxis.exs)
+[![Floret running Phyllotaxis. Elixir arranges 400 glowing dots in a spiral.](docs/playground.png)](priv/examples/showcase/phyllotaxis.exs)
 
 [Run locally](#run-locally) · [Browse examples](priv/examples) · [API reference](API.md) · [Development and testing](docs/development.md) · [Credits](#credits)
 
@@ -21,7 +21,7 @@ mix popcorn.dev
 
 Open [localhost:4000](http://localhost:4000) or the address Mix prints. The flower in the header is the first frame of the [opening sketch](docs/home.png). It’s one Elixir drop repeated six times in a circle. Drag the `6` in `repeat(6)` to grow more petals. Tap a number to increment it or use the arrow keys. Click `drop` to try a heart, triangle or square. Hover over a color dot to see its hex code. Select the pair of dots to cycle through gradients.
 
-In **Draw a list**, drag a number, add another one, or shuffle the list. Switch between discs, hearts and bars to see three ways to draw the same values. **Edit in playground** opens either sketch with your changes. Copying the code includes the full palette and `import Pipette`.
+In **Draw a list**, drag a number, add another one, or shuffle the list. Switch between discs, hearts and bars to see three ways to draw the same values. **Edit in playground** opens either sketch with your changes. Copying the code includes the full palette and `import Floret`.
 
 Tap the water to add a jellyfish. **See how they swim** opens the guide’s `Jelly` example in the playground. The pool keeps the newest twelve swimmers on screen. Animations pause when you scroll past them and start paused if you prefer reduced motion.
 
@@ -29,7 +29,7 @@ In **Keep playing**, select [Folding lace](http://localhost:4000/?page=playgroun
 
 To add a [numeric slider](API.md#numeric-sliders) to your own sketch, try `petals = slider(:petals, 3..16, default: 6)` and use `repeat(value(petals))`. Moving the slider runs the last submitted code again. Exported files use the selected numbers. For a live motion that stays interactive in an HTML export, try `circle(20) |> pulse() |> by(slider(:size))` or `by(mouse(:x))`.
 
-**Open playground** takes you to the [editor](http://localhost:4000/?page=playground). In the default spinning flower, change `count = 4 * 2` to `count = 12` and press **Run** or **⌘/Ctrl + Enter**. Select the Pipette wordmark to return home. You can keep drawing offline once the page has loaded.
+**Open playground** takes you to the [editor](http://localhost:4000/?page=playground). In the default spinning flower, change `count = 4 * 2` to `count = 12` and press **Run** or **⌘/Ctrl + Enter**. Select the Floret wordmark to return home. You can keep drawing offline once the page has loaded.
 
 **Run only code you trust.** Sketches can call JavaScript in this page. A normal reload discards edits. **Reset runtime** reloads the page and restores the editor text without running it. Both actions need access to the static files.
 
@@ -47,7 +47,7 @@ Type `cir` and press **Tab** to insert `circle()`. After a pipe, type `sp` to fi
 `draw([1, 2, 3])` draws three discs with radii 1, 2 and 3. For a custom drawing, use `Enum.map/2` to choose a shape for each value, then arrange the pictures.
 
 ```elixir
-import Pipette
+import Floret
 
 [1, 1, 2, 3, 5, 8, 13, 21]
 |> Enum.map(&star(5, &1))
@@ -61,13 +61,13 @@ Each star spins around its own center. Remove `one_by_one()` to rotate the entir
 
 Pictures are immutable values. `repeat/2` returns a list, and layouts accept any enumerable. You can also pass a picture directly to `Enum.map/2` or `Enum.with_index/2` to transform its parts. Pipe the resulting list into `group()` to keep the parts in place or into a layout to rearrange them.
 
-[Spiral galaxy](priv/examples/showcase/galaxy.exs) uses each star’s index to control how far it twists. [LED wall](priv/examples/showcase/led_wall.exs) uses a `for` comprehension to draw a grid. [Planetary orbits](priv/examples/showcase/orbits.exs) defines a `Planet` struct, implements [`Pipette.Drawable`](lib/pipette/drawable.ex) and draws a list of `%Planet{}` values in the same sketch.
+[Spiral galaxy](priv/examples/showcase/galaxy.exs) uses each star’s index to control how far it twists. [LED wall](priv/examples/showcase/led_wall.exs) uses a `for` comprehension to draw a grid. [Planetary orbits](priv/examples/showcase/orbits.exs) defines a `Planet` struct, implements [`Floret.Drawable`](lib/floret/drawable.ex) and draws a list of `%Planet{}` values in the same sketch.
 
 ### Try a sketch
 
 Choose **Examples**, pick a sketch, then press **Run**. **Restore my sketch** brings back your previous draft.
 
-The [Guide](http://localhost:4000/?page=guide) pairs copyable Elixir code with previews. Start by changing the [flower’s petal count](docs/guide.png). In [Drawing values](http://localhost:4000/?page=guide&topic=data), try drawing the same list as discs, labels and bars, then implement `Pipette.Drawable` for a trio of glowing jellyfish that swim at different speeds. You can also compare [three layouts](http://localhost:4000/?page=guide&topic=layout) or turn [straight lines into curves](http://localhost:4000/?page=guide&topic=paths).
+The [Guide](http://localhost:4000/?page=guide) pairs copyable Elixir code with previews. Start by changing the [flower’s petal count](docs/guide.png). In [Drawing values](http://localhost:4000/?page=guide&topic=data), try drawing the same list as discs, labels and bars, then implement `Floret.Drawable` for a trio of glowing jellyfish that swim at different speeds. You can also compare [three layouts](http://localhost:4000/?page=guide&topic=layout) or turn [straight lines into curves](http://localhost:4000/?page=guide&topic=paths).
 
 Try drawing [patterns with a comprehension](http://localhost:4000/?page=guide&topic=patterns), [mixing colored lights](http://localhost:4000/?page=guide&topic=masks) or [generating a landscape from noise](http://localhost:4000/?page=guide&topic=noise). The [motion chapter](http://localhost:4000/?page=guide&topic=motion) shows how to animate a traveling wave and trace a figure eight.
 
@@ -94,9 +94,9 @@ Publish **all of [`public/`](public/)**, including the generated `out/otp` direc
 
 ## Credits
 
-Pipette was created by Hannes Wüthrich. It builds on work by the following authors and communities.
+Floret was created by Hannes Wüthrich. It builds on work by the following authors and communities.
 
-- **[Hayato1031](https://github.com/Hayato1031)** created [Asobi](https://github.com/Hayato1031/asobi). Pipette uses its Canvas player, scene validator and WebGL effects, adapts its color table, and translates its [showcase sketches](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase) into Elixir. [Asobi MIT license](public/vendor/asobi/LICENSE)
+- **[Hayato1031](https://github.com/Hayato1031)** created [Asobi](https://github.com/Hayato1031/asobi). Floret uses its Canvas player, scene validator and WebGL effects, adapts its color table, and translates its [showcase sketches](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase) into Elixir. [Asobi MIT license](public/vendor/asobi/LICENSE)
 - **[Software Mansion](https://github.com/software-mansion/popcorn) and contributors** built Popcorn and LocalLiveView. [Franciszek Kubis and Mateusz Front](https://github.com/software-mansion/popcorn/releases/tag/v0.2.0) developed the early Local LiveView implementation. [Apache 2.0 license](public/vendor/POPCORN-LICENSE) · [LocalLiveView notice](public/vendor/LOCAL_LIVE_VIEW-NOTICE)
 - **Chris McCord and contributors** created [Phoenix](https://github.com/phoenixframework/phoenix) and [Phoenix LiveView](https://github.com/phoenixframework/phoenix_live_view). The playground uses their components, templates and browser client. Both projects are MIT licensed.
 - The **[Elixir](https://github.com/elixir-lang/elixir) and [Erlang/OTP](https://github.com/erlang/otp) communities** provide the language, compiler and BEAM runtime behind each sketch.

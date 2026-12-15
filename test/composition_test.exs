@@ -1,18 +1,18 @@
-defmodule Pipette.CompositionTest do
+defmodule Floret.CompositionTest do
   use ExUnit.Case, async: true
 
-  import Pipette
+  import Floret
 
-  alias Pipette.Asobi
-  alias Pipette.Geometry
+  alias Floret.Asobi
+  alias Floret.Geometry
 
   defmodule Sample do
     @moduledoc false
     defstruct [:height]
   end
 
-  defimpl Pipette.Drawable, for: Sample do
-    def draw(%{height: height}), do: Pipette.rect(2, height)
+  defimpl Floret.Drawable, for: Sample do
+    def draw(%{height: height}), do: Floret.rect(2, height)
   end
 
   defp reel(pic), do: Asobi.to_reel(pic)
@@ -338,7 +338,7 @@ defmodule Pipette.CompositionTest do
     pic = "</script><script>alert(0)</script>" |> text() |> colored(from: :red, to: :gold)
     assert to_svg(pic) =~ "&lt;/script&gt;"
     refute to_html(pic) =~ "</script><script>alert(0)"
-    assert %Pipette.Export{name: "art.svg", mime: "image/svg+xml"} = save(pic, "art.svg")
+    assert %Floret.Export{name: "art.svg", mime: "image/svg+xml"} = save(pic, "art.svg")
     assert_raise ArgumentError, fn -> save(pic, "x.txt") end
   end
 end

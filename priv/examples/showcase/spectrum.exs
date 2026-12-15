@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 # Two rolling waves over a faster local beat.
 # Each delay also shifts the pulses inside it.

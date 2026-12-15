@@ -7,7 +7,7 @@ export async function checkHome(page, url) {
   const home = page.locator("#flower");
   const source = page.locator("#source");
   await home.waitFor();
-  assert.equal(await page.title(), "Pipette");
+  assert.equal(await page.title(), "Floret");
   assert.equal(await source.count(), 0);
   assert.equal(await page.evaluate(() => window.submissions), 0);
   await page.context().setOffline(true);
@@ -30,7 +30,7 @@ export async function checkHome(page, url) {
     return logo.reduce((sum, channel, i) => sum + Math.abs(channel - sketch[i]), 0) / logo.length;
   });
   assert.ok(difference < 6, "The logo no longer matches the flower (mean difference " + difference + ")");
-  const about = page.getByRole("region", { name: "About Pipette" });
+  const about = page.getByRole("region", { name: "About Floret" });
   assert.match(await about.locator(".about-headline").innerText(), /Elixir and Phoenix LiveView\s+running in your browser/);
   assert.equal(await about.getByRole("link", { name: "Asobi", exact: true }).getAttribute("href"), "https://asobi.myura.me/");
   assert.match(await about.locator(".tribute").innerText(), /Hayato1031/);
@@ -188,7 +188,7 @@ export async function checkHome(page, url) {
   await page.click("#masthead .wordmark");
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download example code" }).click();
-  assert.equal((await download).suggestedFilename(), "pipette-examples.zip");
+  assert.equal((await download).suggestedFilename(), "floret-examples.zip");
 
   for (const id of ["lace", "type_rings", "tunnel"]) {
     const previous = await page.locator("#details").innerText();

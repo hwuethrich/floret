@@ -65,7 +65,7 @@ async function canvasCopies(page) {
   });
 }
 
-test("Pipette static build", { timeout: 90000 }, async t => {
+test("Floret static build", { timeout: 90000 }, async t => {
   const { server, url } = await preview();
   t.after(() => server.close());
   const browser = await chromium.launch(process.env.CHROME_BIN
@@ -88,7 +88,7 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     document.addEventListener("submit", e => {
       if (e.target.id === "editor") window.submissions++;
     }, true);
-    window.addEventListener("phx:pipette:render", event => {
+    window.addEventListener("phx:floret:render", event => {
       window.reel = event.detail.reel;
     });
   });
@@ -105,12 +105,12 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   await page.goto(url + "?page=playground");
   await page.waitForSelector('#stage.loaded');
   await checkReady();
-  assert.equal(await page.locator("[data-pop-main]").getAttribute("data-pop-view"), "PipetteWeb.AppLive");
-  assert.equal(await page.locator("#editor-view-host").getAttribute("data-pop-view"), "PipetteWeb.PlaygroundLive");
+  assert.equal(await page.locator("[data-pop-main]").getAttribute("data-pop-view"), "FloretWeb.AppLive");
+  assert.equal(await page.locator("#editor-view-host").getAttribute("data-pop-view"), "FloretWeb.PlaygroundLive");
   assert.equal(await page.locator("#editor").getAttribute("phx-submit"), "run");
   assert.equal(await page.evaluate(() => window.submissions), 1);
   const original = await source.inputValue();
-  assert.equal(original.split("\n")[0], "import Pipette");
+  assert.equal(original.split("\n")[0], "import Floret");
   const variant = original.replace("4 * 2", "Enum.sum([5, 7])").replace("every: 8", "every: 2");
   await hasColors(page, [0xff5c7d, 0x44d5ff]);
   await animates(page);
@@ -158,9 +158,9 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   assert.equal(await page.evaluate(() => window.calls), beforeFrame);
 
   for (const [code, message] of [
-    ["import Pipette\ncount =", /sketch.exs:2/],
+    ["import Floret\ncount =", /sketch.exs:2/],
     [edited.replace("#aabb11", "#xxx"), /six-digit hex/],
-    ["42", /Expected a Pipette drawing/],
+    ["42", /Expected a Floret drawing/],
     ['raise "<em>oops</em>"', /<em>oops<\/em>/]
   ]) {
     await source.fill(code);
@@ -289,7 +289,7 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   }
   assert.deepEqual(requests, []);
   async function sketch(code) {
-    await source.fill("import Pipette\n\n" + code);
+    await source.fill("import Floret\n\n" + code);
     await run.click();
     await checkReady();
     return page.evaluate(() => window.reel);
@@ -299,8 +299,8 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     defmodule Reading do
       defstruct [:level]
     end
-    defimpl Pipette.Drawable, for: Reading do
-      def draw(%Reading{level: level}), do: Pipette.square(level)
+    defimpl Floret.Drawable, for: Reading do
+      def draw(%Reading{level: level}), do: Floret.square(level)
     end
     draw(%Reading{level: 12})
   `;
@@ -329,10 +329,10 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     |> in_row(gap: 4)
     |> show(grain: true, crt: slider(:crt))
   `);
-  await sketch('text("<Pipette & you>") |> save("type.svg")');
+  await sketch('text("<Floret & you>") |> save("type.svg")');
   const getFile = () => page.locator("#download").evaluate(a => fetch(a.href).then(r => r.text()));
   const svg = await getFile();
-  assert.match(svg, /&lt;Pipette &amp; you&gt;/);
+  assert.match(svg, /&lt;Floret &amp; you&gt;/);
   assert.equal(await page.evaluate(s => new DOMParser().parseFromString(s, "image/svg+xml")
     .documentElement.localName, svg), "svg");
   // Numbers only depend on the last submitted source. Draft edits must

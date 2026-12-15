@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 ink = "#22252e"
 red = "#e2432f"
@@ -13,7 +13,7 @@ band = fn phrase, size, radius ->
   |> in_ring(radius: radius, facing_out: true)
 end
 
-outer = band.("ELIXIR IS PLAY • PIPETTE • ", 9, 78)
+outer = band.("ELIXIR IS PLAY • FLORET • ", 9, 78)
 middle = band.("あそび・遊び・", 13, 52)
 inner = band.("draw • ", 8, 28)
 

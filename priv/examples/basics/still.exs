@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 count = 16
 petal = ellipse(16, 41)

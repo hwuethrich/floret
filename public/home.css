@@ -278,11 +278,11 @@ html:has(#home-page:not([hidden])) {
 .sketches .motion-toggle { right: 10px; bottom: 50px; width: 33px; height: 33px; }
 .sketches span { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-weight: 550; }
 /* Closing notes belong to the sketches, with room for both projects' stories. */
-.about-pipette {
+.about-floret {
   position: relative;
   padding-block: clamp(48px, 6vw, 84px);
 }
-.about-pipette::before {
+.about-floret::before {
   content: "";
   position: absolute;
   inset: 0 calc(50% - 50vw);

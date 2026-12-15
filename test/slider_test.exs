@@ -1,9 +1,9 @@
-defmodule Pipette.SliderTest do
+defmodule Floret.SliderTest do
   use ExUnit.Case, async: true
 
-  import Pipette
+  import Floret
 
-  alias Pipette.Slider
+  alias Floret.Slider
 
   test "outside an evaluation a slider reads its default" do
     assert value(slider(:petals, 3..16)) === 3
@@ -14,7 +14,7 @@ defmodule Pipette.SliderTest do
 
   test "constructing an input is pure and each evaluation supplies its own value" do
     input = slider(:fade)
-    assert %Pipette.Input{} = input
+    assert %Floret.Input{} = input
     assert {^input, []} = Slider.collect(%{}, fn -> slider("fade") end)
     assert {0.25, [%{step: 0.01}]} = Slider.collect(%{"fade" => 0.25}, fn -> value(input) end)
     assert value(input) == 0

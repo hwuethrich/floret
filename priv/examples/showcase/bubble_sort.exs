@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 values = Enum.sort_by(1..28, &rem(&1 * 37, 29))
 

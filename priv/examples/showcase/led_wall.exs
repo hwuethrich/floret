@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 # Sample one light curve for the entire wall.
 led =

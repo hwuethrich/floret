@@ -1,9 +1,9 @@
-defmodule Pipette.MixProject do
+defmodule Floret.MixProject do
   use Mix.Project
 
   def project do
     [
-      app: :pipette,
+      app: :floret,
       version: "0.1.0",
       elixir: "~> 1.20",
       start_permanent: Mix.env() == :prod,
@@ -19,7 +19,7 @@ defmodule Pipette.MixProject do
   def application do
     [
       extra_applications: [:logger],
-      mod: {Pipette.Application, []}
+      mod: {Floret.Application, []}
     ]
   end
 
@@ -29,7 +29,7 @@ defmodule Pipette.MixProject do
     # A dev watcher inherits the target it started with, even across changes
     # to this project. Never overwrite a working bundle with the host app.
     if Mix.target() != :wasm do
-      Mix.raise("Pipette requires MIX_TARGET=wasm. Restart mix popcorn.dev with the default target.")
+      Mix.raise("Floret requires MIX_TARGET=wasm. Restart mix popcorn.dev with the default target.")
     end
 
     Mix.Task.run("popcorn.cook", args)
@@ -37,7 +37,7 @@ defmodule Pipette.MixProject do
     out = Keyword.get(options, :out_dir, "public/out")
     Mix.Task.run("esbuild", ["live", "--outfile=#{Path.join(out, "live.js")}"])
 
-    index = PipetteWeb.Playground.FunctionIndex.build()
+    index = FloretWeb.Playground.FunctionIndex.build()
 
     File.write!(Path.join(out, "functions.js"), [
       "export default ",

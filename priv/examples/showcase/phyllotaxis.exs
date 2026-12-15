@@ -1,4 +1,4 @@
-import Pipette
+import Floret
 
 # Each new seed turns by the golden angle.
 seeds =

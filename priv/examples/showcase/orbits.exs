@@ -1,12 +1,12 @@
-import Pipette
+import Floret
 
 defmodule Planet do
   @moduledoc false
   defstruct [:size, :distance, :color, :year]
 end
 
-# Teach Pipette how to draw a planet.
-defimpl Pipette.Drawable, for: Planet do
+# Teach Floret how to draw a planet.
+defimpl Floret.Drawable, for: Planet do
   def draw(p) do
     path =
       circle(p.distance)
