@@ -20,6 +20,8 @@ The guide uses `?page=guide` and chapter links such as `?page=guide&topic=motion
 4. [`Pipette.Asobi`](../lib/pipette/asobi.ex) compiles the result to an Asobi Canvas v1 reel, a scene with shared tables for shapes, colors, styles and frames. The view sends the reel in a single `pipette:render` event and keeps it out of the socket assigns.
 5. [`public/player.js`](../public/player.js) validates the reel with Asobi and starts playback. Named motions run in the player. For custom animations, Elixir samples the callback during evaluation. Transform-only frames can share a single picture. Playback needs no further calls to the VM.
 
+The LED wall shares one sampled opacity curve across 2,040 dots. The compiler puts each sample in the fill color of a single shape, so the player can draw it directly. Groups and shapes with strokes still use a layer to fade overlapping pixels together.
+
 The [playground hook](../public/playground.js) connects the [editor](../public/editor.js) and player. The editor text and canvas survive LiveView patches. [`Pipette.Export`](../lib/pipette/export.ex) prepares a portable file in memory. HTML includes the Asobi scripts and their license. [SVG](../lib/pipette/svg.ex) renders a still.
 
 ## Editor completions

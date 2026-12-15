@@ -7,11 +7,29 @@ defmodule Pipette.Asobi do
   alias Pipette.{Geometry, Input, Picture, Scene}
 
   @tables [:colors, :shapes, :fonts, :looks, :gradients, :frames]
+  @max_frames 7_200
   @default_style %{fill: :auto, stroke: nil, ink: {255, 255, 255, 1}, width: 1, locked: false}
 
   @spec to_reel(Picture.t() | [Picture.t()] | Scene.t()) :: map()
   def to_reel(%Scene{} = scene) do
-    state = %{tables: Map.new(@tables, &{&1, %{}}), values: %{}, count: 0}
+    reel = compile(scene, true)
+
+    # Different shapes or colors can share a single opacity program. Keep
+    # that representation if specializing it would exceed Asobi's budget.
+    if Enum.sum_by(Map.get(reel, "frames", []), &length/1) > @max_frames,
+      do: compile(scene, false),
+      else: reel
+  end
+
+  def to_reel(value), do: value |> Scene.new([]) |> to_reel()
+
+  defp compile(scene, bake_opacity?) do
+    state = %{
+      tables: Map.new(@tables, &{&1, %{}}),
+      values: %{},
+      count: 0,
+      bake_opacity?: bake_opacity?
+    }
 
     {screen, state} =
       Enum.map_reduce(scene.screen, state, fn {k, value}, state ->
@@ -51,8 +69,6 @@ defmodule Pipette.Asobi do
     |> put("song", scene.song)
   end
 
-  def to_reel(value), do: value |> Scene.new([]) |> to_reel()
-
   defp put(map, _, nil), do: map
   defp put(map, _, empty) when empty == %{}, do: map
   defp put(map, k, v), do: Map.put(map, k, v)
@@ -72,12 +88,14 @@ defmodule Pipette.Asobi do
 
   defp color(rgba, state), do: intern(:colors, Tuple.to_list(rgba), state)
 
-  defp encode(_, _, %{count: n}) when n >= 200_000,
-    do: raise(ArgumentError, "Drawing exceeds 200,000 nodes")
-
   defp encode(%Picture{node: node, box: box}, style, state) do
-    compile_node(node, box, style, %{state | count: state.count + 1})
+    compile_node(node, box, style, count_nodes(state, 1))
   end
+
+  defp count_nodes(state, n) when state.count + n <= 200_000,
+    do: %{state | count: state.count + n}
+
+  defp count_nodes(_, _), do: raise(ArgumentError, "Drawing exceeds 200,000 nodes")
 
   defp compile_node(:empty, _, _, state), do: {nil, state}
   defp compile_node({:space}, _, _, state), do: {nil, state}
@@ -142,10 +160,76 @@ defmodule Pipette.Asobi do
     if node && (x != 0 or y != 0), do: {["move", x, y, node], state}, else: {node, state}
   end
 
-  # A sequence of transforms around the same picture shares a single
-  # child. Only the small transform programs go in the frame table.
-  defp compile_node({:frames, track, frames}, box, style, state) do
-    base = track.base
+  # Layouts often repeat one sampled animation with different positions and
+  # delays. Those wrappers are outside the track. Reuse the last compilation
+  # without hashing the entire list of samples for every copy.
+  defp compile_node({:frames, track, frames} = animation, box, style, state) do
+    case state do
+      %{last_track: {^animation, ^box, ^style, node, cost}} ->
+        {node, count_nodes(state, cost)}
+
+      _ ->
+        before = state.count
+        {parts, child, state} = compile_frames(track.base, frames, style, state)
+        {id, state} = intern(:frames, parts, state)
+
+        node =
+          ["frames", id, track.every, 0, Tuple.to_list(box)] ++ if(child, do: [child], else: [])
+
+        cache = {animation, box, style, node, state.count - before}
+        {node, Map.put(state, :last_track, cache)}
+    end
+  end
+
+  defp compile_node({kind, param, pic}, box, style, state) do
+    case encode(pic, style, state) do
+      {nil, state} -> {nil, state}
+      {child, state} -> wrap(kind, param, box, child, state)
+    end
+  end
+
+  # A look around an unbound hole needs an offscreen layer on each draw.
+  # For a single solid fill the same opacity can live in its RGBA color.
+  # Keep layer compositing for groups, strokes, shifting colors and effects.
+  defp compile_frames(
+         %Picture{node: {:shape, shape}} = base,
+         frames,
+         %{fill: :auto, stroke: nil, ink: {r, g, b, a}} = style,
+         %{bake_opacity?: true} = state
+       )
+       when elem(shape, 0) != :text do
+    alphas = Enum.map(frames, &sample_alpha(&1, base))
+
+    if nil not in alphas and Enum.any?(alphas, &(&1 > 0 and &1 < 1)) do
+      {shape, state} = shape(shape, state)
+      {s, state} = intern(:shapes, shape, state)
+
+      {parts, state} =
+        Enum.map_reduce(alphas, state, fn
+          0, state ->
+            {[], state}
+
+          alpha, state ->
+            {c, state} = color({r, g, b, a * alpha}, state)
+            {l, state} = intern(:looks, %{"fill" => c}, state)
+            {[["draw", s, l]], state}
+        end)
+
+      {parts, nil, count_nodes(state, 1)}
+    else
+      general_frames(base, frames, style, state)
+    end
+  end
+
+  defp compile_frames(base, frames, style, state), do: general_frames(base, frames, style, state)
+
+  defp sample_alpha(base, base), do: 1
+  defp sample_alpha(%{node: {:space}}, _), do: 0
+  defp sample_alpha(%{node: {:alpha, alpha, base}}, base), do: alpha
+  defp sample_alpha(_, _), do: nil
+
+  # Transform programs share a single child outside the frame table.
+  defp general_frames(base, frames, style, state) do
     reusable = base.node != :empty and Enum.all?(frames, &wraps?(&1, base))
     {child, state} = if reusable, do: encode(base, style, state), else: {nil, state}
 
@@ -155,17 +239,7 @@ defmodule Pipette.Asobi do
         {if(node, do: [node], else: []), state}
       end)
 
-    {id, state} = intern(:frames, parts, state)
-
-    {["frames", id, track.every, 0, Tuple.to_list(box)] ++ if(child, do: [child], else: []),
-     state}
-  end
-
-  defp compile_node({kind, param, pic}, box, style, state) do
-    case encode(pic, style, state) do
-      {nil, state} -> {nil, state}
-      {child, state} -> wrap(kind, param, box, child, state)
-    end
+    {parts, child, state}
   end
 
   defp wraps?(base, base), do: true

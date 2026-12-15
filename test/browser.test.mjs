@@ -40,6 +40,30 @@ async function animates(page) {
   await page.waitForFunction(() => document.querySelector("#stage canvas").toDataURL() !== window.frame);
 }
 
+// Count copies on the stage and its offscreen layers during one real frame.
+// This catches per-LED compositing without relying on the machine's speed.
+async function canvasCopies(page) {
+  return page.evaluate(() => {
+    const picture = window.AsobiPaint.prepare(window.AsobiCheck.reel(window.reel));
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = 270;
+    const proto = CanvasRenderingContext2D.prototype;
+    const drawImage = proto.drawImage;
+    let copies = 0;
+    proto.drawImage = function (...args) {
+      copies++;
+      return drawImage.apply(this, args);
+    };
+    try {
+      picture.draw(canvas.getContext("2d"), canvas.width, canvas.height, { t: 0.358 });
+      return copies;
+    } finally {
+      proto.drawImage = drawImage;
+    }
+  });
+}
+
 test("Pipette static build", { timeout: 90000 }, async t => {
   const { server, url } = await preview();
   t.after(() => server.close());
@@ -239,6 +263,10 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     }
     if (id === "led_wall") {
       assert.equal(await page.locator("#details").innerText(), "2040 shapes · 2s loop");
+      const copies = await canvasCopies(page);
+      assert.ok(copies < 20, `LED wall used ${copies} canvas copies in one frame`);
+      const colors = await page.locator("#swatches i").evaluateAll(nodes => nodes.map(n => n.title));
+      assert.equal(new Set(colors).size, 12);
     }
     if (id === "bubble_sort") {
       assert.equal(await page.locator("#details").innerText(), "28 shapes · 8s loop");

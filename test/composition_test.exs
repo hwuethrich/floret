@@ -123,6 +123,43 @@ defmodule Pipette.CompositionTest do
     assert beats(4, bpm: 90) == 8 / 3
   end
 
+  test "repeated lights share direct draws and multiply the opacity of their ink" do
+    light = animate(circle(3), [every: 1, fps: 4], fn dot, t -> opacity(dot, 1 - t) end)
+    wall = light |> repeat(5) |> in_grid(5) |> colored(rgb(10, 20, 30, 0.5)) |> reel()
+    assert [frames] = wall["frames"]
+
+    alphas =
+      Enum.map(frames, fn [["draw", 0, look]] ->
+        fill = Enum.at(wall["looks"], look)["fill"]
+        [10, 20, 30, alpha] = Enum.at(wall["colors"], fill)
+        alpha
+      end)
+
+    assert alphas == [0.5, 0.375, 0.25, 0.125]
+  end
+
+  test "shared samples respect different colors and fully hidden frames" do
+    light = animate(circle(), [every: 1, fps: 2], fn dot, t -> opacity(dot, t) end)
+    wall = light |> repeat(2) |> colored([:red, :blue]) |> reel()
+    assert [[[], [["draw", 0, 0]]], [[], [["draw", 0, 1]]]] = wall["frames"]
+    assert wall["colors"] == [[255, 0, 0, 0.5], [0, 0, 255, 0.5]]
+  end
+
+  test "groups and shapes with strokes keep a single compositing layer" do
+    for picture <- [group([circle(), circle()]), stroke(circle(), :red)] do
+      motion = animate(picture, [every: 1, fps: 2], fn p, t -> opacity(p, 1 - t) end)
+      assert [[[["hole"]], [["look", %{"alpha" => 0.5}, ["hole"]]]]] = reel(motion)["frames"]
+    end
+  end
+
+  test "many colors can still share one opacity track within the renderer's frame limit" do
+    light = animate(circle(), [every: 100, fps: 25], fn dot, t -> opacity(dot, 1 - t) end)
+    wall = light |> repeat(3) |> colored([:red, :green, :blue]) |> reel()
+    assert [frames] = wall["frames"]
+    assert length(frames) == 2500
+    assert [["hole"]] = hd(frames)
+  end
+
   test "snapshots sample functions and motions, including nested effects" do
     pic = animate(1, fn t -> circle(1 + t) end)
     assert reel(at(pic, 0.5))["shapes"] == [["circle", 1.5]]
