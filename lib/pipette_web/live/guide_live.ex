@@ -4,6 +4,7 @@ defmodule PipetteWeb.GuideLive do
 
   import PipetteWeb.GuideComponents
 
+  alias PipetteWeb.GuideLive.ComparisonComponent
   alias PipetteWeb.GuideLive.Examples
   alias PipetteWeb.GuideLive.FlowerComponent
 
@@ -14,7 +15,11 @@ defmodule PipetteWeb.GuideLive do
     {"data", "Data to art"},
     {"shapes", "Shapes and layers"},
     {"layout", "Layout and transforms"},
+    {"paths", "Paths and curves"},
     {"color", "Color and effects"},
+    {"patterns", "Patterns with Elixir"},
+    {"masks", "Masks and blends"},
+    {"noise", "Seeds and noise"},
     {"motion", "Motion and interaction"},
     {"export", "Canvas and downloads"},
     {"editor", "Editor and runtime"}
@@ -22,7 +27,7 @@ defmodule PipetteWeb.GuideLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, chapters: @chapters, layouts: Examples.layouts(), arrangement: :grid)}
+    {:ok, assign(socket, chapters: @chapters)}
   end
 
   @impl true
@@ -33,13 +38,5 @@ defmodule PipetteWeb.GuideLive do
     previous = if index > 0, do: Enum.at(@chapters, index - 1)
 
     {:ok, assign(socket, topic: topic, title: title, previous: previous, next: Enum.at(@chapters, index + 1))}
-  end
-
-  @impl true
-  def handle_event("arrange", %{"layout" => layout}, socket) do
-    case Enum.find(socket.assigns.layouts, fn {key, _} -> Atom.to_string(key) == layout end) do
-      {key, _} -> {:noreply, assign(socket, :arrangement, key)}
-      nil -> {:noreply, socket}
-    end
   end
 end

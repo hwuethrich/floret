@@ -32,8 +32,8 @@ export const GuideExample = {
   destroyed() { clearTimeout(this.feedback); }
 };
 
-// Only the motion lesson needs a clock. The guide stays mounted when the
-// playground opens, so pause offscreen playback as well as on chapter changes.
+// The guide stays mounted when the playground opens. Run each preview's
+// clock only while its canvas is visible.
 export const GuideMotion = {
   mounted() {
     const reel = window.AsobiCheck.reel(JSON.parse(this.el.dataset.reel));

@@ -7,6 +7,7 @@ defmodule PipetteWeb.GuideComponents do
   attr :id, :string, default: nil
   attr :name, :atom, required: true
   attr :alt, :string, required: true
+  attr :animated, :boolean, default: false
   slot :controls
 
   def example(assigns) do
@@ -20,8 +21,9 @@ defmodule PipetteWeb.GuideComponents do
       <:controls :if={@controls != []}>{render_slot(@controls)}</:controls>
       <:preview>
         <div
-          :if={@name == :bounce}
-          id="guide-motion"
+          :if={@animated}
+          id={"motion-#{@name}"}
+          class="guide-motion"
           phx-hook="GuideMotion"
           phx-update="ignore"
           data-reel={JSON.encode!(Pipette.Asobi.to_reel(@picture))}
@@ -29,7 +31,7 @@ defmodule PipetteWeb.GuideComponents do
           <canvas role="img" aria-label={@alt} width="720" height="360"></canvas>
           <button type="button">Play</button>
         </div>
-        <img :if={@name != :bounce} alt={@alt} src={svg_url(@picture)} />
+        <img :if={!@animated} alt={@alt} src={svg_url(@picture)} />
       </:preview>
     </.demo>
     """

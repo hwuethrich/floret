@@ -9,25 +9,13 @@
   Switch layouts and follow it from the top left of the grid to the top of the ring
   and the center of the spiral. Only the layout line changes.
 </p>
-<.example
+<.live_component
+  module={ComparisonComponent}
   id="example-layout"
-  name={@arrangement}
-  alt={"Twenty-four dots in a #{@arrangement}, starting with a gold dot"}
->
-  <:controls>
-    <div class="layout-options" role="group" aria-label="Dot layout">
-      <button
-        :for={{key, label} <- @layouts}
-        type="button"
-        phx-click="arrange"
-        phx-value-layout={key}
-        aria-pressed={to_string(@arrangement == key)}
-      >
-        {label}
-      </button>
-    </div>
-  </:controls>
-</.example>
+  options={Examples.options(:layout)}
+  label="Dot layout"
+  alt="Twenty-four dots starting with a gold dot"
+/>
 <p>
   For a single line use <code>in_row(gap: 2)</code> or <code>in_column()</code>.
   For a repeatable random arrangement use <code>scattered(seed: 5)</code>.

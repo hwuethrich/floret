@@ -10,6 +10,8 @@ defmodule PipetteWeb.GuideLive.Examples do
     {:ring, "Ring", "in_ring(radius: 32)"},
     {:spiral, "Spiral", "in_spiral(spacing: 6)"}
   ]
+  @paths [{:straight, "Straight", false}, {:smooth, "Smooth", true}]
+  @seeds [{:sky_5, "Seed 5", 5}, {:sky_13, "Seed 13", 13}, {:sky_21, "Seed 21", 21}]
 
   @dots (for {key, _, layout} <- @layouts do
            {key,
@@ -22,6 +24,34 @@ defmodule PipetteWeb.GuideLive.Examples do
             |> colored([:turquoise, :orchid])
             """}
          end)
+
+  @lines (for {key, _, smooth} <- @paths do
+            {key,
+             """
+             points = [
+               {-40, 12}, {-20, -16}, {0, 8},
+               {20, -8}, {40, 16}
+             ]
+
+             path(points, smooth: #{smooth})
+             |> stroke(:turquoise, width: 3)
+             |> show(margin: 5)
+             """}
+          end)
+
+  @skies (for {key, _, seed} <- @seeds do
+            {key,
+             """
+             star(4, 3)
+             |> repeat(28)
+             |> scattered(
+               over: {100, 60},
+               seed: #{seed}
+             )
+             |> colored([:gold, :turquoise])
+             |> show(size: {110, 70})
+             """}
+          end)
 
   @sketches [
     discs: """
@@ -60,6 +90,15 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> in_fan()
     |> colored([:gold, :coral])
     """,
+    bolt: """
+    corners = [
+      {4, 0}, {22, 0}, {12, 15},
+      {24, 15}, {2, 42}, {8, 23}, {0, 23}
+    ]
+
+    path(corners, closed: true)
+    |> colored(:gold)
+    """,
     palette: """
     petal(32, 10)
     |> repeat(15)
@@ -77,6 +116,63 @@ defmodule PipetteWeb.GuideLive.Examples do
     )
     |> glowing(2)
     """,
+    ripples: """
+    rings =
+      for i <- 1..10 do
+        hue = 175 + 14 * i
+
+        ring(4 * i, 2)
+        |> move(right: 1.5 * i)
+        |> colored(hsl(hue, 85, 65))
+      end
+
+    group(rings) |> show(margin: 3)
+    """,
+    wheel: """
+    circle(4)
+    |> repeat(24)
+    |> change_each(fn dot, t ->
+      dot
+      |> scale(0.3 + t)
+      |> colored(hsl(360 * t, 85, 65))
+    end)
+    |> in_ring(radius: 43)
+    """,
+    stripes: """
+    inks = [:gold, :coral, :deeppink]
+
+    rect(72, 5)
+    |> repeat(12)
+    |> in_column(gap: 1)
+    |> colored(inks)
+    |> rotate(-25)
+    |> clipped_by(heart(54))
+    """,
+    lights: """
+    circle(18)
+    |> move(up: 11)
+    |> repeat(3)
+    |> in_fan()
+    |> colored([:red, :lime, :blue])
+    |> change_each(&blended(&1, :screen))
+    """,
+    hills: """
+    ridge =
+      for x <- 0..60 do
+        n = noise(x / 10, seed: 5)
+        {x, 20 * n}
+      end
+
+    base = [{60, 24}, {0, 24}]
+
+    path(ridge ++ base, closed: true)
+    |> colored(
+      from: :cyan,
+      to: :slateblue,
+      angle: 90
+    )
+    |> show(margin: 2)
+    """,
     bounce: """
     circle(4)
     |> repeat(9)
@@ -85,6 +181,18 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> bounce(height: 24, every: 2)
     |> one_by_one()
     |> show(margin: 6)
+    """,
+    eight: """
+    circle(4)
+    |> colored(:gold)
+    |> animate(4, fn dot, t ->
+      a = 2 * :math.pi() * t
+      x = 40 * :math.sin(a)
+      y = 18 * :math.sin(2 * a)
+      move(dot, x, y)
+    end)
+    |> trail(12)
+    |> show(margin: 4)
     """,
     canvas: """
     star(6, 24)
@@ -105,10 +213,16 @@ defmodule PipetteWeb.GuideLive.Examples do
     """
   ]
 
-  def layouts, do: Enum.map(@layouts, fn {key, label, _} -> {key, label} end)
-  def keys, do: Keyword.keys(@sketches ++ @dots)
+  @examples @sketches ++ @dots ++ @lines ++ @skies
 
-  for {id, body} <- @sketches ++ @dots do
+  def options(:layout), do: labels(@layouts)
+  def options(:path), do: labels(@paths)
+  def options(:seed), do: labels(@seeds)
+  defp labels(items), do: Enum.map(items, fn {key, label, _} -> {key, label} end)
+
+  def keys, do: Keyword.keys(@examples)
+
+  for {id, body} <- @examples do
     source = "import Pipette\n\n" <> String.trim_trailing(body)
     sketch = Code.string_to_quoted!(source, file: "guide/#{id}.exs")
 

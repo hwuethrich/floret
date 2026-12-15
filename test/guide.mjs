@@ -48,15 +48,18 @@ export async function checkGuide(page) {
   await page.click('.chapters [href*="topic=motion"]');
   await waitForChapter("Motion and interaction");
   assert.equal(new URL(page.url()).searchParams.get("topic"), "motion");
-  const motion = page.locator("#guide-motion");
-  const frame = () => motion.locator("canvas").evaluate(canvas => canvas.toDataURL());
-  const still = await frame();
-  await motion.getByRole("button", { name: "Play" }).click();
-  await page.waitForFunction(previous => document.querySelector("#guide-motion canvas").toDataURL() !== previous, still);
-  await motion.getByRole("button", { name: "Pause" }).click();
-  const paused = await frame();
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  assert.equal(await frame(), paused);
+  for (const id of ["motion-bounce", "motion-eight"]) {
+    const motion = page.locator("#" + id);
+    const frame = () => motion.locator("canvas").evaluate(canvas => canvas.toDataURL());
+    const still = await frame();
+    await motion.getByRole("button", { name: "Play" }).click();
+    await page.waitForFunction(({ id, still }) =>
+      document.getElementById(id).querySelector("canvas").toDataURL() !== still, { id, still });
+    await motion.getByRole("button", { name: "Pause" }).click();
+    const paused = await frame();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await frame(), paused);
+  }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goBack();
   await waitForChapter("Getting started");
@@ -78,6 +81,25 @@ export async function checkGuide(page) {
   await source.fill(original);
 }
 
+async function checkComparison(example, choices) {
+  const pictures = new Set();
+  const original = await example.locator("img").getAttribute("src");
+  for (const [label, code] of choices) {
+    const button = example.getByRole("button", { name: label, exact: true });
+    await button.click();
+    await example.getByRole("button", { name: label, exact: true, pressed: true }).waitFor();
+    assert.ok((await example.locator("code").textContent()).includes(code));
+    pictures.add(await example.locator("img").evaluate(async img => {
+      await img.decode();
+      return img.src;
+    }));
+  }
+  assert.equal(pictures.size, choices.length);
+  await example.getByRole("button", { name: choices[0][0], exact: true }).click();
+  await example.getByRole("button", { name: choices[0][0], exact: true, pressed: true }).waitFor();
+  assert.equal(await example.locator("img").getAttribute("src"), original);
+}
+
 export async function checkGuideEntry(page, url) {
   await page.goto(url + "?page=guide&topic=data");
   await page.waitForSelector("#chapter-title");
@@ -85,7 +107,8 @@ export async function checkGuideEntry(page, url) {
   assert.equal(await page.locator("#source").count(), 0);
   assert.equal(await page.evaluate(() => window.submissions), 0);
   await page.context().setOffline(true);
-  for (const topic of ["data", "shapes", "layout", "color", "motion", "export", "editor"]) {
+  const topics = ["data", "shapes", "layout", "paths", "color", "patterns", "masks", "noise", "motion", "export", "editor"];
+  for (const topic of topics) {
     if (topic !== "data") await page.click(".next-chapter");
     await page.waitForSelector(`.chapters [aria-current][href*="topic=${topic}"]`);
     const previews = page.locator(".example-preview img");
@@ -96,17 +119,15 @@ export async function checkGuideEntry(page, url) {
       return code.textContent.startsWith("import Pipette\n\n") && code.querySelector(".function") &&
         code.getBoundingClientRect().right <= el.querySelector(".example-preview").getBoundingClientRect().left;
     })));
-    if (topic === "layout") {
-      const layout = page.locator("#example-layout");
-      const pictures = new Set();
-      for (const name of ["grid", "ring", "spiral"]) {
-        await layout.locator(`[phx-value-layout="${name}"]`).click();
-        await layout.locator(`[phx-value-layout="${name}"][aria-pressed=true]`).waitFor();
-        assert.ok((await layout.locator("code").textContent()).includes(`in_${name}(`));
-        pictures.add(await layout.locator("img").getAttribute("src"));
-      }
-      assert.equal(pictures.size, 3);
-    }
+    if (topic === "layout") await checkComparison(page.locator("#example-layout"), [
+      ["Grid", "in_grid("], ["Ring", "in_ring("], ["Spiral", "in_spiral("]
+    ]);
+    if (topic === "paths") await checkComparison(page.locator("#example-path"), [
+      ["Straight", "smooth: false"], ["Smooth", "smooth: true"]
+    ]);
+    if (topic === "noise") await checkComparison(page.locator("#example-seed"), [
+      ["Seed 5", "seed: 5"], ["Seed 13", "seed: 13"], ["Seed 21", "seed: 21"]
+    ]);
   }
   await page.click(".previous-chapter");
   await page.waitForSelector("#example-snapshot");

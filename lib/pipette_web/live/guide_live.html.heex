@@ -16,8 +16,12 @@
       <.start_chapter :if={@topic == "start"} />
       <.data_chapter :if={@topic == "data"} />
       <.shapes_chapter :if={@topic == "shapes"} />
-      <.layout_chapter :if={@topic == "layout"} layouts={@layouts} arrangement={@arrangement} />
+      <.layout_chapter :if={@topic == "layout"} />
+      <.paths_chapter :if={@topic == "paths"} />
       <.color_chapter :if={@topic == "color"} />
+      <.patterns_chapter :if={@topic == "patterns"} />
+      <.masks_chapter :if={@topic == "masks"} />
+      <.noise_chapter :if={@topic == "noise"} />
       <.motion_chapter :if={@topic == "motion"} />
       <.export_chapter :if={@topic == "export"} />
       <.editor_chapter :if={@topic == "editor"} />

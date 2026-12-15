@@ -4,6 +4,7 @@ defmodule PipetteWeb.GuideLiveTest do
   alias Phoenix.LiveView.Socket
   alias PipetteWeb.AppLive
   alias PipetteWeb.GuideLive
+  alias PipetteWeb.GuideLive.ComparisonComponent
   alias PipetteWeb.GuideLive.Examples
   alias PipetteWeb.GuideLive.FlowerComponent
   alias PipetteWeb.Router
@@ -42,22 +43,39 @@ defmodule PipetteWeb.GuideLiveTest do
     for key <- Examples.keys() do
       {source, preview} = Examples.get(key)
       assert String.starts_with?(source, "import Pipette\n\n")
-      assert {^preview, _} = Code.eval_string(source, [], file: "#{key}.exs")
+      {result, _} = Code.eval_string(source, [], file: "#{key}.exs")
+      assert rendered(result) == rendered(preview), "Preview differs from code for #{key}"
     end
   end
 
-  test "layout choices keep all 24 dots and only accept known keys" do
-    {:ok, socket} = GuideLive.mount(%{}, %{}, %Socket{})
-    assert socket.assigns.arrangement == :grid
+  # Comparing the sampled frames avoids comparing function identities for animate/3.
+  defp rendered(%Pipette.Export{} = file), do: file
+  defp rendered(picture), do: Pipette.Asobi.to_reel(picture)
 
-    for {key, _} <- Examples.layouts() do
-      {:noreply, chosen} = GuideLive.handle_event("arrange", %{"layout" => Atom.to_string(key)}, socket)
-      assert chosen.assigns.arrangement == key
+  test "comparisons accept only their own choices and each changes the drawing" do
+    for kind <- [:layout, :path, :seed] do
+      options = Examples.options(kind)
+      {:ok, socket} = ComparisonComponent.update(%{options: options}, %Socket{})
+      assert socket.assigns.selected == hd(Keyword.keys(options))
+
+      images =
+        for {key, _} <- options do
+          {:noreply, chosen} = ComparisonComponent.handle_event("choose", %{"example" => Atom.to_string(key)}, socket)
+          assert chosen.assigns.selected == key
+          {_, picture} = Examples.get(key)
+          Pipette.to_svg(picture)
+        end
+
+      assert length(Enum.uniq(images)) == length(options)
+      assert {:noreply, ^socket} = ComparisonComponent.handle_event("choose", %{"example" => "bolt"}, socket)
+    end
+  end
+
+  test "layout choices keep all 24 dots" do
+    for {key, _} <- Examples.options(:layout) do
       {_, dots} = Examples.get(key)
       assert length(Pipette.parts(dots)) == 24
     end
-
-    assert {:noreply, ^socket} = GuideLive.handle_event("arrange", %{"layout" => "missing"}, socket)
   end
 
   test "the flower controls keep the petal count within the example's range" do
