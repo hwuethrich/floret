@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 export async function checkHome(page, url) {
   await page.setViewportSize({ width: 1280, height: 760 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(url);
   const home = page.locator("#logo-walkthrough");
   const source = page.locator("#source");
@@ -20,11 +20,23 @@ export async function checkHome(page, url) {
   await page.context().setOffline(true);
 
   const play = home.getByRole("button", { name: "Play", exact: true });
+  const pause = home.getByRole("button", { name: "Pause", exact: true });
+  assert.equal(await home.getAttribute("data-step"), "drop");
+  await pause.waitFor();
+  await page.waitForSelector('#logo-walkthrough[data-step="shade"]');
+  assert.match(await code.textContent(), /drop\(86\)\n\|> colored\(/);
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+    configurable: true, value: { writeText: async code => { window.copied = code; } }
+  }));
+  await home.getByRole("button", { name: "Copy code" }).click();
   await play.waitFor();
-  const still = await home.locator("canvas").evaluate(canvas => canvas.toDataURL());
-  await play.click();
-  await page.waitForFunction(still => document.querySelector("#spinning-logo canvas").toDataURL() !== still, still);
-  await home.getByRole("button", { name: "Pause" }).click();
+  assert.equal(await page.evaluate(() => window.copied), await code.textContent());
+  await page.evaluate(() => { delete navigator.clipboard; });
+  await choose("spin");
+  await pause.waitFor();
+  assert.equal(await home.locator(".copy-example [role=status]").textContent(), "");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await play.waitFor();
 
   const drawings = new Set();
   for (const [id, line] of [
@@ -32,6 +44,7 @@ export async function checkHome(page, url) {
     ["fan", "|> repeat(6)\n|> in_fan()"], ["spin", "|> spin(every: 12)"]
   ]) {
     await choose(id);
+    await play.waitFor();
     assert.ok((await code.textContent()).includes(line));
     assert.equal(await steps.getByRole("button", { pressed: true }).count(), 1);
     assert.equal(await home.locator(".edit-logo").getAttribute("href"), "?page=playground&logo=" + id);
@@ -43,6 +56,11 @@ export async function checkHome(page, url) {
     }
   }
   assert.equal(drawings.size, 3);
+  const still = await home.locator("canvas").evaluate(canvas => canvas.toDataURL());
+  await play.click();
+  await page.waitForFunction(still => document.querySelector("#spinning-logo canvas").toDataURL() !== still, still);
+  await pause.click();
+
   const logo = await code.textContent();
   await home.locator(".edit-logo").click();
   await page.waitForSelector("#stage.loaded");

@@ -15,6 +15,7 @@ defmodule PipetteWeb.CoreComponents do
   attr :picture, :any, required: true
   attr :alt, :string, required: true
   attr :animated, :boolean, default: false
+  attr :controls, :boolean, default: true
   attr :width, :integer, default: 720
   attr :height, :integer, default: 360
 
@@ -24,12 +25,12 @@ defmodule PipetteWeb.CoreComponents do
       :if={@animated}
       id={@id}
       class="motion-preview"
-      phx-hook="MotionPreview"
+      phx-hook={if @controls, do: "MotionPreview"}
       phx-update="ignore"
       data-reel={JSON.encode!(Pipette.Asobi.to_reel(@picture))}
     >
       <canvas role="img" aria-label={@alt} width={@width} height={@height}></canvas>
-      <button type="button">Play</button>
+      <button :if={@controls} type="button">Play</button>
     </div>
     <img :if={!@animated} alt={@alt} src={svg_url(@picture)} />
     """

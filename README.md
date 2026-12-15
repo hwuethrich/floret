@@ -19,7 +19,7 @@ mix deps.get
 mix popcorn.dev
 ```
 
-Open [localhost:4000](http://localhost:4000) or the address Mix prints. The [landing page](docs/home.png) shows the finished logo. Choose **Draw a drop** and follow the four steps to shade the drop, arrange six copies and spin the flower. Each step highlights the new code. Choose **Edit in playground** to experiment with that step.
+Open [localhost:4000](http://localhost:4000) or the address Mix prints. The [landing page](docs/home.png) starts with `drop(86)`, shades the drop, fans out six copies and spins the flower. Each step highlights the new code. The walkthrough repeats after one full turn. Use **Pause** to hold a step or **Edit in playground** to experiment with it. If you prefer reduced motion, press **Play** to start.
 
 **Open playground** takes you to the [editor](http://localhost:4000/?page=playground). In the default spinning flower, change `count = 4 * 2` to `count = 12` and press **Run** or **⌘/Ctrl + Enter**. Select the Pipette wordmark to return home. You can keep drawing offline once the page has loaded.
 

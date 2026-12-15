@@ -6,7 +6,7 @@ defmodule PipetteWeb.HomeLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, socket |> assign(:steps, Logo.steps()) |> show_step("spin")}
+    {:ok, socket |> assign(:steps, Logo.steps()) |> show_step("drop")}
   end
 
   @impl true

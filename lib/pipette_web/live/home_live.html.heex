@@ -5,7 +5,14 @@
       <p>Build the Pipette logo one pipe at a time, right in your browser.</p>
     </div>
 
-    <section id="logo-walkthrough" aria-label="Build the Pipette logo" data-step={@step.id}>
+    <section
+      id="logo-walkthrough"
+      aria-label="Build the Pipette logo"
+      phx-hook="LogoWalkthrough"
+      data-step={@step.id}
+      data-next={@step.next}
+      data-seconds={@step.seconds}
+    >
       <div class="logo-source" id="logo-source" phx-hook="CodeExample">
         <div class="file-bar">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -27,12 +34,14 @@
             id="spinning-logo"
             picture={@scene}
             animated={@step.id == "spin"}
+            controls={false}
             alt={
               if @step.id == "spin", do: "Six violet drops spinning in a flower", else: @step.tip
             }
             width={800}
             height={800}
           />
+          <button id="logo-playback" type="button" phx-update="ignore">Play</button>
         </div>
         <p class="step-tip" aria-live="polite">{@step.tip}</p>
       </div>

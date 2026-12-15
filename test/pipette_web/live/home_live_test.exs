@@ -15,9 +15,16 @@ defmodule PipetteWeb.HomeLiveTest do
     assert home.assigns.visited == MapSet.new([:home])
   end
 
+  test "the walkthrough loops after one full rotation" do
+    {ids, _} = Enum.unzip(Logo.steps())
+    steps = Enum.map(ids, &Logo.step/1)
+    assert Enum.map(steps, & &1.next) == tl(ids) ++ [hd(ids)]
+    assert Enum.map(steps, & &1.seconds) == [4, 4, 4, 12]
+  end
+
   test "the visible code reproduces the drawing and round-trips through the editor link" do
     {:ok, socket} = HomeLive.mount(%{}, %{}, %Socket{})
-    assert socket.assigns.step.id == "spin"
+    assert socket.assigns.step.id == "drop"
 
     for {id, _} <- Logo.steps() do
       {:noreply, updated} = HomeLive.handle_event("step", %{"id" => id}, socket)

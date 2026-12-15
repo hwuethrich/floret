@@ -17,16 +17,19 @@ defmodule PipetteWeb.Logo do
   |> repeat(6)
   |> in_fan()
   """
+  @spin_seconds 12
   @steps [
     {"drop", "Draw a drop", "Start with a violet drop 86 units tall.", "", @drop <> ~s[|> colored("#935fff")]},
     {"shade", "Add a gradient", "Shift the highlight left to give the drop depth.", @drop, @gradient},
     {"fan", "Form a flower", "Move the drop off center and fan out six copies.", @drop <> @gradient, @fan},
-    {"spin", "Make it spin", "Turn the flower once every 12 seconds.", @drop <> @gradient <> @fan, "|> spin(every: 12)"}
+    {"spin", "Make it spin", "Turn the flower once every #{@spin_seconds} seconds.", @drop <> @gradient <> @fan,
+     "|> spin(every: #{@spin_seconds})"}
   ]
 
   def steps, do: for({id, title, _, _, _} <- @steps, do: {id, title})
 
-  for {id, _title, tip, prefix, change} <- @steps do
+  for {{id, _title, tip, prefix, change}, index} <- Enum.with_index(@steps) do
+    next = @steps |> Enum.at(rem(index + 1, length(@steps))) |> elem(0)
     source = String.trim_trailing(@header <> prefix <> change)
     lines = length(String.split(source, "\n"))
     added = change |> String.trim_trailing() |> String.split("\n") |> length()
@@ -38,6 +41,8 @@ defmodule PipetteWeb.Logo do
     def step(unquote(id)) do
       %{
         id: unquote(id),
+        next: unquote(next),
+        seconds: unquote(if(id == "spin", do: @spin_seconds, else: 4)),
         tip: unquote(tip),
         source: unquote(source),
         numbers: unquote(Enum.join(1..lines, "\n")),
