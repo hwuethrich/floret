@@ -42,8 +42,8 @@ defmodule Pipette.Evaluator do
   end
 
   defp evaluate(source, values) do
-    {{value, _bindings}, sliders} =
-      Pipette.Slider.collect(values, fn -> Code.eval_string(source, [], file: "sketch.exs") end)
+    {value, sliders} =
+      Pipette.Slider.collect(values, fn -> Pipette.Script.eval(source, file: "sketch.exs") end)
 
     case value do
       %Pipette.Export{picture: pic, name: name, mime: mime, data: data} ->

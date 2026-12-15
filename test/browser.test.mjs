@@ -295,16 +295,18 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     return page.evaluate(() => window.reel);
   }
 
-  const customized = await sketch(`
+  const reading = `
     defmodule Reading do
       defstruct [:level]
     end
     defimpl Pipette.Drawable, for: Reading do
-      def draw(reading), do: Pipette.square(reading.level)
+      def draw(%Reading{level: level}), do: Pipette.square(level)
     end
-    draw(struct(Reading, level: 12))
-  `);
-  assert.deepEqual(customized.shapes, [["rect", -6, -6, 12, 12]]);
+    draw(%Reading{level: 12})
+  `;
+  assert.deepEqual((await sketch(reading)).shapes, [["rect", -6, -6, 12, 12]]);
+  const editedReading = reading.replaceAll("level", "size").replace("12", "16");
+  assert.deepEqual((await sketch(editedReading)).shapes, [["rect", -8, -8, 16, 16]]);
 
   await sketch(`
     [circle(), square(), triangle(), polygon(), star(), heart(), petal(),

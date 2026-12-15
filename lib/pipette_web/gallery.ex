@@ -13,7 +13,7 @@ defmodule PipetteWeb.Gallery do
 
   @sketches (for {id, time} <- @featured do
                %{source: source, label: label} = Map.fetch!(@entries, id)
-               {scene, _} = Code.eval_string(source, [], file: "#{id}.exs")
+               scene = Pipette.Script.eval(source, file: "#{id}.exs")
 
                # Widen square scenes to fit the gallery without cutting off the artwork.
                {x, y, w, h} = scene.view

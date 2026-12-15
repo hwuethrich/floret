@@ -8,7 +8,7 @@ config :esbuild,
   ]
 
 config :popcorn,
-  # Code.eval_string/3 needs the compiler and dynamically called modules.
+  # Evaluating sketches needs the compiler and dynamically called modules.
   treeshake: false,
   # PipetteWeb.Playground.Examples already embeds the sketch sources.
   exclude_priv: ["static", phoenix: "templates", local_live_view: "*", pipette: "examples"]

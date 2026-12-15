@@ -77,7 +77,7 @@ defmodule PipetteWeb.HomeLiveTest do
       assert step.source == Logo.source(params["logo"])
       assert String.starts_with?(step.source, "import Pipette\n\n")
       assert step.source =~ "drop(86)\n|> colored("
-      {result, _} = Code.eval_string(step.source)
+      result = Pipette.Script.eval(step.source)
       assert result == Logo.draw(id)
       assert updated.assigns.scene.picture == result
       assert step.offset + step.added <= length(String.split(step.source, "\n"))

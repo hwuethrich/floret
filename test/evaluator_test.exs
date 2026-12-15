@@ -23,6 +23,52 @@ defmodule Pipette.EvaluatorTest do
     assert message =~ "sketch.exs:1"
   end
 
+  test "a new struct works in patterns and literals on the first run and after field changes" do
+    source = """
+    import Pipette
+    alias Pipette, as: P
+    size = value(slider(:size, 1..10, default: 4))
+
+    defmodule SketchDisc do
+      defstruct [:radius]
+    end
+
+    defimpl Pipette.Drawable, for: SketchDisc do
+      def draw(%SketchDisc{radius: r}), do: P.circle(r)
+    end
+
+    draw(%SketchDisc{radius: size})
+    """
+
+    assert %{"reel" => %{"shapes" => [["circle", 4]]}, "sliders" => [%{value: 4}]} = evaluate(source)
+
+    edited = String.replace(source, "radius", "size")
+    Evaluator.submit(edited, %{"size" => 7})
+    assert_receive {:evaluated, %{"reel" => %{"shapes" => [["circle", 7]]}}}, 1_000
+  end
+
+  test "unknown struct fields point to the original line in the sketch" do
+    source = """
+    defmodule SketchDot do
+      defstruct [:size]
+    end
+
+    %SketchDot{typo: 2}
+    """
+
+    assert %{"ok" => false, "message" => message} = evaluate(source)
+    assert message =~ "typo"
+    assert message =~ "sketch.exs:5"
+  end
+
+  test "a syntax error anywhere prevents even the first module from loading" do
+    assert %{"ok" => false, "message" => message} =
+             evaluate("defmodule SketchIncomplete do\n  defstruct []\nend\n\nvalue =")
+
+    assert message =~ "sketch.exs:5"
+    refute Code.ensure_loaded?(SketchIncomplete)
+  end
+
   test "speed is no longer a presentation option" do
     assert %{"ok" => false, "message" => message} = evaluate("import Pipette\nstar() |> show(speed: :slider)")
     assert message =~ "speed"

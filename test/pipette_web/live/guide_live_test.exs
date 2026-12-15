@@ -44,7 +44,7 @@ defmodule PipetteWeb.GuideLiveTest do
     for key <- Examples.keys() do
       {source, preview} = Examples.get(key)
       assert String.starts_with?(source, "import Pipette\n\n")
-      {result, _} = Code.eval_string(source, [], file: "#{key}.exs")
+      result = Pipette.Script.eval(source, file: "#{key}.exs")
       assert rendered(result) == rendered(preview), "Preview differs from code for #{key}"
     end
   end
@@ -103,7 +103,7 @@ defmodule PipetteWeb.GuideLiveTest do
     refute changed.assigns.reel["shapes"] == points.assigns.reel["shapes"]
     assert changed.assigns.reel["values"] == %{"sliders" => ["points"]}
 
-    {{picture, _}, _} = Pipette.Slider.collect(values, fn -> Code.eval_string(points.assigns.source) end)
+    {picture, _} = Pipette.Slider.collect(values, fn -> Pipette.Script.eval(points.assigns.source) end)
     assert Pipette.Asobi.to_reel(picture) == changed.assigns.reel
   end
 
