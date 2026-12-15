@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+
+export async function checkHome(page, url) {
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url);
+  const home = page.locator("#logo-walkthrough");
+  const source = page.locator("#source");
+  const code = home.locator("code");
+  const steps = home.locator(".logo-steps");
+  const choose = async id => {
+    await steps.locator('[phx-value-id="' + id + '"]').click();
+    await page.waitForSelector('#logo-walkthrough[data-step="' + id + '"]');
+  };
+
+  await home.waitFor();
+  assert.equal(await page.title(), "Pipette · Creative coding in Elixir");
+  assert.equal(await source.count(), 0);
+  assert.equal(await page.evaluate(() => window.submissions), 0);
+  await page.context().setOffline(true);
+
+  const play = home.getByRole("button", { name: "Play", exact: true });
+  await play.waitFor();
+  const still = await home.locator("canvas").evaluate(canvas => canvas.toDataURL());
+  await play.click();
+  await page.waitForFunction(still => document.querySelector("#spinning-logo canvas").toDataURL() !== still, still);
+  await home.getByRole("button", { name: "Pause" }).click();
+
+  const drawings = new Set();
+  for (const [id, line] of [
+    ["drop", "|> drop()"], ["shade", "around: {-9.6, 5, 44}"],
+    ["fan", "|> repeat(6)\n|> in_fan()"], ["spin", "|> spin(every: 12)"]
+  ]) {
+    await choose(id);
+    assert.ok((await code.textContent()).includes(line));
+    assert.equal(await steps.getByRole("button", { pressed: true }).count(), 1);
+    assert.equal(await home.locator(".edit-logo").getAttribute("href"), "?page=playground&logo=" + id);
+    if (id !== "spin") {
+      drawings.add(await home.locator("img").evaluate(async img => {
+        await img.decode();
+        return img.src;
+      }));
+    }
+  }
+  assert.equal(drawings.size, 3);
+  const logo = await code.textContent();
+  await home.locator(".edit-logo").click();
+  await page.waitForSelector("#stage.loaded");
+  assert.equal(await source.inputValue(), logo);
+  assert.equal(await page.locator("#details").innerText(), "6 shapes · 12s loop");
+
+  const draft = logo + "\n# keep this edit";
+  await source.fill(draft);
+  await page.click("#masthead .wordmark");
+  await home.waitFor();
+  await page.goBack();
+  await source.waitFor();
+  assert.equal(await source.inputValue(), draft);
+  await page.goForward();
+  await home.waitFor();
+  await page.setViewportSize({ width: 375, height: 812 });
+  assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await choose("shade");
+  const shade = await code.textContent();
+  await home.locator(".edit-logo").click();
+  await page.locator("#details").filter({ hasText: "1 shape · Still" }).waitFor();
+  assert.equal(await source.inputValue(), shade);
+  await page.click("#examples");
+  await page.click("#restore");
+  assert.equal(await source.inputValue(), draft);
+
+  await page.click("#masthead .wordmark");
+  await page.click("#home-masthead .guide-link");
+  await page.waitForSelector("#flower-demo");
+  await page.click("#guide-masthead .wordmark");
+  await page.click("#home-masthead .launch-link");
+  await source.waitFor();
+  assert.equal(await source.inputValue(), draft);
+  assert.equal(await page.evaluate(() => window.submissions), 2);
+}

@@ -1,8 +1,16 @@
 <header id={@masthead_id} class="masthead" phx-update="ignore">
-  <h1><img src={mark()} width="36" height="36" alt="" />Pipette</h1>
-  <span class="subtitle">Elixir playground</span>
+  <.link patch={Router.home_path()} class="wordmark" aria-label="Pipette home">
+    <img src={mark()} width="36" height="36" alt="" />Pipette
+  </.link>
+  <span :if={@page != :home} class="subtitle">Elixir playground</span>
   <nav aria-label="Pipette">
     {render_slot(@actions)}
+    <.link :if={@page == :home} class="guide-link" patch={Router.guide_path()}>
+      <.icon name={:book} /> Guide
+    </.link>
+    <.link :if={@page == :home} class="launch-link" patch={Router.playground_path()}>
+      Open playground <.icon name={:arrow} />
+    </.link>
     <.link :if={@page == :playground} id="guide" class="page-link" patch={Router.guide_path()}>
       <.icon name={:book} /> Guide
     </.link>

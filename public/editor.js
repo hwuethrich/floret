@@ -41,6 +41,7 @@ export function mountEditor(source, signal, savedDraft) {
   const restore = document.querySelector("#restore");
   const buttons = choices.querySelectorAll("[data-example]");
   const examples = new Set(Array.from(buttons, button => button.dataset.source));
+  examples.add(source.defaultValue);
   let draft = savedDraft;
 
   function setOpen(open) {
@@ -59,16 +60,15 @@ export function mountEditor(source, signal, savedDraft) {
     }
   }, { signal });
 
-  choices.addEventListener("click", event => {
-    const button = event.target.closest("button");
-    if (!button) return;
+  function loadExample(code) {
     closeAssist();
-    if (button === restore) {
+    if (code === undefined) {
       source.value = draft;
       draft = undefined;
     } else {
       if (!examples.has(source.value)) draft = source.value;
-      source.value = button.dataset.source;
+      examples.add(code);
+      source.value = code;
     }
     restore.hidden = draft == null;
     setOpen(false);
@@ -76,8 +76,13 @@ export function mountEditor(source, signal, savedDraft) {
     source.setSelectionRange(0, 0);
     source.scrollTo(0, 0);
     render();
+  }
+
+  choices.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (button) loadExample(button.dataset.source);
   }, { signal });
 
   restore.hidden = draft == null;
-  return () => ({ source: source.value, draft });
+  return { loadExample, snapshot: () => ({ source: source.value, draft }) };
 }

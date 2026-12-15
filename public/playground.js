@@ -53,9 +53,13 @@ export const Playground = {
     if (saved) source.value = saved.source;
 
     this.controls = new AbortController();
-    const snapshot = mountEditor(source, this.controls.signal, saved?.draft);
+    const { loadExample, snapshot } = mountEditor(source, this.controls.signal, saved?.draft);
     bindControls(run, this.controls.signal);
     this.player = mountPlayer(this.el.querySelector("#preview"));
+    this.handleEvent("pipette:example", ({ source }) => {
+      loadExample(source);
+      run.click();
+    });
     this.handleEvent("pipette:render", result => {
       try {
         this.player.present(result);
@@ -77,7 +81,7 @@ export const Playground = {
       location.reload();
     }, { signal: this.controls.signal });
 
-    // Only the default, unedited flower may run automatically.
+    // Only built-in sketches may run automatically. Never execute a recovered draft.
     if (firstMount && !saved && source.value === source.defaultValue) run.click();
     firstMount = false;
   },

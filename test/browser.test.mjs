@@ -5,6 +5,7 @@ import { chromium } from "playwright-core";
 import { flower } from "./flower.mjs";
 import { checkEditor } from "./editor.mjs";
 import { checkGuide, checkGuideEntry } from "./guide.mjs";
+import { checkHome } from "./home.mjs";
 
 // BEAM and V8 can differ in the last bits of sin/cos.
 function compare(actual, expected) {
@@ -101,7 +102,7 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     assert.equal(await page.locator("#status").textContent(), "Ready");
   };
 
-  await page.goto(url);
+  await page.goto(url + "?page=playground");
   await page.waitForSelector('#stage.loaded');
   await checkReady();
   assert.equal(await page.locator("[data-pop-main]").getAttribute("data-pop-view"), "PipetteWeb.AppLive");
@@ -341,6 +342,8 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   await standalone.close();
   await context.setOffline(false);
   await checkGuideEntry(page, url);
+  await context.setOffline(false);
+  await checkHome(page, url);
   assert.deepEqual(sockets, []);
   assert.deepEqual(errors, []);
 });

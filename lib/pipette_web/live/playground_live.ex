@@ -5,6 +5,7 @@ defmodule PipetteWeb.PlaygroundLive do
   import PipetteWeb.PlaygroundComponents
 
   alias Pipette.Evaluator
+  alias PipetteWeb.Logo
   alias PipetteWeb.Playground.Examples
 
   @impl true
@@ -16,6 +17,22 @@ defmodule PipetteWeb.PlaygroundLive do
        groups: Examples.groups(),
        initial_source: Examples.initial_source()
      )}
+  end
+
+  @impl true
+  def update(params, socket) do
+    source = Logo.source(params[:logo])
+
+    cond do
+      !socket.assigns[:initialized] ->
+        {:ok, assign(socket, initialized: true, initial_source: source || Examples.initial_source())}
+
+      source ->
+        {:ok, push_event(socket, "pipette:example", %{source: source})}
+
+      true ->
+        {:ok, socket}
+    end
   end
 
   @impl true

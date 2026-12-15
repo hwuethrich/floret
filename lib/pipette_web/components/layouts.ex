@@ -10,12 +10,12 @@ defmodule PipetteWeb.Layouts do
 
   embed_templates "layouts/*", suffix: "_template"
 
-  attr(:page, :atom, required: true, values: [:guide, :playground])
+  attr(:page, :atom, required: true, values: [:home, :guide, :playground])
   slot(:actions)
   slot(:inner_block, required: true)
 
   def app(assigns) do
-    id = if assigns.page == :playground, do: "masthead", else: "guide-masthead"
+    id = if assigns.page == :playground, do: "masthead", else: "#{assigns.page}-masthead"
     assigns |> assign(:masthead_id, id) |> app_template()
   end
 

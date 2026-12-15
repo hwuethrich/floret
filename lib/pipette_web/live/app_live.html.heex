@@ -5,11 +5,19 @@
   data-topic={@topic}
   data-mark={Layouts.mark()}
 >
+  <div id="home-page" hidden={@page != :home} tabindex="-1">
+    <Layouts.local_page
+      :if={MapSet.member?(@visited, :home)}
+      id="home-view"
+      view={PipetteWeb.HomeLive}
+    />
+  </div>
   <div id="playground-page" hidden={@page != :playground} tabindex="-1">
     <Layouts.local_page
       :if={MapSet.member?(@visited, :playground)}
       id="editor-view"
       view={PipetteWeb.PlaygroundLive}
+      params={%{logo: @logo}}
     />
   </div>
   <div id="guide-page" hidden={@page != :guide} tabindex="-1">

@@ -125,10 +125,10 @@
 .example-options { display: flex; background: #ecebf4; border-radius: 10px; padding: 3px; }
 .example-options button { color: #535064; background: none; padding: 6px 14px; border-radius: 7px; }
 .example-options [aria-pressed=true] { background: white; color: #5635c4; box-shadow: 0 1px 4px #2a20451a; }
-.guide-motion { width: 100%; display: grid; place-items: center; gap: 12px; }
-.guide-motion canvas { width: 100%; display: block; }
-.guide-motion button { background: #29253f; color: white; font-size: 13px; padding: 6px 14px; }
-.guide-motion button:hover { background: #423967; }
+.example-preview .motion-preview { width: 100%; display: grid; place-items: center; gap: 12px; }
+.example-preview .motion-preview canvas { width: 100%; display: block; }
+.example-preview .motion-preview button { background: #29253f; color: white; font-size: 13px; padding: 6px 14px; }
+.example-preview .motion-preview button:hover { background: #423967; }
 .shortcuts { font-size: 15px; }
 .shortcuts div { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding: 10px 0; }
 .shortcuts dd { margin: 0; }
@@ -162,7 +162,7 @@
   .example-source { border: 1px solid #e6e5ef; border-bottom: 0; border-radius: 14px 14px 0 0; padding: 20px 16px; }
   .example-preview { padding: 18px; }
   .example-controls { justify-content: center; }
-  .guide-motion { max-width: 310px; }
+  .example-preview .motion-preview { max-width: 310px; }
 }
 @media (max-width: 620px) {
   .chapters { display: grid; grid-template-columns: 1fr 1fr; }

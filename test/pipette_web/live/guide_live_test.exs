@@ -18,7 +18,7 @@ defmodule PipetteWeb.GuideLiveTest do
     assert guide.assigns.topic == "motion"
     assert guide.assigns.visited == MapSet.new([:guide])
 
-    {:noreply, editor} = AppLive.handle_params(%{}, "/", guide)
+    {:noreply, editor} = AppLive.handle_params(%{"page" => "playground"}, Router.playground_path(), guide)
     assert editor.assigns.page == :playground
     assert editor.assigns.visited == MapSet.new([:playground, :guide])
   end

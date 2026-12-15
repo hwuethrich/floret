@@ -1,10 +1,46 @@
 defmodule PipetteWeb.CoreComponents do
-  @moduledoc "Presentation components shared by the playground and guide."
+  @moduledoc "Shared icons, code controls and sketch previews."
   use Phoenix.Component
+
+  def copy_code_button(assigns) do
+    ~H"""
+    <button type="button" class="copy-example" title="Copy code" aria-label="Copy code">
+      <.icon name={:copy} />
+      <span role="status"></span>
+    </button>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :picture, :any, required: true
+  attr :alt, :string, required: true
+  attr :animated, :boolean, default: false
+  attr :width, :integer, default: 720
+  attr :height, :integer, default: 360
+
+  def sketch_preview(assigns) do
+    ~H"""
+    <div
+      :if={@animated}
+      id={@id}
+      class="motion-preview"
+      phx-hook="MotionPreview"
+      phx-update="ignore"
+      data-reel={JSON.encode!(Pipette.Asobi.to_reel(@picture))}
+    >
+      <canvas role="img" aria-label={@alt} width={@width} height={@height}></canvas>
+      <button type="button">Play</button>
+    </div>
+    <img :if={!@animated} alt={@alt} src={svg_url(@picture)} />
+    """
+  end
+
+  # Isolate each SVG's internal references, even when multiple examples use #s0.
+  defp svg_url(picture), do: "data:image/svg+xml;base64," <> Base.encode64(Pipette.to_svg(picture))
 
   attr(:name, :atom,
     required: true,
-    values: [:book, :back, :copy, :examples, :chevron, :run, :reset, :preview, :expand]
+    values: [:book, :back, :arrow, :copy, :examples, :chevron, :run, :reset, :preview, :expand]
   )
 
   def icon(assigns) do
@@ -12,6 +48,7 @@ defmodule PipetteWeb.CoreComponents do
     <svg class={"icon-#{@name}"} viewBox="0 0 24 24" aria-hidden="true">
       <path :if={@name == :book} d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15" />
       <path :if={@name == :back} d="M20 12H4m7-7-7 7 7 7" />
+      <path :if={@name == :arrow} d="M4 12h16m-7-7 7 7-7 7" />
       <path :if={@name == :copy} d="M8 8h12v13H8zM15 5V3H3v13h2" />
       <path :if={@name == :chevron} d="m6 9 6 6 6-6" />
       <path :if={@name == :examples} d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />

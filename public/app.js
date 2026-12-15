@@ -1,4 +1,4 @@
-import { GuideExample, GuideMotion } from "./guide.js";
+import { CodeExample, MotionPreview } from "./examples.js";
 
 const Navigation = {
   mounted() {
@@ -12,7 +12,11 @@ const Navigation = {
 
   syncPage(focus) {
     const { page } = this.el.dataset;
-    document.title = page === "guide" ? "Guide · Pipette" : "Pipette · Elixir playground";
+    document.title = {
+      home: "Pipette · Creative coding in Elixir",
+      playground: "Pipette · Elixir playground",
+      guide: "Guide · Pipette"
+    }[page];
     if (focus) {
       this.el.querySelector("#" + page + "-page").focus({ preventScroll: true });
       window.scrollTo(0, 0);
@@ -28,7 +32,7 @@ async function boot() {
     import("./out/live.js"), import("./playground.js")
   ]);
   // LocalLiveView routes this page's channels to Popcorn inside the worker.
-  const hooks = { Playground, Navigation, GuideExample, GuideMotion };
+  const hooks = { Playground, Navigation, CodeExample, MotionPreview };
   const live = new LiveSocket("/live", Socket, { hooks });
   const assetsUrl = new URL("./out/", import.meta.url).href;
   const engine = LLVEngine.create(live, { assetsUrl });

@@ -1,6 +1,6 @@
 import { highlight } from "./highlight.js";
 
-export const GuideExample = {
+export const CodeExample = {
   mounted() {
     this.colorize();
     this.el.querySelector(".copy-example").onclick = async event => {
@@ -32,9 +32,9 @@ export const GuideExample = {
   destroyed() { clearTimeout(this.feedback); }
 };
 
-// The guide stays mounted when the playground opens. Run each preview's
+// Visited pages stay mounted when the playground opens. Run each preview's
 // clock only while its canvas is visible.
-export const GuideMotion = {
+export const MotionPreview = {
   mounted() {
     const reel = window.AsobiCheck.reel(JSON.parse(this.el.dataset.reel));
     const picture = window.AsobiPaint.prepare(reel);
@@ -57,6 +57,7 @@ export const GuideMotion = {
       cancelAnimationFrame(this.frame);
       last = undefined;
       button.textContent = playing ? "Pause" : "Play";
+      button.title = button.textContent;
       if (playing && visible) this.frame = requestAnimationFrame(tick);
     };
 

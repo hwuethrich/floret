@@ -19,7 +19,9 @@ mix deps.get
 mix popcorn.dev
 ```
 
-Open [localhost:4000](http://localhost:4000) or the address Mix prints. The first sketch draws a spinning flower. Change `count = 4 * 2` to `count = 12` and press **Run** or **⌘/Ctrl + Enter**. You can keep drawing offline once the page has loaded.
+Open [localhost:4000](http://localhost:4000) or the address Mix prints. The [landing page](docs/home.png) shows the finished logo. Choose **Draw a drop** and follow the four steps to shade the drop, arrange six copies and spin the flower. Each step highlights the new code. Choose **Edit in playground** to experiment with that step.
+
+**Open playground** takes you to the [editor](http://localhost:4000/?page=playground). In the default spinning flower, change `count = 4 * 2` to `count = 12` and press **Run** or **⌘/Ctrl + Enter**. Select the Pipette wordmark to return home. You can keep drawing offline once the page has loaded.
 
 **Run only code you trust.** Sketches can call JavaScript in this page. A normal reload discards edits. **Reset runtime** reloads the page and restores the editor text without running it. Both actions need access to the static files.
 

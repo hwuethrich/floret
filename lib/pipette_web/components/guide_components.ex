@@ -20,25 +20,16 @@ defmodule PipetteWeb.GuideComponents do
       <:code><pre><code>{@source}</code></pre></:code>
       <:controls :if={@controls != []}>{render_slot(@controls)}</:controls>
       <:preview>
-        <div
-          :if={@animated}
+        <.sketch_preview
           id={"motion-#{@name}"}
-          class="guide-motion"
-          phx-hook="GuideMotion"
-          phx-update="ignore"
-          data-reel={JSON.encode!(Pipette.Asobi.to_reel(@picture))}
-        >
-          <canvas role="img" aria-label={@alt} width="720" height="360"></canvas>
-          <button type="button">Play</button>
-        </div>
-        <img :if={!@animated} alt={@alt} src={svg_url(@picture)} />
+          picture={@picture}
+          alt={@alt}
+          animated={@animated}
+        />
       </:preview>
     </.demo>
     """
   end
-
-  # Isolate each SVG's internal references, even when multiple examples use #s0.
-  defp svg_url(picture), do: "data:image/svg+xml;base64," <> Base.encode64(Pipette.to_svg(picture))
 
   attr :id, :string, required: true
   slot :code, required: true
@@ -47,13 +38,10 @@ defmodule PipetteWeb.GuideComponents do
 
   def demo(assigns) do
     ~H"""
-    <figure id={@id} class="guide-example" phx-hook="GuideExample">
+    <figure id={@id} class="guide-example" phx-hook="CodeExample">
       <div class="example-source">
         {render_slot(@code)}
-        <button type="button" class="copy-example" title="Copy code" aria-label="Copy code">
-          <.icon name={:copy} />
-          <span role="status"></span>
-        </button>
+        <.copy_code_button />
         <div :if={@controls != []} class="example-controls">{render_slot(@controls)}</div>
       </div>
       <div class="example-preview">{render_slot(@preview)}</div>
