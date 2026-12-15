@@ -33,7 +33,11 @@ Edit the sources in [`assets/`](../assets/). The [esbuild profile](../config/con
 | [`js/player/`](../assets/js/player/) | Playground playback, animated previews and slider integration |
 | [`vendor/`](../assets/vendor/) | Asobi renderer sources, licenses and notices |
 
-`mix popcorn.dev` and `mix popcorn.cook` both build the bundles. For frontend edits, use `mix assets.build` once or run `mix assets.build --watch` in a second terminal. Refresh the browser after a rebuild. Changes to the logo, Asobi sources or [slider adapter](../assets/js/player/knobs.js) also affect files embedded by Elixir. Run `mix popcorn.cook` to update those copies.
+The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup` installs the configured esbuild version if needed. `mix assets.build` compiles the project and bundles the frontend. `mix assets.deploy` minifies the frontend bundles. For JavaScript and CSS edits, run `mix assets.build --watch` in a second terminal and refresh the browser after a rebuild.
+
+[`mix floret.build`](../lib/mix/tasks/floret.build.ex) builds the full site. It packages the Popcorn runtime, runs `assets.build` or (in production) `assets.deploy`, writes the editor index and copies third-party notices. `mix popcorn.dev` invokes this task through the `popcorn.cook` alias on startup and on every Elixir rebuild. Run the full build after changing the logo, Asobi sources or [slider adapter](../assets/js/player/knobs.js) because Elixir also embeds those files.
+
+To stage a build elsewhere, use `MIX_ENV=prod mix floret.build --out-dir dist/out`. Popcorn replaces `dist/out/`, and esbuild writes to `dist/assets/`. Copy `public/index.html` and `public/_headers` into `dist/` before serving it.
 
 ## From a sketch to a canvas
 
@@ -53,7 +57,7 @@ The [playground hook](../assets/js/hooks/playground.js) connects the [editor](..
 
 ## Editor completions
 
-The cook task calls [`FloretWeb.Playground.FunctionIndex`](../lib/floret_web/playground/function_index.ex) on the host. It reads signatures and the first paragraph of each function’s documentation using `Code.fetch_docs/1` and writes `public/out/functions.js`. Add an `@doc` to each new public Floret function. Update the module list in the index to cover another library.
+The build task calls [`FloretWeb.Playground.FunctionIndex`](../lib/floret_web/playground/function_index.ex) on the host. It reads signatures and the first paragraph of each function’s documentation using `Code.fetch_docs/1` and writes `public/out/functions.js`. Add an `@doc` to each new public Floret function. Update the module list in the index to cover another library.
 
 [Completion matching](../assets/js/editor/completions.js) and the [suggestion panel](../assets/js/editor/assist.js) run locally in the browser. The editor masks comments and strings, ranks functions after a pipe, and finds the innermost open call for signature help. It does not evaluate code while you type. The index covers Floret and selected standard library modules. It cannot discover variables or functions defined inside a sketch.
 
@@ -69,12 +73,12 @@ Mix tracks each example as an external resource and embeds its source as text. F
 
 Run `mix format` to apply Styler to the application and tests. Phoenix's HTML formatter handles HEEx templates. The playground sketches use [Elixir's standard formatter](../priv/examples/.formatter.exs) so shape constructors keep their arguments, as in `drop(86) |> colored(:violet)`. Start data pipelines with the input, as in `corners |> path(closed: true) |> colored(:gold)`. The guide and home tests also check examples embedded in strings.
 
-Run these checks from the repository root after `mix deps.get`.
+Run these checks from the repository root after `mix setup`.
 
 ```sh
 mix format --check-formatted
 mix test --warnings-as-errors
-MIX_ENV=prod mix popcorn.cook --out-dir public/out
+MIX_ENV=prod mix floret.build
 npm ci
 npm test
 ```
@@ -87,7 +91,7 @@ The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different 
 
 - [`mix.exs`](../mix.exs) defaults to `MIX_TARGET=wasm`. LocalLiveView selects its browser dispatcher at compile time. If a watcher was started with the host target, restart it with the default target.
 - Popcorn packages every compiled application in the current Mix environment, including dependencies with `runtime: false`. Use `MIX_ENV=prod` when publishing to keep development tools such as Styler out of the download.
-- Mix installs esbuild on first use. The JavaScript bundle includes the Phoenix and LocalLiveView clients from Mix dependencies and the Asobi renderer. Production builds minify both bundles. The Popcorn client and function index stay in `out/` alongside the worker. The cook task copies third-party licenses and notices into `out/licenses/`.
+- The JavaScript bundle includes the Phoenix and LocalLiveView clients from Mix dependencies and the Asobi renderer. The Popcorn client and function index stay in `out/` alongside the worker. Third-party licenses and notices go into `out/licenses/`.
 - Tree shaking is disabled so sketches can call modules that aren't referenced by the playground. Protocol consolidation is disabled so sketches can define new `Floret.Drawable` implementations. To run [Planetary orbits](../priv/examples/showcase/orbits.exs) locally in `iex -S mix`, use `File.read!("priv/examples/showcase/orbits.exs") |> Floret.Script.eval()`. This gives `%Planet{}` the same compilation order as in the editor. A single `Code.eval_string/3` call would try to expand the literal before `Planet` exists.
 
 ## Static hosting

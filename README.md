@@ -15,11 +15,11 @@ Use Elixir 1.20.4 for Erlang/OTP 29, Git, Make and a C compiler. The exact versi
 ```sh
 mix local.hex --force
 mix local.rebar --force
-mix deps.get
+mix setup
 mix popcorn.dev
 ```
 
-Mix builds the [frontend sources](assets/) with esbuild as part of `mix popcorn.dev`. For automatic JavaScript and CSS rebuilds, run `mix assets.build --watch` in a second terminal and refresh after edits.
+`mix setup` fetches dependencies, installs esbuild and builds the [frontend](assets/). Run `mix popcorn.dev` to build and serve the playground. For automatic JavaScript and CSS rebuilds, run `mix assets.build --watch` in a second terminal and refresh after edits.
 
 Open [localhost:4000](http://localhost:4000) or the address Mix prints. The flower in the header is the first frame of the [opening sketch](docs/home.png). Eight overlapping hearts surround a gold circle. Drag the `8` in `repeat(8)` to grow more petals. Tap a number to increment it or use the arrow keys. Click `heart` to try a triangle, square or drop. Hover over a color dot to see its hex code. Select the pair of dots to cycle through gradients.
 
@@ -86,11 +86,11 @@ In [Interactive inputs](http://localhost:4000/?page=guide&topic=inputs), twist a
 ## Publish a static page
 
 ```sh
-MIX_ENV=prod mix popcorn.cook --out-dir public/out
+MIX_ENV=prod mix floret.build
 npm run preview -- 4002
 ```
 
-The first command builds the site, including the JavaScript and CSS bundles. The optional second command previews it at [127.0.0.1:4002](http://127.0.0.1:4002) using Node 20+ with no npm dependencies. You can also use `python3 scripts/serve.py 4002`.
+The first command builds the browser runtime and minifies the JavaScript and CSS bundles. The existing `mix popcorn.cook` command runs the same [build task](lib/mix/tasks/floret.build.ex). The optional second command previews the site at [127.0.0.1:4002](http://127.0.0.1:4002) using Node 20+ with no npm dependencies. You can also use `python3 scripts/serve.py 4002`.
 
 Publish **all of [`public/`](public/)**, including the generated `assets/` and `out/` directories. Use HTTPS or localhost and set the response headers in [`public/_headers`](public/_headers). Opening `index.html` via `file://` won't work. There is no Phoenix server, database or WebSocket to deploy. See the [deployment checks](docs/development.md#static-hosting) for MIME types, isolation and troubleshooting.
 
