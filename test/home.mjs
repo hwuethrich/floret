@@ -11,9 +11,12 @@ export async function checkHome(page, url) {
   assert.equal(await source.count(), 0);
   assert.equal(await page.evaluate(() => window.submissions), 0);
   await page.context().setOffline(true);
-  const about = await page.locator(".about-pipette").innerText();
-  assert.match(about, /inspired by Asobi/);
-  assert.match(about, /Popcorn runs Elixir and Phoenix LiveView/);
+  const about = page.getByRole("region", { name: "About Pipette" });
+  assert.match(await about.locator(".about-headline").innerText(), /Elixir and Phoenix LiveView\s+running in your browser/);
+  assert.equal(await about.getByRole("link", { name: "Asobi", exact: true }).getAttribute("href"), "https://asobi.myura.me/");
+  assert.match(await about.locator(".tribute").innerText(), /Hayato1031/);
+  assert.match(await about.innerText(), /Asobi’s animation player/);
+  assert.equal(await about.getByRole("link", { name: "Popcorn" }).getAttribute("href"), "https://popcorn.swmansion.com/");
   const gallery = page.locator(".sketches");
   assert.equal(await gallery.getByRole("link").count(), 3);
 
@@ -54,6 +57,10 @@ export async function checkHome(page, url) {
   assert.notEqual(await frame(home), paused);
   await petals.press("ArrowLeft");
   await waitForFlower(10, 1);
+  const backToFlower = about.getByRole("link", { name: "repeat(10)" });
+  await backToFlower.click();
+  await page.waitForFunction(() => document.querySelector("#flower").getBoundingClientRect().top < 2 && window.scrollY < 200);
+  assert.equal(await petals.getAttribute("aria-valuenow"), "10");
   await home.getByRole("button", { name: "Change shape" }).click();
   await home.getByRole("button", { name: "Change color" }).click();
   await page.waitForFunction(() => document.querySelector("#code-flower").dataset.source.includes("#ffe69c"));

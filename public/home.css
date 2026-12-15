@@ -239,23 +239,53 @@ button.ink-sample:hover { outline: 2px solid #bfaaf7; outline-offset: 2px; }
 .sketches canvas { display: block; width: 100%; border-radius: 12px; }
 .sketches .motion-toggle { right: 10px; bottom: 50px; width: 33px; height: 33px; }
 .sketches span { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-weight: 550; }
+/* Closing notes belong to the sketches, with room for both projects' stories. */
 .about-pipette {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px 60px;
-  border-top: 1px solid #ded9cf;
-  font-size: 15px;
-  line-height: 1.62;
-  height: auto;
-  align-items: start;
-  padding: 44px 0;
-  color: var(--ink-black);
+  position: relative;
+  padding-block: clamp(48px, 6vw, 84px);
 }
-.about-pipette h2, .about-pipette nav { grid-column: 1 / -1; }
-.about-pipette h2 { font-size: 19px; }
-.about-pipette p { margin: 0; color: #50495c; }
-.about-pipette a { color: #5832be; text-underline-offset: 3px; }
-.about-pipette nav { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.about-pipette::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  background: #f0ebff;
+  z-index: -1;
+}
+#about-title { font: 620 17px/1.4 system-ui, sans-serif; letter-spacing: -.025em; }
+.landing .about-headline {
+  font: 500 clamp(42px, 5vw, 68px)/1.08 var(--serif);
+  letter-spacing: -.05em;
+  margin: 18px 0 clamp(34px, 4.5vw, 60px);
+  text-wrap: balance;
+}
+.about-headline em { display: block; }
+.about-stories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px 8%;
+}
+.about-stories h3 {
+  margin: 0 0 18px;
+  font: 600 clamp(29px, 2.6vw, 37px)/1.2 var(--serif);
+  letter-spacing: -.04em;
+}
+.tribute svg {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  fill: #ef5351;
+  stroke: none;
+  vertical-align: -.15em;
+  transform: rotate(12deg);
+}
+.tribute svg path:last-child { stroke: #fffdf7; fill: none; stroke-width: 3; }
+.about-stories p { line-height: 1.6; color: #443e57; }
+.about-stories code { font: 500 .93em var(--mono); color: #5429ad; white-space: nowrap; }
+.about-stories a, .home-footer a { color: #5128ae; text-underline-offset: 3px; }
+.about-headline a { color: inherit; text-decoration: none; }
+.about-headline a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .11em; }
+.home-footer { height: auto; padding: 32px 0 0; }
+.home-footer nav { display: flex; flex-wrap: wrap; gap: 14px 28px; font-size: 15px; }
 
 @media (max-width: 900px) {
   .spread { column-gap: 2%; }
@@ -294,7 +324,10 @@ button.ink-sample:hover { outline: 2px solid #bfaaf7; outline-offset: 2px; }
   #sea { padding: 36px 0; }
   .wave-edge { height: 22px; }
   .gallery h2 { text-align: center; }
-  .sketches, .about-pipette { grid-template-columns: minmax(0, 1fr); }
+  .landing .about-headline { font-size: clamp(34px, 8.6vw, 48px); }
+  .about-stories p { font-size: 16px; }
+  .home-footer { padding-bottom: 16px; }
+  .sketches, .about-stories { grid-template-columns: minmax(0, 1fr); }
   .sketches { max-width: 440px; margin: 30px auto 0; gap: 32px; }
 }
 @media (max-width: 390px) {

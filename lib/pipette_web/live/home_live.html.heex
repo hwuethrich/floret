@@ -103,20 +103,60 @@
         </article>
       </div>
     </section>
+
+    <section class="about-pipette" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">About Pipette</h2>
+      <p class="about-headline">
+        Elixir and
+        <a href="https://hexdocs.pm/phoenix_live_view/" target="_blank" rel="noopener">Phoenix LiveView</a>
+        <em>running in your browser.</em>
+      </p>
+
+      <div class="about-stories">
+        <div class="tribute">
+          <h3>
+            Thank you, Asobi
+            <svg viewBox="0 0 44 40" aria-hidden="true">
+              <path d="M20 35C14 29 1 19 3 10C5 1 15 3 20 15C23 4 34 0 38 7C44 17 29 31 20 35Z" />
+              <path d="M9 12Q9 9 12 11" />
+            </svg>
+          </h3>
+          <p>
+            Pipette is a tribute to <a
+              href="https://asobi.myura.me/"
+              target="_blank"
+              rel="noopener"
+            >Asobi</a>, <a href="https://github.com/Hayato1031" target="_blank" rel="noopener">Hayato1031</a>’s
+            creative coding library for Ruby. What we love about Asobi is how a few small steps
+            can turn a single shape into an animation. In this playground, Elixir’s pipe operator
+            (<code>|&gt;</code>) connects those steps.
+          </p>
+          <p>
+            The three sketches above are Elixir adaptations of <a
+              href="https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase"
+              target="_blank"
+              rel="noopener"
+            >Asobi’s originals</a>.
+            Asobi’s animation player draws them here, along with the spinning flower and the swimming jellyfish.
+          </p>
+        </div>
+        <div>
+          <h3>Try it offline</h3>
+          <p>
+            Drag the number in <a href="#flower"><code>repeat({Enum.at(@flower.values, 3)})</code></a>.
+            Phoenix LiveView handles the change
+            and Elixir builds a new flower. Both run in this tab, without a round trip to a server.
+          </p>
+          <p>
+            <a href="https://popcorn.swmansion.com/" target="_blank" rel="noopener">Popcorn</a>
+            by Software Mansion runs the Erlang virtual machine in WebAssembly.
+            That’s how this entire playground fits on a static page. Once it loads, you can go offline and run your own Elixir code.
+          </p>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer class="about-pipette" aria-label="About Pipette">
-    <h2>About Pipette</h2>
-    <p>
-      Pipette is an experiment in drawing and animating with Elixir.
-      It’s inspired by <a href="https://asobi.myura.me/" target="_blank" rel="noopener">Asobi</a>,
-      Hayato1031’s creative coding library for Ruby, and uses its animation player.
-    </p>
-    <p>
-      <a href="https://popcorn.swmansion.com/" target="_blank" rel="noopener">Popcorn</a>
-      runs Elixir and
-      <a href="https://hexdocs.pm/phoenix_live_view/" target="_blank" rel="noopener">Phoenix LiveView</a>
-      right here in your browser. Once the page loads, you can disconnect and keep drawing.
-    </p>
+  <footer class="home-footer">
     <nav aria-label="Explore Pipette">
       <.link patch={Router.guide_path()}>Read the guide</.link>
       <a download="pipette-examples.zip" href={Gallery.archive()}>Download example code</a>
