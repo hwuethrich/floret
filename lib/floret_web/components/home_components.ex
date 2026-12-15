@@ -12,7 +12,7 @@ defmodule FloretWeb.HomeComponents do
       type="button"
       class={[
         "motion-toggle absolute grid min-h-0 place-content-center gap-0 rounded-full p-0 text-[0px]",
-        "before:h-3 before:w-1 before:border-x-3 before:border-solid",
+        "before:h-3 before:w-1 before:border-x-3",
         "paused:before:ml-0.75 paused:before:size-0 paused:before:border-7",
         "paused:before:border-r-0 paused:before:border-l-11 paused:before:border-transparent paused:before:border-l-current",
         @class

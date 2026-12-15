@@ -57,7 +57,13 @@ export async function checkHome(page, url) {
   };
 
   await watchMotion(home);
-  await home.getByRole("button", { name: "Pause" }).click();
+  const pause = home.getByRole("button", { name: "Pause" });
+  assert.ok(await pause.evaluate(button => {
+    const icon = getComputedStyle(button, "::before");
+    return parseFloat(icon.borderLeftWidth) > 0 && parseFloat(icon.borderRightWidth) > 0 &&
+      icon.borderTopWidth === "0px" && icon.borderBottomWidth === "0px";
+  }), "The pause icon should have two separate bars");
+  await pause.click();
   const paused = await frame(home);
   const petals = home.getByRole("slider", { name: "Petals" });
   const speed = home.getByRole("slider", { name: "Seconds per turn" });
