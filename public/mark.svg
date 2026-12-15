@@ -1,20 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#754af4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -25 50 50">
   <title>Pipette</title>
   <defs>
-    <linearGradient id="ink" x1="0" x2="0" y1="0" y2="1">
-      <stop stop-color="#754af4"/>
-      <stop offset=".56" stop-color="#a141e2"/>
-      <stop offset="1" stop-color="#ff4076"/>
-    </linearGradient>
+    <g id="drop" transform="translate(-12 1)">
+      <path fill="#5224bd" d="M14 1C9 5 5 11 5 15.5a7 7 0 0 0 14 0C19 10.5 12.8 8 14 1Z"/>
+      <path fill="#7942ec" d="M14 1C9 5 5 11 5 15.5a7 7 0 0 0 12 4.9C10 20 7 14 14 1Z"/>
+      <path fill="#bd97ff" d="M14 1C7.4 11 8.8 18 17.6 19.7 16 13 9.7 12 14 1Z"/>
+      <path fill="#9563ff" d="M14 1C9 5 5 11 5 15.5a7 7 0 0 0 7 7c-7-4-4.5-13 2-21.5Z"/>
+    </g>
   </defs>
-  <g transform="translate(36 24) rotate(45)">
-    <path fill="url(#ink)" fill-rule="evenodd"
-      d="M-10.5 0H10.5v17c0 5-2.5 8-7 10v.5a3.5 3.5 0 0 1-7 0V27c-4.5-2-7-5-7-10Z
-         M-5.5 3v17l11-11V3Z"/>
-    <path d="M-13 0v-13a13 13 0 0 1 26 0V0Z"/>
-    <rect x="-18" width="36" y="-4" height="8" rx="4" fill="#5a35d8"/>
-  </g>
-  <path d="M40 9.5v10m6-10 5 5-5 5" fill="none" stroke="white" stroke-width="3.25"
-    stroke-linejoin="round" stroke-linecap="round"/>
-  <path fill="#ff4076" d="M13 49C11.5 51.8 7 54 7 57.2a6 6 0 0 0 12 0C19 54 14.5 51.8 13 49Z"/>
+  <use href="#drop"/>
+  <use href="#drop" transform="rotate(60)"/>
+  <use href="#drop" transform="rotate(120)"/>
+  <use href="#drop" transform="rotate(180)"/>
+  <use href="#drop" transform="rotate(240)"/>
+  <use href="#drop" transform="rotate(300)"/>
 </svg>
