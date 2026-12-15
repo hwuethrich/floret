@@ -11,13 +11,14 @@ defmodule FloretWeb.HomeComponents do
     <button
       type="button"
       class={[
-        "motion-toggle absolute grid min-h-0 place-content-center gap-0 rounded-full p-0 text-[0px]",
-        "before:h-3 before:w-1 before:border-x-3",
-        "paused:before:ml-0.75 paused:before:size-0 paused:before:border-7",
-        "paused:before:border-r-0 paused:before:border-l-11 paused:before:border-transparent paused:before:border-l-current",
+        "motion-toggle group absolute grid min-h-0 place-content-center gap-0 rounded-full p-0",
         @class
       ]}
-    >Play</button>
+    >
+      <.icon name="tabler-player-play-filled" class="ml-0.5 size-5 group-data-playing:hidden" />
+      <.icon name="tabler-player-pause-filled" class="hidden size-5 group-data-playing:inline-block" />
+      <span class="sr-only" data-playback-label>Play</span>
+    </button>
     """
   end
 
@@ -34,7 +35,7 @@ defmodule FloretWeb.HomeComponents do
         @class
       ]}
     >
-      {render_slot(@inner_block)} <.icon name={:arrow} class="size-[1.1em] -rotate-45" />
+      {render_slot(@inner_block)} <.icon name="tabler-arrow-up-right" class="size-[1.1em]" />
     </.link>
     """
   end
@@ -99,8 +100,7 @@ defmodule FloretWeb.HomeComponents do
       class={[
         "relative inline-block min-h-0 bg-blush leading-[1.32] hover:bg-blush-dark",
         if(@part[:colors],
-          do:
-            "gradient-choice rounded-[.3em] px-[.24em] py-[.04em] after:ml-[.3em] after:inline-block after:font-semibold after:text-berry after:content-['↻'] tip-focus:before:color-tip",
+          do: "gradient-choice rounded-[.3em] px-[.24em] py-[.04em] tip-focus:before:color-tip",
           else:
             "shape-name min-w-[1.35em] rounded-[.28em] px-[.22em] py-[.02em] text-center font-semibold text-berry-dark select-none"
         )
@@ -114,7 +114,11 @@ defmodule FloretWeb.HomeComponents do
           do: "Change gradient, currently #{Enum.map_join(@part.colors, " to ", &color_label/1)}",
           else: @part.label
       }
-    ><.palette :if={@part[:colors]} colors={@part.colors} interactive />{@part[:text]}</button>
+    ><.palette :if={@part[:colors]} colors={@part.colors} interactive /><.icon
+      :if={@part[:colors]}
+      name="tabler-refresh"
+      class="ml-[.3em] size-[1em] text-berry"
+    />{@part[:text]}</button>
     """
   end
 
@@ -190,7 +194,7 @@ defmodule FloretWeb.HomeComponents do
     "#" <> Base.encode16(<<r, g, b>>)
   end
 
-  defp list_action_class, do: "w-7.5 justify-center p-0 text-[22px] hover:bg-[#ffe4a7] xs:w-9"
+  defp list_action_class, do: "w-7.5 justify-center p-0 hover:bg-[#ffe4a7] xs:w-9"
 
   attr :demo, :map, required: true
 
@@ -218,7 +222,7 @@ defmodule FloretWeb.HomeComponents do
         phx-value-action="remove"
         aria-label="Remove number"
         disabled={length(@demo.values) == 3}
-      >−</button>
+      ><.icon name="tabler-minus" /></button>
       <button
         type="button"
         phx-click="list"
@@ -226,7 +230,7 @@ defmodule FloretWeb.HomeComponents do
         phx-value-action="add"
         aria-label="Add number"
         disabled={length(@demo.values) == 9}
-      >+</button>
+      ><.icon name="tabler-plus" /></button>
       <button
         type="button"
         phx-click="list"
@@ -235,9 +239,7 @@ defmodule FloretWeb.HomeComponents do
         title="Shuffle"
         aria-label="Shuffle"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.5 5-3.5M14 9c2-2.5 3-3 5-3h2m-3-3 3 3-3 3" />
-        </svg>
+        <.icon name="tabler-arrows-shuffle" />
       </button>
     </div>
     """

@@ -63,13 +63,13 @@
           class="previous-chapter"
           patch={Router.guide_path(elem(@previous, 0))}
         >
-          <.icon name={:back} /> {elem(@previous, 1)}
+          <.icon name="tabler-arrow-left" /> {elem(@previous, 1)}
         </.link>
         <.link :if={@next} class="next-chapter ml-auto" patch={Router.guide_path(elem(@next, 0))}>
-          {elem(@next, 1)} <.icon name={:back} class="rotate-180" />
+          {elem(@next, 1)} <.icon name="tabler-arrow-right" />
         </.link>
         <.link :if={!@next} class="next-chapter ml-auto" patch={Router.playground_path()}>
-          Playground <.icon name={:back} class="rotate-180" />
+          Playground <.icon name="tabler-arrow-right" />
         </.link>
       </nav>
     </article>

@@ -33,6 +33,13 @@ defmodule Floret.MixProject do
        depth: 1},
       {:esbuild, "~> 0.10", runtime: false},
       {:tailwind, "~> 0.5", runtime: false},
+      {:tabler_icons,
+       github: "tabler/tabler-icons",
+       ref: "c703485ba549bed90bbaae32d87b74f794f97f9f",
+       sparse: "/icons",
+       app: false,
+       compile: false,
+       depth: 1},
       {:styler, "~> 1.12", only: [:dev, :test], runtime: false}
     ]
   end

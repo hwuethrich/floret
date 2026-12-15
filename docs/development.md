@@ -31,11 +31,14 @@ Edit the sources in [`assets/`](../assets/). [Tailwind CSS and esbuild](../confi
 | [`js/hooks/`](../assets/js/hooks/) | LiveView hooks for the homepage, playground, examples and controls |
 | [`js/editor/`](../assets/js/editor/) | Editor state, highlighting, completions and function help |
 | [`js/player/`](../assets/js/player/) | Playground playback, animated previews and slider integration |
+| [`tailwind/tabler-icons.js`](../assets/tailwind/tabler-icons.js) | Tailwind plugin that embeds the Tabler icons used by the interface |
 | [`vendor/`](../assets/vendor/) | Asobi renderer sources, licenses and notices |
 
 Keep layout and interaction styles on the elements in HEEx or JavaScript. Tailwind scans `lib/floret_web/`, `assets/js/` and `public/index.html`. Use complete class names so the compiler can find them. For runtime values such as the slider position, set a CSS variable and use it in a static utility. The [slider hook](../assets/js/hooks/sliders.js) sets `--fill` for the `bg-track` utility.
 
 The [Tailwind entry file](../assets/css/app.css) defines colors, fonts and breakpoints for classes such as `text-forest` and `tablet:grid-cols-3`. It also defines shared utilities such as `editor-layer`, which keeps the textarea and highlighted text aligned. The `thumb:` variant targets both WebKit and Firefox range controls. Floret uses Tailwind utilities for its base defaults and omits Preflight.
+
+Use the [icon component](../lib/floret_web/components/core_components.ex) with a literal name such as `<.icon name="tabler-book" class="size-5" />`. Append `-filled` for filled variants such as `tabler-player-play-filled`. Icons inherit the text color. Give icon-only buttons an accessible label. Mix fetches [Tabler Icons](https://tabler.io/icons) at build time, and Tailwind embeds the selected SVG masks in `app.css` so they work offline.
 
 The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup` installs the pinned compilers if needed. `mix assets.build` compiles the project and bundles the frontend. `mix assets.deploy` minifies both bundles. Run `mix assets.build --watch` in a second terminal to [watch both bundles](../lib/mix/tasks/floret.assets.ex) and refresh the browser after a rebuild.
 
@@ -125,5 +128,6 @@ If startup stalls, check that `window.crossOriginIsolated` is true and `SharedAr
 | [Popcorn](https://github.com/software-mansion/popcorn) and [LocalLiveView at `0e6a55d`](https://github.com/software-mansion/popcorn/tree/0e6a55d1fe38599f6769dc672cbf6a963450da81/local-live-view) | Popcorn 1.0.2 and a compatible LocalLiveView Git revision are pinned in [`mix.lock`](../mix.lock). See the [Apache license](../assets/vendor/POPCORN-LICENSE) and [LocalLiveView notice](../assets/vendor/LOCAL_LIVE_VIEW-NOTICE). |
 | [Phoenix](https://github.com/phoenixframework/phoenix) and [Phoenix LiveView](https://github.com/phoenixframework/phoenix_live_view) | The build includes their MIT notices in `out/licenses/phoenix-LICENSE.md` and `out/licenses/phoenix_live_view-LICENSE.md`. |
 | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss/tree/v4.3.3) | The generated stylesheet includes Tailwind utilities. See the [MIT license](../assets/vendor/TAILWINDCSS-LICENSE) from Tailwind Labs. |
+| [Tabler Icons at `c703485`](https://github.com/tabler/tabler-icons/tree/c703485ba549bed90bbaae32d87b74f794f97f9f) | Icons by Paweł Kuna. The [MIT license](../assets/vendor/TABLER_ICONS-LICENSE) ships in `out/licenses/`. |
 | Erlang Brotli bindings | [License and credits for Jihyun Yu and Łukasz Niemier](../assets/vendor/BROTLI-LICENSE). |
 | Elixir standard library and Erlang `:math` | [Documentation sources and notices](../assets/vendor/FUNCTION_DOCS-NOTICE) for signatures and summaries in the editor index. |

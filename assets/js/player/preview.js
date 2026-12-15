@@ -9,6 +9,7 @@ export function prepareMotion(element, reel = JSON.parse(element.dataset.reel)) 
 
 // Visited pages stay mounted. Count only time spent playing in a visible preview.
 export function playback(element, button, draw) {
+  const label = button.querySelector("[data-playback-label]") ?? button;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let playing = !reduced.matches;
   let visible = false;
@@ -26,8 +27,9 @@ export function playback(element, button, draw) {
   function sync() {
     cancelAnimationFrame(frame);
     last = undefined;
-    button.textContent = playing ? "Pause" : "Play";
-    button.title = button.textContent;
+    button.toggleAttribute("data-playing", playing);
+    button.title = playing ? "Pause" : "Play";
+    label.textContent = button.title;
     if (playing && visible && !document.hidden) frame = requestAnimationFrame(tick);
   }
 

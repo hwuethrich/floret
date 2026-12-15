@@ -2,6 +2,7 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
+@plugin "../tailwind/tabler-icons.js";
 
 @source "../../public/index.html";
 @source "../../lib/floret_web";
@@ -93,8 +94,6 @@
 @utility display-heading {
   @apply font-serif text-heading leading-[1.1] font-medium tracking-[-.058em] text-balance;
 }
-
-@custom-variant paused (&[title=Play]);
 
 @utility bleed {
   @apply relative before:absolute before:inset-y-0 before:inset-x-[calc(50%-50vw)] before:-z-1;

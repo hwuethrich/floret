@@ -227,8 +227,11 @@ test("Floret static build", { timeout: 90000 }, async t => {
 
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  assert.ok(await page.locator("#expand .tabler-maximize").isVisible());
   await page.click("#expand");
   await page.waitForSelector(".preview.expanded");
+  assert.ok(await page.locator("#expand .tabler-minimize").isVisible());
+  assert.ok(await page.locator("#expand .tabler-maximize").isHidden());
   await page.keyboard.press("Escape");
   await context.setOffline(true);
   requests.length = 0;

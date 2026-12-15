@@ -13,8 +13,8 @@ defmodule FloretWeb.PlaygroundComponents do
         aria-expanded="false"
         aria-controls="choices"
       >
-        <.icon name={:examples} class="max-sm:hidden" /> Examples
-        <.icon name={:chevron} class="w-3.75" />
+        <.icon name="tabler-layout-grid" class="max-sm:hidden" /> Examples
+        <.icon name="tabler-chevron-down" class="size-4" />
       </button>
       <div
         id="choices"
@@ -71,12 +71,7 @@ defmodule FloretWeb.PlaygroundComponents do
           id="file"
           for="source"
         >
-          <svg class="h-6 w-5.5 stroke-none" viewBox="0 0 24 24" stroke="none">
-            <path fill="#6040b1" d="M14 1C10 4 4 12 5 17a7.4 7.4 0 0 0 14-1C20 11 13 9 14 1Z" />
-            <path fill="#9270db" d="M14 1C12 9 8 12 10 18q2 4 7 2C11 26 5 18 7 13Z" />
-            <path fill="#bd9ff2" d="M14 1C8 11 13 13 17 19q-5 2-7-4C9 11 12 5 14 1Z" />
-          </svg>
-          sketch.exs
+          <.icon name="tabler-droplet-filled" class="size-6 text-[#6040b1]" /> sketch.exs
         </label>
         <button
           id="run"
@@ -88,7 +83,7 @@ defmodule FloretWeb.PlaygroundComponents do
           disabled={@state == :busy}
           aria-keyshortcuts="Control+Enter Meta+Enter"
         >
-          <.icon name={:run} class="size-3.5" /> Run
+          <.icon name="tabler-player-play-filled" class="size-4.5" /> Run
           <kbd class="ml-1.5 bg-[#ffffff29] max-sm:hidden" aria-hidden="true">⌘ ↵</kbd>
         </button>
       </div>
@@ -168,7 +163,7 @@ defmodule FloretWeb.PlaygroundComponents do
         >{label(@state)}</span>
         <span id="position" class="border-l border-rule pl-4.5 tabular-nums max-lg:hidden">Ln 1, Col 1</span>
         <button id="reset" type="button" class="ml-auto -mr-2.25 hover:bg-[#f5f5fa]">
-          <.icon name={:reset} class="size-4" /> Reset runtime
+          <.icon name="tabler-refresh" class="size-4" /> Reset runtime
         </button>
       </footer>
     </form>
@@ -191,7 +186,7 @@ defmodule FloretWeb.PlaygroundComponents do
     >
       <div class={[toolbar_class(), "md:pr-3.75"]} id="preview-toolbar" phx-update="ignore">
         <h2 id="preview-title" class="flex items-center gap-2.5 text-[15px] font-[550]">
-          <.icon name={:preview} class="size-5 text-hint" /> Preview
+          <.icon name="tabler-eye" class="size-5 text-hint" /> Preview
         </h2>
         <button
           id="expand"
@@ -199,7 +194,14 @@ defmodule FloretWeb.PlaygroundComponents do
           aria-label="Expand preview"
           title="Expand preview"
         >
-          <.icon name={:expand} class="size-5 text-hint group-hover:text-white" />
+          <.icon
+            name="tabler-maximize"
+            class="size-5 text-hint group-hover:text-white in-[.expanded]:hidden"
+          />
+          <.icon
+            name="tabler-minimize"
+            class="hidden size-5 text-hint group-hover:text-white in-[.expanded]:inline-block"
+          />
         </button>
       </div>
       <div id="player" class="contents [&_svg]:text-hint" phx-update="ignore">

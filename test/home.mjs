@@ -58,12 +58,17 @@ export async function checkHome(page, url) {
 
   await watchMotion(home);
   const pause = home.getByRole("button", { name: "Pause" });
-  assert.ok(await pause.evaluate(button => {
-    const icon = getComputedStyle(button, "::before");
-    return parseFloat(icon.borderLeftWidth) > 0 && parseFloat(icon.borderRightWidth) > 0 &&
-      icon.borderTopWidth === "0px" && icon.borderBottomWidth === "0px";
-  }), "The pause icon should have two separate bars");
+  const icon = home.locator(".motion-toggle [aria-hidden=true]:visible");
+  assert.equal(await icon.count(), 1);
+  assert.ok(await pause.locator(".tabler-player-pause-filled").isVisible());
+  const pauseMask = await icon.evaluate(el => getComputedStyle(el).maskImage);
+  assert.match(pauseMask, /data:image\/svg\+xml/);
   await pause.click();
+  const play = home.getByRole("button", { name: "Play", exact: true });
+  assert.ok(await play.locator(".tabler-player-play-filled").isVisible());
+  const playMask = await icon.evaluate(el => getComputedStyle(el).maskImage);
+  assert.match(playMask, /data:image\/svg\+xml/);
+  assert.notEqual(playMask, pauseMask);
   const paused = await frame(home);
   const petals = home.getByRole("slider", { name: "Petals" });
   const speed = home.getByRole("slider", { name: "Seconds per turn" });

@@ -42,7 +42,7 @@ defmodule FloretWeb.GuideLive.FlowerComponent do
             phx-click="less"
             disabled={@count == 3}
             aria-label="Fewer petals"
-          >−</button>
+          ><.icon name="tabler-minus" /></button>
           <output class="w-[2ch] text-center tabular-nums" aria-live="polite">{@count}</output>
           <button
             class={step_class()}
@@ -51,7 +51,7 @@ defmodule FloretWeb.GuideLive.FlowerComponent do
             phx-click="more"
             disabled={@count == 24}
             aria-label="More petals"
-          >+</button>
+          ><.icon name="tabler-plus" /></button>
         </:controls>
       </.demo>
     </section>
