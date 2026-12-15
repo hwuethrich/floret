@@ -56,7 +56,9 @@ import Pipette
 
 Each star spins around its own center. Remove `one_by_one()` to rotate the entire row. Append `|> save("stars.html")` to get a downloadable animation, or `|> at(1.5) |> save("stars.svg")` to capture a single frame.
 
-Pictures are immutable values. `repeat/2` returns a list, layouts accept enumerables, and you can use `Enum` to transform the pieces of a group. Implement [`Pipette.ToArt`](lib/pipette/to_art.ex) to draw your own structs. [Planetary orbits](priv/examples/showcase/orbits.exs) shows how.
+Pictures are immutable values. `repeat/2` returns a list, and layouts accept any enumerable. You can also pass a picture directly to `Enum.map/2` or `Enum.with_index/2` to transform its parts. Pipe the resulting list into `group()` to keep the parts in place or into a layout to rearrange them.
+
+[Spiral galaxy](priv/examples/showcase/galaxy.exs) uses each star’s index to control how far it twists. [LED wall](priv/examples/showcase/led_wall.exs) uses a `for` comprehension to draw a grid. To draw your own structs, implement [`Pipette.ToArt`](lib/pipette/to_art.ex) as in [Planetary orbits](priv/examples/showcase/orbits.exs).
 
 ### Try a sketch
 

@@ -1,8 +1,10 @@
 import Pipette
 
 # The inner stars twist farther than the rim.
+count = 1100
+
 inner_stars =
-  for i <- 1..1100 do
+  for i <- 1..count do
     lightness = 80 - i * 0.02
 
     circle(1.9 - i * 0.001)
@@ -12,11 +14,14 @@ inner_stars =
 disc =
   inner_stars
   |> in_spiral(spacing: 7.2)
-  |> change_each(fn star, t ->
+  |> Enum.with_index(fn star, i ->
+    t = i / count
+
     star
     |> rotate(200 * (1 - t))
     |> sway(by: 140 * (1 - t), every: 8)
   end)
+  |> group()
   |> spin(every: 8)
 
 stars =

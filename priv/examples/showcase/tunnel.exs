@@ -12,7 +12,8 @@ tunnel =
   |> outlined(width: 0.012)
   |> repeat(24)
   |> colored([:cyan, :magenta, :gold])
-  |> change_each(&group([&1, dots]))
+  |> Enum.map(&group([&1, dots]))
+  |> group()
   |> animate(2, fn hex, t ->
     hex
     |> scale(130 ** t)

@@ -9,18 +9,21 @@ led =
   end)
 
 arms = 3
+columns = 60
+rows = 34
 
-led
-|> repeat(60 * 34)
-|> in_grid(columns: 60, gap: 2.4)
-|> change_each(fn dot, _, i ->
-  x = rem(i, 60) - 29.5
-  y = div(i, 60) - 16.5
-  radius = :math.sqrt(x * x + y * y)
-  angle = :math.atan2(y, x) / (2 * :math.pi())
-  phase = radius / 16 + arms * angle
-  delay(dot, 2 * (phase - floor(phase)))
-end)
+lights =
+  for row <- 1..rows, col <- 1..columns do
+    x = col - (columns + 1) / 2
+    y = row - (rows + 1) / 2
+    radius = :math.sqrt(x * x + y * y)
+    angle = :math.atan2(y, x) / (2 * :math.pi())
+    phase = radius / 16 + arms * angle
+    delay(led, 2 * (phase - floor(phase)))
+  end
+
+lights
+|> in_grid(columns: columns, gap: 2.4)
 |> colored(from: :deeppink, to: :gold, angle: 30)
 |> glowing(2)
 |> show(background: "#05040a", size: {480, 270})

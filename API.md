@@ -12,8 +12,11 @@ Use `import Pipette` in the editor. Return a picture, a list of pictures layered
 | `to_art([[1, 2], [3, 4]])` | A table with aligned columns. Maps become two-column tables sorted by key. |
 | `group([a, b])`, `under(a, b)`, `on(b, a)` | Place b in front of a. |
 | `beside(a, b, gap: 3)`, `above(a, b)` | Arrange two pictures horizontally or vertically. |
-| `repeat(pic, 8)`, `parts(pic)` | A list of copies or the immediate placed children. Use ordinary Enum operations for selection. |
-| `change_each(items, fn p, t, i -> rotate(p, t * 90 + i) end)` | Transform each item. The callback takes the picture and optionally a fraction (index/count) and zero-based index. |
+| `repeat(pic, 8)`, `parts(pic)` | A list of copies or the immediate placed children. Use `parts([1, 2, 3])` to convert data into individual pictures before laying them out. |
+| `Enum.map(pic, &blended(&1, :screen))` | Apply a function to each part. Pass the resulting list to `group/1` to preserve positions or to a layout to rearrange it. |
+| `Enum.with_index(pic, fn part, i -> delay(part, i / 10) end)` | Delay each successive part by another tenth of a second. The index starts at zero. |
+
+Use a comprehension to create different shapes from scratch. For example, `for r <- 1..8, do: circle(r)` builds eight discs. [LED wall](priv/examples/showcase/led_wall.exs) uses two generators to set a delay for each row and column. [Spiral galaxy](priv/examples/showcase/galaxy.exs) uses `i / count` to compute each star’s position in the sequence after layout.
 
 Implement `Pipette.ToArt.to_art/2` for a custom struct. See [Planetary orbits](priv/examples/showcase/orbits.exs) for a complete example.
 

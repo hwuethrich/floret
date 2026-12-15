@@ -55,7 +55,7 @@ defmodule PipetteWeb.GuideLiveTest do
   test "shape calls start pipelines and lists of points pipe into path" do
     {wheel, _} = Examples.get(:wheel)
     {bolt, _} = Examples.get(:bolt)
-    assert wheel =~ "circle(4)\n|> repeat(24)"
+    assert wheel =~ "circle(4)\n    |> scale(0.3 + t)"
     assert bolt =~ "corners\n|> path(closed: true)"
   end
 

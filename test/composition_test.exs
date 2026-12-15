@@ -49,16 +49,23 @@ defmodule Pipette.CompositionTest do
     assert_raise ArgumentError, ~r/10,000/, fn -> to_art([List.duplicate(1, 10_001)]) end
   end
 
-  test "layouts accept data, and change_each accepts all three callback arities" do
+  test "layouts accept data and empty collections" do
     assert in_row([1, 2]) == in_row([circle(1), circle(2)])
     assert in_column(1..2) == in_column([circle(1), circle(2)])
     assert in_ring([]) == nothing()
     assert in_fan([]) == nothing()
+  end
 
-    assert change_each([1, 2], &scale(&1, 2)) == group([scale(circle(1), 2), scale(circle(2), 2)])
+  test "parts converts data to individual pictures for Enum.map" do
+    assert parts([1, 2]) == [circle(1), circle(2)]
 
-    assert change_each([1, 2], fn p, t -> move(p, t, 0) end) ==
-             change_each([1, 2], fn p, _, i -> move(p, i / 2, 0) end)
+    scaled =
+      1..2
+      |> parts()
+      |> Enum.map(&scale(&1, 2))
+      |> group()
+
+    assert scaled == group([scale(circle(1), 2), scale(circle(2), 2)])
   end
 
   test "zero and nil vanish, negatives are outlines, and atoms become type" do
@@ -126,7 +133,18 @@ defmodule Pipette.CompositionTest do
     assert pic |> spin() |> Enum.take(3) |> group() |> Enum.count() == 3
     assert Enum.map(to_art([1, 2, 3]), &width/1) == [2, 4, 6]
     assert reel(show([1, 2, 3])) == reel(to_art([1, 2, 3]))
-    assert length(parts(change_each(pic, fn p, t, i -> scale(p, 1 + t + i) end))) == 8
+  end
+
+  test "Enum.with_index transforms placed parts in layout order" do
+    row = in_row([1, 2, 3])
+
+    stairs =
+      row
+      |> Enum.with_index(fn disc, i -> move(disc, up: i * 2) end)
+      |> group()
+
+    assert centers(stairs) == [{-5, 0}, {-2, -2}, {3, -4}]
+    assert centers(row) == [{-5, 0}, {-2, 0}, {3, 0}]
   end
 
   test "sampled transforms share a frame table and keep their payload outside the frames" do

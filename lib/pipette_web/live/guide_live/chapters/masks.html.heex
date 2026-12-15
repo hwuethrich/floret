@@ -26,8 +26,9 @@
 />
 <p>
   <code>&amp;blended(&amp;1, :screen)</code>
-  is short for <code>fn disc -&gt; blended(disc, :screen) end</code>. <code>change_each</code>
-  applies the blend to each disc so the three lights
-  mix with one another. A single <code>blended(:screen)</code> at the end
+  is short for <code>fn disc -&gt; blended(disc, :screen) end</code>. <code>Enum.map</code>
+  applies it to each disc in the fan. <code>group()</code>
+  combines the resulting list into one picture, keeping each disc in place.
+  A single <code>blended(:screen)</code> after grouping
   would blend the finished group with the background.
 </p>

@@ -108,11 +108,8 @@ defmodule Pipette do
   @doc "Return a list of 2 to 10,000 copies. Pipe it into a layout such as `in_ring()`."
   defdelegate repeat(pic, count \\ 2), to: Layout
 
-  @doc "Return the placed children of a group so you can transform them with `Enum`."
+  @doc "Return a picture’s placed children as a list, or convert each item in an enumerable to a picture."
   defdelegate parts(pic), to: Layout
-
-  @doc "Transform each piece with a function taking the picture, optionally a fraction and a zero-based index."
-  defdelegate change_each(items, fun), to: Layout
 
   @doc "Arrange items horizontally with `gap:` and `align:` set to `:top`, `:center` or `:bottom`."
   def in_row(items, opts \\ []), do: Layout.line(items, :row, opts)

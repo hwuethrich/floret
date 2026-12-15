@@ -15,16 +15,6 @@ defmodule Pipette.Layout do
 
   def repeat(pic, n), do: List.duplicate(Picture.coerce(pic), G.count!(n, 2..10_000))
 
-  def change_each(items, fun) when is_function(fun, 1), do: change_each(items, fn pic, _, _ -> fun.(pic) end)
-
-  def change_each(items, fun) when is_function(fun, 2), do: change_each(items, fn pic, t, _ -> fun.(pic, t) end)
-
-  def change_each(items, fun) when is_function(fun, 3) do
-    pics = parts(items)
-    n = length(pics)
-    map_pictures(pics, fn pic, i -> Picture.coerce(fun.(pic, i / n, i)) end)
-  end
-
   defp map_pictures(pics, fun), do: pics |> Enum.with_index(fun) |> Picture.group()
 
   def line(items, axis, opts), do: items |> parts() |> arrange_line(axis, opts)

@@ -139,14 +139,18 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> show(margin: 3)
     """,
     wheel: """
-    circle(4)
-    |> repeat(24)
-    |> change_each(fn dot, t ->
-      dot
-      |> scale(0.3 + t)
-      |> colored(hsl(360 * t, 85, 65))
-    end)
-    |> in_ring(radius: 43)
+    count = 24
+
+    dots =
+      for i <- 0..(count - 1) do
+        t = i / count
+
+        circle(4)
+        |> scale(0.3 + t)
+        |> colored(hsl(360 * t, 85, 65))
+      end
+
+    in_ring(dots, radius: 43)
     """,
     stripes: """
     inks = [:gold, :coral, :deeppink]
@@ -164,7 +168,8 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> repeat(3)
     |> in_fan()
     |> colored([:red, :lime, :blue])
-    |> change_each(&blended(&1, :screen))
+    |> Enum.map(&blended(&1, :screen))
+    |> group()
     """,
     hills: """
     ridge =
