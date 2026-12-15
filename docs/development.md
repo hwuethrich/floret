@@ -1,0 +1,88 @@
+# Developing Pipette
+
+Start with [local setup](../README.md#run-locally) and the [drawing API](../API.md).
+
+## Web application
+
+The drawing API and evaluator live in [`lib/pipette/`](../lib/pipette). The browser UI lives in [`lib/pipette_web/`](../lib/pipette_web). [`PipetteWeb`](../lib/pipette_web.ex) defines the `:live_view`, `:live_component` and `:html` entry points. LocalLiveView supplies the browser transport for the views. Components use Phoenix directly.
+
+- [`AppLive`](../lib/pipette_web/live/app_live.ex) is the main LocalLiveView mounted by [`index.html`](../public/index.html). Its `handle_params/3` callback uses [`PipetteWeb.Router`](../lib/pipette_web/router.ex) to select the page. Each page mounts on first visit and stays mounted so navigation preserves the draft, canvas and player.
+- [`Layouts`](../lib/pipette_web/components/layouts.ex) supplies the [shared header and navigation](../lib/pipette_web/components/layouts/app.html.heex) and the LocalLiveView mount points. [Core components](../lib/pipette_web/components/core_components.ex) provide the icons. [Playground components](../lib/pipette_web/components/playground_components.ex) render the examples menu, editor and preview.
+- [`GuideLive`](../lib/pipette_web/live/guide_live.ex) receives the chapter from the URL. The [flower LiveComponent](../lib/pipette_web/live/guide_live/flower_component.ex) owns its petal count and renders a Pipette SVG independently of the sketch evaluator.
+
+The guide uses `?page=guide` and chapter links such as `?page=guide&topic=motion`. Phoenix patch links update browser history and keep the current worker running. These URLs all resolve to the same static HTML entry point. No Phoenix endpoint or server-side routes are required.
+
+## From a sketch to a canvas
+
+1. [`public/app.js`](../public/app.js) boots the browser client and a Popcorn worker. [`PipetteWeb.PlaygroundLive`](../lib/pipette_web/live/playground_live.ex) renders the [editor and preview](../lib/pipette_web/live/playground_live.html.heex) with HEEx. LocalLiveView routes form events to the BEAM in the worker.
+2. **Run** submits the editor text once. [`Pipette.Evaluator`](../lib/pipette/evaluator.ex) serializes runs and uses a supervised task for each `Code.eval_string/3` call. Each run starts with fresh bindings. Module definitions can persist until the VM restarts.
+3. [`Pipette`](../lib/pipette.ex) exposes the drawing functions. [`Pipette.ToArt`](../lib/pipette/to_art.ex) converts data into [pictures](../lib/pipette/picture.ex) with cached bounds. [Layouts](../lib/pipette/layout.ex), [styles](../lib/pipette/style.ex) and [motions](../lib/pipette/motion.ex) compose those pictures. [`Pipette.Scene`](../lib/pipette/scene.ex) adds framing, background, sound and effects.
+4. [`Pipette.Asobi`](../lib/pipette/asobi.ex) compiles the result to an Asobi Canvas v1 reel, a scene with shared tables for shapes, colors, styles and frames. The view sends the reel in a single `pipette:render` event and keeps it out of the socket assigns.
+5. [`public/player.js`](../public/player.js) validates the reel with Asobi and starts playback. Named motions run in the player. For custom animations, Elixir samples the callback during evaluation. Transform-only frames can share a single picture. Playback needs no further calls to the VM.
+
+The [playground hook](../public/playground.js) connects the [editor](../public/editor.js) and player. The editor text and canvas survive LiveView patches. [`Pipette.Export`](../lib/pipette/export.ex) prepares a portable file in memory. HTML includes the Asobi scripts and their license. [SVG](../lib/pipette/svg.ex) renders a still.
+
+## Editor completions
+
+The cook task calls [`PipetteWeb.Playground.FunctionIndex`](../lib/pipette_web/playground/function_index.ex) on the host. It reads signatures and the first paragraph of each function’s documentation using `Code.fetch_docs/1` and writes `public/out/functions.js`. Add an `@doc` to each new public Pipette function. Update the module list in the index to cover another library.
+
+[Completion matching](../public/completions.js) and the [suggestion panel](../public/assist.js) run locally in the browser. The editor masks comments and strings, ranks functions after a pipe, and finds the innermost open call for signature help. It does not evaluate code while you type. The index covers Pipette and selected standard library modules. It cannot discover variables or functions defined inside a sketch.
+
+## Add an example
+
+1. Add a complete sketch to [`priv/examples/basics/`](../priv/examples/basics) or [`priv/examples/showcase/`](../priv/examples/showcase). Begin with `import Pipette` and end with a picture or scene.
+2. Register its filename stem and menu label in [`PipetteWeb.Playground.Examples`](../lib/pipette_web/playground/examples.ex). Keep IDs unique across both sections. The first entry is the startup sketch and runs automatically, so keep it small and self-contained.
+3. Run `mix format` and the checks below. Include attribution for any adapted artwork.
+
+Mix tracks each example as an external resource. Compilation embeds the source as text without evaluating it. The menu ships with the initial view, so opening an example works offline. [`config/config.exs`](../config/config.exs) excludes the original files from the runtime package to avoid a second copy.
+
+## Build and test
+
+Run these commands from the repository root after `mix deps.get`.
+
+```sh
+mix format --check-formatted
+mix test --warnings-as-errors
+mix popcorn.cook --out-dir public/out
+npm ci
+npm test
+```
+
+The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different Chromium executable. It starts a [loopback preview server](../scripts/preview.mjs), checks the default flower against a reference reel, verifies canvas pixels and runs each example offline. It also checks keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections.
+
+`mix popcorn.dev` rebuilds on changes to the Elixir sources, templates and configuration. Reload the page after rebuilding. Re-run the cook command for changes to [`assets/live.js`](../assets/live.js). Files directly in `public/` are served as written. The build replaces `public/out/`, so keep hand-written files outside that directory.
+
+### Build choices
+
+- [`mix.exs`](../mix.exs) defaults to `MIX_TARGET=wasm`. LocalLiveView selects its browser dispatcher at compile time. If a watcher was started with the host target, restart it with the default target.
+- The `popcorn.cook` alias packages the app, bundles the matching Phoenix and LocalLiveView clients with esbuild, then copies dependency licenses into `public/out/licenses/`. Mix downloads esbuild on first use. The browser bundle and worker use the same locked dependencies.
+- Tree shaking is disabled so sketches can call modules that aren't referenced by the playground. Protocol consolidation is disabled so sketches can define new `Pipette.ToArt` implementations. See [Planetary orbits](../priv/examples/showcase/orbits.exs) for an example that defines a struct, implements the protocol and uses `struct/2` in one evaluation.
+
+## Static hosting
+
+Serve the contents of `public/` together, including `out/` and `vendor/`. Asset URLs are relative. Use HTTPS or a loopback address. Configure `.wasm` as `application/wasm` and `.mjs` as JavaScript. For a host that supports [`_headers`](../public/_headers), the file is included. Otherwise configure these response headers for the site.
+
+```http
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
+
+If startup stalls, check that `window.crossOriginIsolated` is true and `SharedArrayBuffer` is available. In the network inspector, verify the worker, `out/live.js` and `out/otp/manifest.json` load with the correct content types. A host that serves `index.html` for missing assets can mask a broken upload.
+
+**Treat the playground as an evaluator for trusted code.** Popcorn can call JavaScript in the page. Keep it on an isolated origin without authentication cookies or secrets. Popcorn 1.0.2 uses dynamic JavaScript evaluation, so a restrictive script CSP may need `'unsafe-eval'` on that origin. Pipette sends editor text to the local worker. Sketches can make their own requests.
+
+- Errors keep the last successful drawing. A five-second timeout stops the evaluation task. Processes started by a sketch can outlive it.
+- **Reset runtime** temporarily stores the editor and draft in the tab’s session storage, reloads the page, then restores and clears the saved copy. Restored code waits for **Run**. If storage is disabled, copy your changes before reloading.
+- Built-in examples work offline after startup. There is no service worker, so reloads, resets and new external assets still require access to their source.
+- For a future Tauri app, verify isolation, shared memory and worker loading in each target webview. Keep privileged native commands inaccessible to sketches.
+
+## Upstream sources and notices
+
+| Source | What Pipette uses |
+| --- | --- |
+| [Asobi at `5e56244`](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/lib/asobi/web) | Unmodified `check.js`, `paint.js`, `screen.js` and `player.js` in [`public/vendor/asobi/`](../public/vendor/asobi). Keep the [MIT notice](../public/vendor/asobi/LICENSE) with the files. |
+| [Asobi colors](https://github.com/Hayato1031/asobi/blob/5e56244b51f1d242efc4e7007d73fcd65a5108d2/lib/asobi/color.rb) and [showcase](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase) | The [CSS names](../lib/pipette/css_colors.txt) derive from the Ruby color table. The [showcase](../priv/examples/showcase) keeps the original filenames with an `.exs` extension. [Fireworks](../priv/examples/basics/fireworks.exs) adapts `hanabi.rb`. |
+| [Popcorn](https://github.com/software-mansion/popcorn) and [LocalLiveView at `0e6a55d`](https://github.com/software-mansion/popcorn/tree/0e6a55d1fe38599f6769dc672cbf6a963450da81/local-live-view) | Popcorn 1.0.2 and a compatible LocalLiveView Git revision are pinned in [`mix.lock`](../mix.lock). See the [Apache license](../public/vendor/POPCORN-LICENSE) and [LocalLiveView notice](../public/vendor/LOCAL_LIVE_VIEW-NOTICE). |
+| [Phoenix](https://github.com/phoenixframework/phoenix) and [Phoenix LiveView](https://github.com/phoenixframework/phoenix_live_view) | The build includes their MIT notices in `out/licenses/phoenix-LICENSE.md` and `out/licenses/phoenix_live_view-LICENSE.md`. |
+| Erlang Brotli bindings | [License and credits for Jihyun Yu and Łukasz Niemier](../public/vendor/BROTLI-LICENSE). |
+| Elixir standard library and Erlang `:math` | [Documentation sources and notices](../public/vendor/FUNCTION_DOCS-NOTICE) for signatures and summaries in the editor index. |

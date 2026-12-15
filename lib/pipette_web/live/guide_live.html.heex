@@ -1,0 +1,169 @@
+<Layouts.app page={:guide}>
+  <main id="guide-content" aria-labelledby="chapter-title">
+    <nav class="chapters" aria-label="Guide chapters">
+      <h2>Pipette guide</h2>
+      <.link
+        :for={{slug, title} <- @chapters}
+        patch={Router.guide_path(slug)}
+        aria-current={if slug == @topic, do: "page"}
+      >
+        {title}
+      </.link>
+    </nav>
+
+    <article class="lesson">
+      <h2 id="chapter-title">{@title}</h2>
+      <div :if={@topic == "start"}>
+        <p>
+          A Pipette sketch is an Elixir expression that returns a picture.
+          Start with a single petal, make copies with <code>repeat</code>, then turn them
+          around a shared center with <code>in_fan</code>.
+        </p>
+        <.live_component module={FlowerComponent} id="flower-demo" />
+        <p>
+          Change the petal count above to see the code and picture update together.
+          Try the same pipeline in the <.link patch={Router.playground_path()}>playground</.link>
+          and add <code>|&gt; spin(every: 8)</code> to make the flower turn.
+        </p>
+        <p>
+          Choose <strong>Examples</strong>
+          for a starting point and press <strong>Run</strong>
+          or <kbd>⌘ / Ctrl</kbd>
+          + <kbd>Enter</kbd>. Your sketch stays in the editor while you read the guide.
+        </p>
+      </div>
+      <div :if={@topic == "data"} phx-no-curly-interpolation>
+        <p>
+          <code>to_art([1, 2, 3])</code>
+          gives three discs in a row. A number is a radius. Negative numbers give outlines. Strings and atoms become text. Nested lists and maps become tables.
+        </p>
+        <p>
+          Use <code>as: &amp;square/1</code>
+          to map numbers through a function. Under <strong>Examples → Asobi showcase</strong>, try
+          <strong>Bubble sort</strong>
+          for a custom bar chart or <strong>Planetary orbits</strong>
+          to see how a struct implements <code>Pipette.ToArt</code>.
+        </p>
+        <pre class="sample">import Pipette
+
+[1, 2, 3, 5, 8, 13]
+|&gt; to_art(as: star(), gap: 3)
+|&gt; colored([:gold, :coral])
+|&gt; spin(every: 4)
+|&gt; one_by_one()</pre>
+      </div>
+      <div :if={@topic == "shapes"} phx-no-curly-interpolation>
+        <p>
+          Try <code>circle(10)</code>, <code>ellipse(12, 38)</code>, <code>rect(10, 20)</code>, <code>square()</code>, <code>triangle()</code>, <code>polygon(6)</code>, <code>star()</code>, <code>heart()</code>, <code>petal()</code>, <code>ring()</code>, <code>line()</code>, <code>wave()</code>,
+          <code>arc()</code>
+          or <code>text("Hello")</code>. Ellipses take two radii.
+        </p>
+        <p>
+          <code>path([{0, 0}, {20, 8}, {40, 0}], smooth: true)</code>
+          draws a curve. Add <code>closed: true</code> to fill it.
+        </p>
+        <p>
+          <code>group([a, b])</code>
+          puts b on top. Try <code>on</code>, <code>under</code>, <code>beside</code>
+          or <code>above</code> in a pipeline.
+        </p>
+      </div>
+      <div :if={@topic == "layout"} phx-no-curly-interpolation>
+        <p>
+          Use <code>repeat(12)</code>
+          to make a list. Arrange pictures with <code>in_row(gap: 2)</code>, <code>in_column()</code>, <code>in_grid(columns: 4)</code>, <code>in_fan()</code>, <code>in_ring(radius: 30)</code>,
+          <code>in_spiral(6)</code>
+          or <code>scattered(seed: 5)</code>.
+        </p>
+        <p>
+          Groups work with <code>Enum</code>. Try <code>Enum.take_every(2) |&gt; group()</code>
+          to keep alternating pieces in place.
+        </p>
+        <p>
+          Positive x goes right and positive y goes down. Use <code>move(10, -5)</code>
+          or <code>move(up: 5)</code>. Try <code>rotate(45, around: :bottom)</code>, <code>scale(2)</code>,
+          <code>flip()</code>
+          or <code>mirror()</code>.
+        </p>
+      </div>
+      <div :if={@topic == "color"} phx-no-curly-interpolation>
+        <p>
+          Pass a named color, hex string, <code>rgb(255, 80, 60)</code>
+          or <code>hsl(180)</code>
+          to <code>colored</code>. A list cycles through the group. Try
+          <code>colored(from: :gold, to: :crimson)</code> for a gradient.
+        </p>
+        <p>
+          Use <code>outlined(:cyan)</code>, <code>stroke(:white, width: 2)</code>, <code>opacity(0.5)</code>, <code>glowing(3)</code>, <code>blurred()</code>, <code>shadowed()</code>, <code>blended(:screen)</code>,
+          <code>clipped_by(heart())</code>
+          or <code>kaleidoscope(6)</code>.
+        </p>
+      </div>
+      <div :if={@topic == "motion"} phx-no-curly-interpolation>
+        <p>
+          Try <code>spin(every: 4)</code>, <code>pulse(to: 2)</code>, <code>sway(by: 30)</code>, <code>orbit(radius: 20)</code>, <code>bounce(height: 10)</code>, <code>drift(right: 8)</code>, <code>fade()</code>,
+          <code>flash()</code>
+          or <code>shift_color([:gold, :coral])</code>. Add <code>one_by_one()</code>
+          for a staggered group or <code>trail(4)</code> for echoes.
+        </p>
+        <p>
+          For custom motion, <code>animate(3, fn p, t -&gt; scale(p, 1 + t) end)</code>
+          samples a three-second loop. Use <code>noise(loop: t)</code> for a smooth variation.
+        </p>
+        <p>
+          After a motion use <code>when_clicked()</code>, <code>while_hovered()</code>, <code>when_pressed("x")</code>,
+          <code>by(:mouse_x)</code>
+          or <code>by(:slider, :size)</code>. Hover over the preview for sliders. Audio starts on interaction. Microphone sketches need browser permission.
+        </p>
+      </div>
+      <div :if={@topic == "export"} phx-no-curly-interpolation>
+        <p>
+          The view fits your drawing automatically. For a fixed canvas, end with <code>show(background: :navy, size: {360, 200})</code>. Try
+          <code>grain: true</code>
+          or WebGL effects like <code>crt: 0.3</code>.
+        </p>
+        <p>
+          Finish with <code>save("still.svg")</code>
+          or <code>save("loop.html")</code>, then use the download link below the preview. Use
+          <code>at(1.5)</code> before saving to freeze the picture at 1.5 seconds.
+        </p>
+      </div>
+      <div :if={@topic == "editor"} phx-no-curly-interpolation>
+        <p>
+          Edit the Elixir code, then click <strong>Run</strong>
+          or press <kbd>⌘</kbd>
+          / <kbd>Ctrl</kbd>
+          + <kbd>Enter</kbd>. Each run starts with fresh variables.
+        </p>
+        <p>
+          Start with <code>import Pipette</code>. The last expression is your drawing. Load a sketch from
+          <strong>Examples</strong> to try it.
+        </p>
+        <p>
+          Start typing a function name or press <kbd>Ctrl</kbd>
+          + <kbd>Space</kbd>
+          for suggestions.
+          Try <code>spi</code>
+          after a pipe or type <code>Enum.</code>. Use the arrow keys to browse, <kbd>Tab</kbd>
+          or <kbd>Enter</kbd>
+          to insert, and <kbd>Esc</kbd>
+          to close.
+          Hover over a function or press <kbd>Ctrl</kbd>
+          + <kbd>Shift</kbd>
+          + <kbd>Space</kbd> inside a call to see its documentation.
+        </p>
+        <h3>Local runtime</h3>
+        <p>
+          Popcorn runs Elixir in your browser. Asobi draws the result. Only run code you trust, since a sketch can access this page’s JavaScript.
+        </p>
+        <p>
+          If a sketch gets stuck, <strong>Reset runtime</strong>
+          stops the VM and loads a fresh one. The page reloads and restores the editor text without running it. A normal reload discards edits.
+        </p>
+      </div>
+      <.link :if={@next} class="next-chapter" patch={Router.guide_path(elem(@next, 0))}>
+        <span>Next</span> {elem(@next, 1)} <.icon name={:back} />
+      </.link>
+    </article>
+  </main>
+</Layouts.app>

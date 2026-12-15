@@ -1,0 +1,17 @@
+import Pipette
+
+# The two sets of rings are identical.
+rings =
+  for i <- 1..56 do
+    circle(6 * i) |> outlined(width: 2.4)
+  end
+  |> group()
+
+drift =
+  rings
+  |> pulse(every: 2, to: 1.08)
+  |> orbit(radius: 36, every: 2)
+
+[rings, drift]
+|> colored(from: :cyan, to: :deeppink, angle: 30)
+|> show(background: "#05040c", size: {480, 270})

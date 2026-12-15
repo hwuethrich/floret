@@ -1,0 +1,4 @@
+LocalLiveView by Software Mansion
+https://github.com/software-mansion/popcorn/tree/0e6a55d1fe38599f6769dc672cbf6a963450da81/local-live-view
+Licensed under the Apache License 2.0. See POPCORN-LICENSE.
+The browser bundle transpiles and minifies the TypeScript client and imports Popcorn locally.

@@ -1,0 +1,81 @@
+# Pipette drawing reference
+
+Use `import Pipette` in the editor. Return a picture, a list of pictures layered back to front, a scene or a file prepared with `save/2`. Each call produces a new value. The origin is the canvas center by default, x increases rightward, y increases downward and positive angles turn clockwise in degrees.
+
+## Data and composition
+
+| Call | Result |
+| --- | --- |
+| `to_art([1, -2, 3])` | A row of discs. Negative numbers give outlines. Zero and nil draw nothing. |
+| `to_art(1..8, as: star(), gap: 2)` | Each number resizes a template to twice its magnitude on its longest side. The default gap is 4. |
+| `to_art(data, as: &rect(4, &1), align: :bottom)` | A function maps each nonzero magnitude to a picture. Strings and atoms become text. |
+| `to_art([[1, 2], [3, 4]])` | A table with aligned columns. Maps become two-column tables sorted by key. |
+| `group([a, b])`, `under(a, b)`, `on(b, a)` | Place b in front of a. |
+| `beside(a, b, gap: 3)`, `above(a, b)` | Arrange two pictures horizontally or vertically. |
+| `repeat(pic, 8)`, `parts(pic)` | A list of copies or the immediate placed children. Use ordinary Enum operations for selection. |
+| `change_each(items, fn p, t, i -> rotate(p, t * 90 + i) end)` | Transform each item. The callback takes the picture and optionally a fraction (index/count) and zero-based index. |
+
+Implement `Pipette.ToArt.to_art/2` for a custom struct. See [Planetary orbits](priv/examples/showcase/orbits.exs) for a complete example.
+
+## Shapes
+
+| Call | Units and defaults |
+| --- | --- |
+| `circle(10)`, `ellipse(15, 10)` | Radius or two **radii**. |
+| `square(20)`, `rect(30, 20)`, `triangle(20)` | Side length, width and height, or equilateral side. |
+| `polygon(6, 10)`, `star(5, 10, inner: 4.5)` | Sides or points, then outer radius. |
+| `heart(20)`, `petal(20, 10)` | Heart width or upward petal length and width. |
+| `ring(20, 4)`, `arc(20, from: 0, to: 180)` | Outer radius and thickness, or radius and angles measured from the top. |
+| `line(20)`, `wave(100, 10, 3)` | Length, or length, height and cycles. |
+| `path([{0, 0}, {8, 4}, {10, 1}], closed: false, smooth: true)` | Open paths are stroked. Closed paths are filled. Use `center: false` to keep the original coordinates. |
+| `text("Hello", size: 16, font: "sans-serif")` | Text in a local font. Pass a list of font names for fallbacks. Layout estimates the width, the browser measures glyphs. |
+| `space(10, 10)`, `nothing()` | An invisible spacer or an empty picture. |
+
+## Layout and geometry
+
+Pipe lists, streams or groups into `in_row(gap: 4, align: :bottom)`, `in_column(gap: 4, align: :right)`, `in_grid(columns: 4, gap: 2)`, `in_ring(radius: 30, facing_out: true)`, `in_fan(over: 180)`, `in_spiral(spacing: 6)` or `scattered(over: {120, 80}, seed: 5)`. Rows align top, center or bottom. Columns align left, center or right. A ring moves centers onto a circle. A fan rotates existing offsets about the origin. Scatter uses a local seeded RNG.
+
+Use `move(10, -5)` or `move(right: 10, up: 5)`, `rotate(30, around: :bottom)`, `scale(2)`, `scale(width: 2, height: 3, from: :top_left)`, `mirror()` and `flip()`. Anchors include `:origin`, `:center`, sides, corners and explicit `{x, y}` points. `bounds(pic)` returns `{x, y, width, height}`. Use `width(pic)` or `height(pic)` for one dimension. Bounds include room for motion and can be conservative.
+
+## Color and effects
+
+- `colored(:crimson)` accepts CSS color names, "#RRGGBB", "#RRGGBBAA", RGB/RGBA tuples, `rgb(255, 80, 60, 0.8)` or `hsl(200, 70, 50)`. HSL uses degrees and percentages. Unpainted shapes default to white.
+- `colored([:cyan, :gold], all: true)` cycles the palette and overrides existing fills. `colored(from: :gold, to: :coral, angle: 90)` paints a continuous gradient. Use `around: true` for radial.
+- `outlined(:cyan, width: 2)` removes the fill. `stroke(:cyan, width: 2)` keeps it. `opacity(0.5)` fades the entire layer.
+- `glowing(4, color: :red)`, `blurred(2)`, `shadowed(right: 2, down: 2, blur: 3, opacity: 0.4)`, `clipped_by(heart())`, `kaleidoscope(6, mirror: true)` and `trail(4, gap: 0.1)` compose in pipeline order.
+- `blended(:screen)` also accepts `:multiply`, `:overlay`, `:lighten`, `:darken` or `:difference`.
+
+## Motion
+
+```elixir
+import Pipette
+
+petal(30, 12)
+|> repeat(12)
+|> in_fan()
+|> colored([:purple, :cyan])
+|> spin(every: 8)
+|> show()
+```
+
+Named motions take `every:` in seconds or `beats:` with optional `bpm:` (default 120). `beats(4, bpm: 90)` computes seconds without setting global tempo. Optional easing is `:smooth`, `:linear`, `:snap` or `:bounce`.
+
+- `spin(clockwise: false)`, `sway(by: 15)`, `pulse(to: 1.5)`, `pulse(height: 4, from: :bottom)`, `orbit(radius: 30)`, `bounce(height: 20)`, `drift(right: 30, up: 10)`
+- `fade(from: 1, to: 0.2)`, `flash(from: 0, to: 1)`, `shift_color([:cyan, :gold, :coral])`
+- `one_by_one()` staggers the most recent motion over the children of a group. It defaults to one evenly distributed cycle. Set `gap:` in seconds. `delay(0.3)` shifts a clock. `at(1.5)` samples a still.
+- `animate(3, fn p, t -> rotate(p, 360*t) end)` in a pipeline samples the callback at 30 fps. Use `animate([every: 3, fps: 12], fn p, t -> ... end)` for a different rate, or `animate(3, fn t -> circle(1 + t) end)` to build frames from scratch. Use pure functions. The fraction runs from 0 up to, but excluding, 1.
+- `noise(x, y, z, seed: 7)` returns smooth values from 0 to 1. Coordinates default to zero. Use `noise(x, loop: t, radius: 2)` for a closed cycle.
+
+## Input, sound and display
+
+After a motion add `when_clicked()`, `while_hovered()`, `when_pressed("x", toggle: true)`, `on_beat(:music)`, `by(:mouse_x)` or `by(:mouse_y)`. Keys apply outside the editor. Share a signal with `twist = by(:slider, :twist)` then `sway(by: 90) |> by(twist)`. Hover over the preview for sliders. `by(:key, "a")` and `by(:toggle, "a")` also produce signals.
+
+Pipe a triggered animation into `sounding(:bell)` for a sound or pass a MIDI note from 0 to 127. Sounds include pop, kick, snare, hat, clap and bell. Try `by(:mic, :low)`, `by(:music, :pitch)` or map over `by(:music, bands: 16)`. Audio needs a user gesture in the player. Microphone input requires permission. To add a track, finish with `play("assets/song.wav", volume: 0.5)` after placing your own file in `public/assets/`, or use an audio data URI. A newly requested asset needs a connection.
+
+`show(background: :navy, size: {360, 200})` sets the page. Use `view: {x, y, width, height}` or `margin: 5` for custom framing. Options include grain and WebGL screen effects `crt:`, `chromatic:`, `glitch:`, `pixelated:` and `feedback:`. Set a screen effect to true, a strength in 0–1 or a signal. Screen effects require WebGL and fall back to plain Canvas when unavailable.
+
+## Export and limits
+
+End with `save("drawing.svg")` or `save("animation.html")` and click the download link. SVG is a still, with interactions at rest and no screen effects or grain. HTML includes the player and reel, omits the editor and VM, and requires embedded audio for portability. `to_svg(pic, at: 1)` and `to_html(pic)` return strings. In native Elixir, `file = save(pic, "art.svg")` prepares a value for `File.write!(file.name, file.data)`.
+
+Layout collections are limited to 10,000 items. Repeat accepts 2–10,000 copies. Sampled tracks support up to 3,600 frames each and the checker allows 7,200 total unique frames. Expensive callbacks can still exhaust the VM or exceed the five-second timeout. Use named motions for long loops.

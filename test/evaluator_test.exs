@@ -1,13 +1,18 @@
-defmodule Sketch.EvaluatorTest do
+defmodule Pipette.EvaluatorTest do
   use ExUnit.Case
+  alias Pipette.Evaluator
 
   @source """
-  import Sketch
+  import Pipette
   n = Enum.sum([5, 7])
   ellipse(12, 38) |> move(0, -45) |> repeat(n) |> in_fan() |> colored(["#ff5c7d"])
   """
 
-  defp evaluate(source), do: GenServer.call(:evaluator, ["eval", source])
+  defp evaluate(source) do
+    Evaluator.submit(source)
+    assert_receive {:evaluated, result}, 1_000
+    result
+  end
 
   test "uses a fresh environment for each evaluation" do
     assert %{"ok" => true, "reel" => %{"scene" => ["group", petals]}} = evaluate(@source)
@@ -18,12 +23,12 @@ defmodule Sketch.EvaluatorTest do
   end
 
   test "preserves syntax, compilation and runtime locations and recovers" do
-    pid = Process.whereis(:evaluator)
+    pid = Process.whereis(Evaluator)
 
     for {source, expected} <- [
-          {"42", "Expected a Sketch drawing"},
-          {"import Sketch\ncount =", "sketch.exs:2"},
-          {"import Sketch\n\nmissing()", "sketch.exs:3"},
+          {"42", "Expected a Pipette drawing"},
+          {"import Pipette\ncount =", "sketch.exs:2"},
+          {"import Pipette\n\nmissing()", "sketch.exs:3"},
           {"\nraise \"oops\"", "sketch.exs:2"},
           {"\n1 / 0", "sketch.exs:2"},
           {"throw(:oops)", "oops"},
@@ -34,6 +39,6 @@ defmodule Sketch.EvaluatorTest do
     end
 
     assert %{"ok" => true} = evaluate(@source)
-    assert Process.whereis(:evaluator) == pid
+    assert Process.whereis(Evaluator) == pid
   end
 end

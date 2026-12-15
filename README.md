@@ -1,10 +1,16 @@
 # Pipette
 
-An Elixir playground that runs in the browser. Popcorn 1.0.2 evaluates the editor text in a WebAssembly worker. The result is a Canvas v1 reel, which Asobi validates and animates locally. Once the runtime is ready, you can disconnect and keep editing and running sketches.
+**Creative coding in Elixir.** Pipette is a drawing library and a browser playground. Turn a list into a picture, arrange shapes with a pipeline, and animate the result. You can download a still as SVG or share a loop as a standalone HTML file.
+
+Pipette takes its inspiration and its animation player from [Asobi](https://github.com/Hayato1031/asobi), Hayato1031’s creative coding library for Ruby. [Popcorn and LocalLiveView](https://github.com/software-mansion/popcorn) run the Elixir editor logic and your sketches in the browser. The whole playground ships as static files.
+
+[![Pipette running Phyllotaxis. Twelve lines of Elixir arrange 400 glowing dots in a spiral.](docs/playground.png)](priv/examples/showcase/phyllotaxis.exs)
+
+[Run locally](#run-locally) · [Browse examples](priv/examples) · [API reference](API.md) · [Development and testing](docs/development.md) · [Credits](#credits)
 
 ## Run locally
 
-Use Elixir 1.20.4 compiled for OTP 29 and Erlang/OTP 29.1.3 (pinned in `.tool-versions`), a C compiler and Make. Install `inotify-tools` for file watching on Linux. With mise, run `mise install` first.
+Use Elixir 1.20.4 for Erlang/OTP 29, Git, Make and a C compiler. The exact versions are in [`.tool-versions`](.tool-versions). If you use mise, run `mise install` first. Linux file watching also needs `inotify-tools`.
 
 ```sh
 mix local.hex --force
@@ -13,46 +19,68 @@ mix deps.get
 mix popcorn.dev
 ```
 
-Open [localhost:4000](http://localhost:4000) or the URL printed by Mix. Initial setup downloads dependencies. The default flower runs once. Try changing `count` to `Enum.sum([5, 7])` and the last line to `|> spin(every: 2)`, then press **Run** or **⌘/Ctrl + Enter**. Examples load into the editor and wait for Run.
+Open [localhost:4000](http://localhost:4000) or the address Mix prints. The first sketch draws a spinning flower. Change `count = 4 * 2` to `count = 12` and press **Run** or **⌘/Ctrl + Enter**. You can keep drawing offline once the page has loaded.
 
-The drawing API in `lib/sketch.ex` currently supports one translated ellipse, repeated in a fan of 2–256 copies, a palette of six-digit hex colors and optional clockwise spin. The view and spin bounds are fixed. The guide in the app covers the functions. Each evaluation starts with fresh bindings. Edits are in memory only.
+**Run only code you trust.** Sketches can call JavaScript in this page. A normal reload discards edits. **Reset runtime** reloads the page and restores the editor text without running it. Both actions need access to the static files.
 
-## Static deployment
+## Draw with Elixir
 
-After installing dependencies, build and preview with Python 3.9+ on [127.0.0.1:4000](http://127.0.0.1:4000). Stop the dev server first or pass another port to the script.
+Type `cir` and press **Tab** to insert `circle()`. After a pipe, type `sp` to find `spin`. The editor shows the selected function’s signature and documentation. Try `Enum.` to explore a standard library module.
+
+| In the editor | Shortcut |
+| --- | --- |
+| Show function suggestions | Ctrl + Space |
+| Choose a function | ↑ / ↓ and Tab or Enter |
+| Show docs for a call | Hover over the name or press Ctrl + Shift + Space |
+| Dismiss suggestions or docs | Esc |
+
+`to_art([1, 2, 3])` draws three discs with radii 1, 2 and 3. Give it a different shape and a longer list to see the pattern more clearly.
+
+```elixir
+import Pipette
+
+[1, 1, 2, 3, 5, 8, 13, 21]
+|> to_art(as: star(), gap: 3)
+|> colored([:gold, :coral])
+|> spin(every: 4)
+|> one_by_one()
+```
+
+Each star spins around its own center. Remove `one_by_one()` to rotate the entire row. Append `|> save("stars.html")` to get a downloadable animation, or `|> at(1.5) |> save("stars.svg")` to capture a single frame.
+
+Pictures are immutable values. `repeat/2` returns a list, layouts accept enumerables, and you can use `Enum` to transform the pieces of a group. Implement [`Pipette.ToArt`](lib/pipette/to_art.ex) to draw your own structs. [Planetary orbits](priv/examples/showcase/orbits.exs) shows how.
+
+### Try a sketch
+
+Choose **Examples**, pick a sketch, then press **Run**. **Restore my sketch** brings back your previous draft.
+
+Open the [Guide](http://localhost:4000/?page=guide) to try the [interactive flower](docs/guide.png) and explore eight chapters. Each chapter has a shareable URL. Use **Playground** or browser history to return to the editor with your sketch and preview intact.
+
+| Sketch | Try changing |
+| --- | --- |
+| [Phyllotaxis](priv/examples/showcase/phyllotaxis.exs) | Adjust `spacing` to spread out the seeds in the screenshot. |
+| [Kaleidoscope](priv/examples/basics/slider.exs) | Hover over the preview and drag the slider to twist the pattern. |
+| [Fireworks](priv/examples/basics/fireworks.exs) | Change the exponent in `t ** 0.35` to alter how quickly the sparks expand. |
+| [Bubble sort](priv/examples/showcase/bubble_sort.exs) | Change the initial order of the bars and watch each swap. |
+
+## Publish a static page
 
 ```sh
 mix popcorn.cook --out-dir public/out
-python3 scripts/serve.py
+npm run preview -- 4002
 ```
 
-Publish the contents of **public/** together, including `out/otp`. The build replaces `public/out/`. Assets use relative paths. Use HTTPS or localhost, serve `.wasm` as `application/wasm` and `.mjs` as JavaScript, and send these response headers. A host that reads `_headers` can use the included file.
+The first command builds the site. The optional second command previews it at [127.0.0.1:4002](http://127.0.0.1:4002) using Node 20+ with no npm dependencies. You can also use `python3 scripts/serve.py 4002`.
 
-```http
-Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Embedder-Policy: require-corp
-```
+Publish **all of [`public/`](public/)**, including the generated `out/otp` directory. Use HTTPS or localhost and set the response headers in [`public/_headers`](public/_headers). Opening `index.html` via `file://` won't work. There is no Phoenix server, database or WebSocket to deploy. See the [deployment checks](docs/development.md#static-hosting) for MIME types, isolation and troubleshooting.
 
-Opening the HTML over `file://` won't work. If startup fails, check `crossOriginIsolated`, `SharedArrayBuffer`, worker requests and MIME types in the console. If a script CSP is set, Popcorn 1.0.2 needs `'unsafe-eval'`. Confine this to the playground.
+## Credits
 
-**Run only your own trusted code.** Popcorn can call page JavaScript. Keep credentials and secrets out of the origin, config and bundle. A shared runner would need isolation and a separate security review. Pipette sends no editor text to a server. A sketch itself can make requests.
+Pipette was created by Hannes Wüthrich. It builds on work by the following authors and communities.
 
-Errors keep the last good drawing. A five-second timeout stops waiting while the VM can keep working. **Reset runtime** terminates the worker and reloads its assets, preserving the editor and waiting for Run. Reloads and resets require access to the static files. No service worker or persistence is included.
+- **[Hayato1031](https://github.com/Hayato1031)** created [Asobi](https://github.com/Hayato1031/asobi). Pipette uses its Canvas player, scene validator and WebGL effects, adapts its color table, and translates its [showcase sketches](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase) into Elixir. [Asobi MIT license](public/vendor/asobi/LICENSE)
+- **[Software Mansion](https://github.com/software-mansion/popcorn) and contributors** built Popcorn and LocalLiveView. [Franciszek Kubis and Mateusz Front](https://github.com/software-mansion/popcorn/releases/tag/v0.2.0) developed the early Local LiveView implementation. [Apache 2.0 license](public/vendor/POPCORN-LICENSE) · [LocalLiveView notice](public/vendor/LOCAL_LIVE_VIEW-NOTICE)
+- **Chris McCord and contributors** created [Phoenix](https://github.com/phoenixframework/phoenix) and [Phoenix LiveView](https://github.com/phoenixframework/phoenix_live_view). The playground uses their components, templates and browser client. Both projects are MIT licensed.
+- The **[Elixir](https://github.com/elixir-lang/elixir) and [Erlang/OTP](https://github.com/erlang/otp) communities** provide the language, compiler and BEAM runtime behind each sketch.
 
-For a future Tauri shell, the drawing API and `Sketch.Asobi` have no browser dependencies. Test worker loading, isolation and shared memory in each target webview before packaging. Keep native privileges inaccessible to sketches.
-
-## Verify
-
-```sh
-mix format --check-formatted
-mix test
-mix popcorn.cook --out-dir public/out
-npm ci
-npm test
-```
-
-The last two commands are only for browser tests. They need Node 20+, Python 3.9+ and installed Chrome (or set `CHROME_BIN` to a Chromium executable). The test uses a temporary loopback server, compares both VM-produced reels to `test/flower.mjs` through the real checker, inspects animated pixels, disables networking and exercises errors, keyboard shortcuts and recovery.
-
-## Vendor sources
-
-The unmodified `check.js`, `paint.js` and `player.js` in `public/vendor/asobi/` come from [Hayato1031/asobi at 5e56244b51f1d242efc4e7007d73fcd65a5108d2](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/lib/asobi/web) under the [MIT license](public/vendor/asobi/LICENSE). Popcorn is pinned in `mix.lock`. Tree-shaking is disabled because `Code.eval_string/3` needs the compiler and dynamically called modules.
+See [upstream sources and notices](docs/development.md#upstream-sources-and-notices) for pinned revisions, file origins and other dependencies.

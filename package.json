@@ -2,6 +2,7 @@
   "name": "pipette",
   "private": true,
   "scripts": {
+    "preview": "node scripts/preview.mjs",
     "test": "node --test test/browser.test.mjs"
   },
   "devDependencies": {

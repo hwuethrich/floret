@@ -1,0 +1,173 @@
+defmodule Pipette.CompositionTest do
+  use ExUnit.Case, async: true
+  import Pipette
+  alias Pipette.{Asobi, Geometry}
+
+  defmodule Sample do
+    defstruct [:height]
+  end
+
+  defimpl Pipette.ToArt, for: Sample do
+    def to_art(%{height: height}, _), do: Pipette.rect(2, height)
+  end
+
+  defp reel(pic), do: Asobi.to_reel(pic)
+  defp centers(pic), do: Enum.map(parts(pic), &Geometry.center(bounds(&1)))
+
+  test "a list of numbers is a centered visual row with four units of space" do
+    pic = to_art([1, 2, 3])
+    assert width(pic) == 20
+    assert centers(pic) == [{-9.0, 0.0}, {-2.0, 0.0}, {7.0, 0.0}]
+    assert reel(pic)["shapes"] == [["circle", 1], ["circle", 2], ["circle", 3]]
+    assert pic == to_art(1..3)
+    assert pic == to_art(Stream.map(1..3, & &1))
+    assert to_art(pic) == pic
+  end
+
+  test "layout bounds also apply to streams and nested table rows" do
+    assert_raise ArgumentError, ~r/10,000/, fn -> to_art(Stream.cycle([1])) end
+    assert_raise ArgumentError, ~r/10,000/, fn -> to_art([List.duplicate(1, 10_001)]) end
+  end
+
+  test "layouts accept data, and change_each accepts all three callback arities" do
+    assert in_row([1, 2]) == in_row([circle(1), circle(2)])
+    assert in_column(1..2) == in_column([circle(1), circle(2)])
+    assert in_ring([]) == nothing()
+    assert in_fan([]) == nothing()
+
+    assert change_each([1, 2], &scale(&1, 2)) == group([scale(circle(1), 2), scale(circle(2), 2)])
+
+    assert change_each([1, 2], fn p, t -> move(p, t, 0) end) ==
+             change_each([1, 2], fn p, _, i -> move(p, i / 2, 0) end)
+  end
+
+  test "zero and nil vanish, negatives are outlines, and atoms become type" do
+    assert reel(to_art([0, nil, []]))["scene"] == ["group", []]
+    assert reel(to_art(-5))["looks"] == [%{"stroke" => 0, "width" => 1}]
+    assert to_art(:hello) == to_art("hello")
+    assert to_art(10, as: &square/1) == square(10)
+    assert_in_delta width(to_art(10, as: star())), 20, 1.0e-6
+    assert to_art(%Sample{height: 7}) == rect(2, 7)
+  end
+
+  test "tables measure columns independently and map keys are ordered" do
+    [a, b] = parts(to_art([[1, 2], [4, 2]], gap: 2))
+    assert Enum.map(centers(a), &elem(&1, 0)) == Enum.map(centers(b), &elem(&1, 0))
+
+    assert [
+             ["text", "a", _, _, _, _, _],
+             ["circle", 2],
+             ["text", "b", _, _, _, _, _],
+             ["circle", 1]
+           ] =
+             reel(to_art(%{b: 1, a: 2}))["shapes"]
+  end
+
+  test "comprehensions, rows, columns, grids and anchored transforms" do
+    bars = for i <- 1..3, do: rect(3, i * 4)
+    row = in_row(bars, align: :bottom, gap: 1)
+    assert width(row) == 11
+
+    for pic <- parts(row) do
+      {_, y, _, h} = bounds(pic)
+      assert y + h == 6
+    end
+
+    assert height(in_column(bars, gap: 2)) == 28
+    assert centers(in_grid(bars, 2, gap: 1)) == [{-2.0, -6.5}, {2.0, -6.5}, {-2.0, 6.5}]
+    assert bounds(scale(square(10), height: 2, from: :bottom)) == {-5.0, -15.0, 10, 20}
+    assert move(circle(), up: 8, left: 2) == move(circle(), -2, -8)
+    assert centers(in_ring([1, 2, 3, 4], radius: 20)) |> hd() == {0.0, -20.0}
+    assert_raise ArgumentError, ~r/alignment/, fn -> in_row(bars, align: :left) end
+  end
+
+  test "layout and noise use explicit seeds, and noise can close a loop" do
+    pics = repeat(petal(), 12)
+    assert scattered(pics, seed: 3) == scattered(pics, seed: 3)
+    refute scattered(pics, seed: 4) == scattered(pics, seed: 3)
+    assert noise(0.1, loop: 0) == noise(0.1, loop: 1)
+    assert_in_delta noise(0.1, seed: 3), noise(0.10001, seed: 3), 0.001
+    assert length(parts(in_spiral(pics))) == 12
+  end
+
+  test "palettes preserve explicit fills and intern geometry without sharing state" do
+    data = [circle() |> colored(:red), circle(), circle()] |> group()
+    assert reel(colored(data, :gold))["colors"] == [[255, 0, 0, 1], [255, 215, 0, 1]]
+    assert reel(colored(data, :blue, all: true))["colors"] == [[0, 0, 255, 1]]
+    assert reel(data)["shapes"] == [["circle", 10]]
+    assert hsl(120, 100, 50) == rgb(0, 255, 0)
+    assert reel(circle() |> colored("#0000ff80"))["colors"] == [[0, 0, 255, 128 / 255]]
+  end
+
+  test "the layout can be picked apart and reassembled without reflow" do
+    pic = circle() |> repeat(8) |> in_grid(4)
+    subset = pic |> parts() |> Enum.take_every(2) |> group()
+    assert centers(subset) == Enum.take_every(centers(pic), 2)
+    assert pic |> spin() |> Enum.take(3) |> group() |> Enum.count() == 3
+    assert Enum.map(to_art([1, 2, 3]), &width/1) == [2, 4, 6]
+    assert reel(show([1, 2, 3])) == reel(to_art([1, 2, 3]))
+    assert length(parts(change_each(pic, fn p, t, i -> scale(p, 1 + t + i) end))) == 8
+  end
+
+  test "sampled transforms share a frame table and keep their payload outside the frames" do
+    motion =
+      to_art([2, 3, 4])
+      |> animate([every: 2, fps: 4], fn pic, t -> rotate(pic, t * 360) end)
+      |> one_by_one()
+
+    assert [frames] = reel(motion)["frames"]
+    assert length(frames) == 8
+    assert [["place", _, ["hole"]]] = hd(frames)
+    assert length(parts(motion)) == 3
+    refute Map.has_key?(reel(at(motion, 0.2)), "frames")
+    assert beats(4, bpm: 90) == 8 / 3
+  end
+
+  test "snapshots sample functions and motions, including nested effects" do
+    pic = animate(1, fn t -> circle(1 + t) end)
+    assert reel(at(pic, 0.5))["shapes"] == [["circle", 1.5]]
+    assert reel(at(pic, 1)) == reel(at(pic, 0))
+    assert width(square(10) |> pulse(to: 3) |> at(0.5)) == 30
+    assert height(rect(5, 10) |> pulse(height: 3, from: :bottom) |> at(0.5)) == 30
+    assert [_, _, ["draw", 0, 0]] = star() |> spin() |> at(1) |> reel() |> Map.fetch!("scene")
+    assert reel(circle() |> shift_color([:red, :blue]) |> at(2))["colors"] == [[0, 0, 255, 1.0]]
+  end
+
+  test "a signal can drive motion and screen effects without duplicate controls" do
+    slider = by(:slider, :power)
+
+    pic =
+      circle()
+      |> pulse(to: 2)
+      |> by(slider)
+      |> show(crt: slider, size: {360, 200}, background: :black)
+
+    data = reel(pic)
+    assert data["view"] == [-180, -100, 360, 200]
+    assert data["background"] == [0, 0, 0, 1]
+    assert data["values"] == %{"sliders" => ["power"]}
+    assert ["react", %{"turn" => "value"}, ["word", %{"peak" => 0.5}, _, _]] = data["scene"]
+    assert data["screen"]["crt"] == %{"turn" => "value", "slider" => "power"}
+  end
+
+  test "music bands, beat triggers and keyboard switches produce declarative signals" do
+    bars = for signal <- by(:music, bands: 8), do: by(pulse(rect()), signal)
+    song = bars |> in_row() |> play("assets/song.wav", volume: 0.4) |> reel()
+    assert song["values"] == %{"bands" => 8}
+    assert song["song"]["volume"] == 0.4
+    key = heart() |> bounce() |> when_pressed("a", toggle: true) |> sounding(64) |> reel()
+    assert key["values"] == %{"toggles" => ["a"]}
+    assert ["react", %{"note" => 64}, _] = key["scene"]
+
+    assert ["react", %{"turn" => "beat", "from" => "mic"}, _] =
+             reel(on_beat(spin(star())))["scene"]
+  end
+
+  test "SVG escapes text and HTML escapes closing script tags" do
+    pic = text("</script><script>alert(0)</script>") |> colored(from: :red, to: :gold)
+    assert to_svg(pic) =~ "&lt;/script&gt;"
+    refute to_html(pic) =~ "</script><script>alert(0)"
+    assert %Pipette.Export{name: "art.svg", mime: "image/svg+xml"} = save(pic, "art.svg")
+    assert_raise ArgumentError, fn -> save(pic, "x.txt") end
+  end
+end

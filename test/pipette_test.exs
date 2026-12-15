@@ -1,7 +1,7 @@
-defmodule SketchTest do
+defmodule PipetteTest do
   use ExUnit.Case, async: true
-  import Sketch
-  alias Sketch.Asobi
+  import Pipette
+  alias Pipette.Asobi
 
   defp fan(count) do
     ellipse(12, 38) |> move(0, -45) |> repeat(count) |> in_fan()
@@ -71,18 +71,19 @@ defmodule SketchTest do
       assert_raise ArgumentError, ~r/period/, fn -> spin(flower(8), every: value) end
     end
 
-    for count <- [0, 1, 2.5, 257, 1_000_000_000, "8"] do
+    for count <- [0, 1, 2.5, 10_001, 1_000_000_000, "8"] do
       assert_raise ArgumentError, ~r/count/, fn -> fan(count) end
     end
 
-    for palette <- [[], nil, "#000000", ["#fff"], ["123456"], ["#ffffff", "#gg0000"], [1]] do
+    for palette <- [[], nil, ["#fff"], ["123456"], ["#ffffff", "#gg0000"], [1]] do
       assert_raise ArgumentError, ~r/color/, fn -> colored(fan(3), palette) end
     end
   end
 
-  test "reports unsupported construction order and incomplete drawings" do
-    assert_raise ArgumentError, ~r/move/, fn -> repeat(ellipse(1, 2), 4) end
-    assert_raise ArgumentError, ~r/colored/, fn -> spin(fan(4), every: 2) end
-    assert_raise ArgumentError, ~r/Expected a Sketch drawing/, fn -> Asobi.to_reel(fan(4)) end
+  test "transforms and styles are optional and independent" do
+    assert ["draw", 0, 0] = Asobi.to_reel(circle())["scene"]
+    assert ["group", [_, _]] = Asobi.to_reel(repeat(ellipse(1, 2), 2))["scene"]
+    assert ["word", _, ["group", _], _] = Asobi.to_reel(spin(fan(4), every: 2))["scene"]
+    assert_raise ArgumentError, ~r/Expected a Pipette drawing/, fn -> Asobi.to_reel(42) end
   end
 end

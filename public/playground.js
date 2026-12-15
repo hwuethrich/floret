@@ -1,0 +1,89 @@
+import { mountEditor } from "./editor.js";
+import { mountPlayer } from "./player.js";
+
+const recoveryKey = "pipette:reset:" + location.pathname;
+let firstMount = true;
+
+function recover() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(recoveryKey));
+    sessionStorage.removeItem(recoveryKey);
+    return typeof saved?.source === "string" ? saved : null;
+  } catch {
+    // Browsers with storage disabled can still run sketches.
+    return null;
+  }
+}
+
+function bindControls(run, signal) {
+  const preview = document.querySelector("#preview");
+  const expand = document.querySelector("#expand");
+
+  if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
+    run.querySelector("kbd").textContent = "Ctrl ↵";
+  }
+
+  function togglePreview() {
+    const expanded = preview.classList.toggle("expanded");
+    expand.title = expanded ? "Exit expanded preview" : "Expand preview";
+    expand.setAttribute("aria-label", expand.title);
+    expand.querySelector("path").setAttribute("d", expanded
+      ? "M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"
+      : "M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5");
+    document.querySelector("#editor").inert = expanded;
+    document.querySelector("#masthead").inert = expanded;
+  }
+
+  expand.addEventListener("click", togglePreview, { signal });
+  document.addEventListener("keydown", event => {
+    if (run.closest("[hidden]")) return;
+    if (event.key === "Escape" && preview.classList.contains("expanded")) togglePreview();
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      if (!event.repeat && !run.disabled) run.click();
+    }
+  }, { signal });
+}
+
+export const Playground = {
+  mounted() {
+    const source = this.el.querySelector("#source");
+    const run = this.el.querySelector("#run");
+    const saved = recover();
+    if (saved) source.value = saved.source;
+
+    this.controls = new AbortController();
+    const snapshot = mountEditor(source, this.controls.signal, saved?.draft);
+    bindControls(run, this.controls.signal);
+    this.player = mountPlayer(this.el.querySelector("#preview"));
+    this.handleEvent("pipette:render", result => {
+      try {
+        this.player.present(result);
+      } catch (error) {
+        this.pushEvent("render_error", { message: error.message });
+      }
+    });
+
+    // Keep the escape hatch outside the VM, even when it is unresponsive.
+    this.el.querySelector("#reset").addEventListener("click", () => {
+      try {
+        sessionStorage.setItem(recoveryKey, JSON.stringify(snapshot()));
+      } catch {
+        const error = this.el.querySelector("#error");
+        error.textContent = "Cannot save your draft for reset. Copy your code before reloading.";
+        error.hidden = false;
+        return;
+      }
+      location.reload();
+    }, { signal: this.controls.signal });
+
+    // Only the default, unedited flower may run automatically.
+    if (firstMount && !saved && source.value === source.defaultValue) run.click();
+    firstMount = false;
+  },
+
+  destroyed() {
+    this.controls.abort();
+    this.player.destroy();
+  }
+};

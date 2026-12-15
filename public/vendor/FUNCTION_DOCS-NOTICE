@@ -1,0 +1,14 @@
+The editor index contains signatures and shortened, reformatted documentation
+from the installed versions of Elixir and Erlang/OTP.
+
+Elixir standard library
+https://github.com/elixir-lang/elixir
+Copyright 2012 Plataformatec
+Copyright 2021 The Elixir Team
+
+Erlang/OTP math module
+https://github.com/erlang/otp/blob/master/lib/stdlib/src/math.erl
+Copyright Ericsson AB 1996-2026. All Rights Reserved.
+
+Both are licensed under the Apache License, Version 2.0.
+The license text is included in POPCORN-LICENSE.

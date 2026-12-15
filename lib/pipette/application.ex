@@ -4,6 +4,11 @@ defmodule Pipette.Application do
 
   @impl true
   def start(_type, _args) do
-    Supervisor.start_link([Sketch.Evaluator], strategy: :one_for_one, name: Pipette.Supervisor)
+    children = [
+      {Task.Supervisor, name: Pipette.Sketches},
+      Pipette.Evaluator
+    ]
+
+    Supervisor.start_link(children, strategy: :one_for_one, name: Pipette.Supervisor)
   end
 end

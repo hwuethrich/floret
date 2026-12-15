@@ -1,0 +1,51 @@
+defmodule PipetteWeb.GuideLiveTest do
+  use ExUnit.Case, async: true
+
+  alias PipetteWeb.{AppLive, GuideLive, Router}
+  alias PipetteWeb.GuideLive.FlowerComponent
+  alias Phoenix.LiveView.Socket
+
+  test "a direct guide link loads only the guide and navigation preserves visited views" do
+    {:ok, socket} = AppLive.mount(%{}, %{}, %Socket{})
+    path = Router.guide_path("motion")
+    params = URI.decode_query(URI.parse(path).query)
+    {:noreply, guide} = AppLive.handle_params(params, path, socket)
+    assert guide.assigns.page == :guide
+    assert guide.assigns.topic == "motion"
+    assert guide.assigns.visited == MapSet.new([:guide])
+
+    {:noreply, editor} = AppLive.handle_params(%{}, "/", guide)
+    assert editor.assigns.page == :playground
+    assert editor.assigns.visited == MapSet.new([:playground, :guide])
+  end
+
+  test "chapters have stable links and unknown topics open the first chapter" do
+    {:ok, socket} = GuideLive.mount(%{}, %{}, %Socket{})
+    chapters = socket.assigns.chapters
+
+    for {{slug, title}, i} <- Enum.with_index(chapters) do
+      {:ok, chapter} = GuideLive.update(%{topic: slug}, socket)
+      assert chapter.assigns.title == title
+      assert chapter.assigns.next == Enum.at(chapters, i + 1)
+      assert String.starts_with?(Router.guide_path(slug), "?page=guide")
+    end
+
+    {:ok, fallback} = GuideLive.update(%{topic: "missing"}, socket)
+    assert fallback.assigns.topic == "start"
+  end
+
+  test "the flower controls keep the petal count within the example's range" do
+    {:ok, socket} = FlowerComponent.mount(%Socket{})
+    assert socket.assigns.count == 8
+
+    for {event, bound} <- [{"less", 3}, {"more", 24}] do
+      updated =
+        Enum.reduce(1..30, socket, fn _, current ->
+          {:noreply, next} = FlowerComponent.handle_event(event, %{}, current)
+          next
+        end)
+
+      assert updated.assigns.count == bound
+    end
+  end
+end

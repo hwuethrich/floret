@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { once } from "node:events";
+import { preview } from "../scripts/preview.mjs";
 import { test } from "node:test";
 import { chromium } from "playwright-core";
 import { flower } from "./flower.mjs";
+import { checkEditor } from "./editor.mjs";
+import { checkGuide, checkGuideEntry } from "./guide.mjs";
 
 // BEAM and V8 can differ in the last bits of sin/cos.
 function compare(actual, expected) {
@@ -40,28 +41,36 @@ async function animates(page) {
 }
 
 test("Pipette static build", { timeout: 90000 }, async t => {
-  const server = spawn("python3", ["scripts/serve.py", "0"]);
-  t.after(() => server.kill());
-  const started = await Promise.race([
-    once(server.stdout, "data"),
-    once(server, "exit").then(() => { throw new Error("Preview server stopped before startup"); })
-  ]);
-  const url = started[0].toString().trim();
+  const { server, url } = await preview();
+  t.after(() => server.close());
   const browser = await chromium.launch(process.env.CHROME_BIN
     ? { executablePath: process.env.CHROME_BIN }
     : { channel: "chrome" });
   t.after(() => browser.close());
-  const page = await browser.newPage();
-  const context = page.context();
+  const context = await browser.newContext();
+  const page = await context.newPage();
   page.setDefaultTimeout(12000);
   const errors = [];
   const requests = [];
+  const sockets = [];
+  page.on("websocket", socket => sockets.push(socket.url()));
   page.on("pageerror", error => errors.push(error.message));
   context.on("request", request => requests.push([request.method(), request.url()]));
+  // Observe the actual form submissions and LiveView pushes, including after
+  // a reset. Neither the evaluator nor the renderer is mocked.
+  await page.addInitScript(() => {
+    window.submissions = 0;
+    document.addEventListener("submit", e => {
+      if (e.target.id === "editor") window.submissions++;
+    }, true);
+    window.addEventListener("phx:pipette:render", event => {
+      window.reel = event.detail.reel;
+    });
+  });
   const source = page.locator("#source");
   const run = page.locator("#run");
   const reset = page.locator("#reset");
-  const wait = () => page.locator('#status:not([data-state="busy"])').waitFor();
+  const wait = () => page.locator('#editor:not(.phx-submit-loading) #status:not([data-state="busy"])').waitFor();
   const checkReady = async () => {
     await wait();
     assert.equal(await page.locator("#error").textContent(), "");
@@ -69,30 +78,35 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   };
 
   await page.goto(url);
+  await page.waitForSelector('#stage.loaded');
   await checkReady();
+  assert.equal(await page.locator("[data-pop-main]").getAttribute("data-pop-view"), "PipetteWeb.AppLive");
+  assert.equal(await page.locator("#editor-view-host").getAttribute("data-pop-view"), "PipetteWeb.PlaygroundLive");
+  assert.equal(await page.locator("#editor").getAttribute("phx-submit"), "run");
+  assert.equal(await page.evaluate(() => window.submissions), 1);
   const original = await source.inputValue();
+  assert.equal(original.split("\n")[0], "import Pipette");
   const variant = original.replace("4 * 2", "Enum.sum([5, 7])").replace("every: 8", "every: 2");
   await hasColors(page, [0xff5c7d, 0x44d5ff]);
   await animates(page);
-  assert.equal(await page.locator("#details").innerText(), "8 petals · 8s loop");
+  assert.equal(await page.locator("#details").innerText(), "8 shapes · 8s loop");
   assert.ok(requests.every(([method, path]) => method === "GET" && path.startsWith(url)));
   requests.length = 0;
 
-  // Observe real VM calls without replacing the evaluator or renderer.
+  // The player must animate without asking the local VM for every frame.
   await page.evaluate(async () => {
     window.canvas = document.querySelector("#stage canvas");
     window.calls = 0;
     const { Popcorn } = await import("./out/index.mjs");
     const call = Popcorn.prototype.tryCall;
-    Popcorn.prototype.tryCall = async function (...args) {
+    Popcorn.prototype.tryCall = function (...args) {
       window.calls++;
-      const reply = await call.apply(this, args);
-      if (reply.data?.ok) window.reel = reply.data.reel;
-      return reply;
+      return call.apply(this, args);
     };
   });
 
   await context.setOffline(true);
+  await checkEditor(page);
   for (const [code, expected, shortcut] of [
     [original, flower(), "Control+Enter"],
     [variant, flower(12, 2), "Meta+Enter"]
@@ -111,15 +125,17 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   await source.fill(edited);
   await run.click();
   await checkReady();
-  assert.equal(await page.locator("#details").innerText(), "12 petals · 2s loop");
+  assert.equal(await page.locator("#details").innerText(), "12 shapes · 2s loop");
   await hasColors(page, [0xaabb11, 0x1554bb]);
+  const beforeFrame = await page.evaluate(() => window.calls);
+  assert.ok(beforeFrame >= 3);
   await animates(page);
-  assert.equal(await page.evaluate(() => window.calls), 3);
+  assert.equal(await page.evaluate(() => window.calls), beforeFrame);
 
   for (const [code, message] of [
-    ["import Sketch\ncount =", /sketch.exs:2/],
+    ["import Pipette\ncount =", /sketch.exs:2/],
     [edited.replace("#aabb11", "#xxx"), /six-digit hex/],
-    ["42", /Expected a Sketch drawing/],
+    ["42", /Expected a Pipette drawing/],
     ['raise "<em>oops</em>"', /<em>oops<\/em>/]
   ]) {
     await source.fill(code);
@@ -136,53 +152,165 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   await run.click();
   await checkReady();
   await hasColors(page, [0xff5c7d, 0x44d5ff]);
-  assert.equal(await page.locator("#details").innerText(), "8 petals · Still");
+  assert.equal(await page.locator("#details").innerText(), "8 shapes · Still");
   assert.deepEqual(requests, []);
   await context.setOffline(false);
 
   const delayed = "Process.sleep(6500)\n" + original;
   await source.fill(delayed);
   await run.click();
+  await page.waitForSelector('#status[data-state="busy"]');
   assert.ok(await run.isDisabled());
   await source.press("Control+Enter");
   await wait();
   assert.match(await page.locator("#error").textContent(), /Timed out/);
-  assert.equal(await page.evaluate(() => window.calls), 9);
+  assert.equal(await page.evaluate(() => window.submissions), 10);
   assert.deepEqual(requests, []);
-  await reset.click();
-  await checkReady();
-  assert.equal(await source.inputValue(), delayed);
-  assert.equal(await page.evaluate(() => window.calls), 9);
+  assert.ok(await page.evaluate(() => window.canvas === document.querySelector("#stage canvas")));
 
-  // Also reset with a request in flight. Its rejected promise must be ignored.
+  // A timeout stops the task, so another run works even before a reset.
+  await source.fill(edited);
   await run.click();
-  await reset.click();
+  await checkReady();
+  await hasColors(page, [0xaabb11, 0x1554bb]);
+  await source.fill(delayed);
+  await Promise.all([page.waitForEvent("load"), reset.click()]);
   await checkReady();
   assert.equal(await source.inputValue(), delayed);
-  assert.equal(await page.evaluate(() => window.calls), 10);
+  assert.equal(await page.evaluate(() => window.submissions), 0);
+
+  // Also reset with a request in flight. Restoring code must never execute it.
+  await run.click();
+  await page.waitForSelector('#status[data-state="busy"]');
+  await Promise.all([page.waitForEvent("load"), reset.click()]);
+  await checkReady();
+  assert.equal(await source.inputValue(), delayed);
+  assert.equal(await page.evaluate(() => window.submissions), 0);
   await source.fill(edited);
   await run.click();
   await checkReady();
   await hasColors(page, [0xaabb11, 0x1554bb]);
   assert.equal(await page.locator("#stage .asobi-root").count(), 1);
-  assert.ok(await page.evaluate(() => window.canvas === document.querySelector("#stage canvas")));
 
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   await page.click("#expand");
   await page.waitForSelector(".preview.expanded");
   await page.keyboard.press("Escape");
-  await page.click("#guide");
-  await page.waitForSelector("dialog[open]");
-  await page.keyboard.press("Escape");
+  await context.setOffline(true);
+  requests.length = 0;
+  await checkGuide(page);
+  assert.deepEqual(requests, []);
+  await page.click("#examples");
+  const showcase = page.getByRole("region", { name: "Asobi showcase" });
+  const animations = await showcase.locator("[data-example]").evaluateAll(
+    buttons => buttons.map(b => b.dataset.example)
+  );
+  assert.equal(new Set(animations).size, 12);
+  assert.ok(await page.locator("#choices").evaluate(menu => {
+    const rect = menu.getBoundingClientRect();
+    return rect.left >= 0 && rect.right <= innerWidth && menu.scrollWidth <= menu.clientWidth;
+  }));
+  await page.click('[data-example="bubble_sort"]');
+  assert.match(await source.inputValue(), /Enum.split/);
   await page.click("#examples");
   await page.click('[data-example="sun"]');
-  assert.equal(await page.evaluate(() => window.calls), 11);
+  assert.equal(await page.evaluate(() => window.submissions), 1);
   await run.click();
   await checkReady();
   await hasColors(page, [0xffc64b, 0xff754a]);
   await page.click("#examples");
   await page.click("#restore");
   assert.equal(await source.inputValue(), edited);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  assert.ok(requests.every(([method, path]) => method === "GET" && path.startsWith(url)));
+  requests.length = 0;
+  await context.setOffline(true);
+  for (const id of await page.locator("[data-example]").evaluateAll(nodes => nodes.map(b => b.dataset.example))) {
+    await page.click("#examples");
+    await page.click(`[data-example="${id}"]`);
+    await run.click();
+    await wait();
+    assert.equal(await page.locator("#error").textContent(), "", id + ": " + await page.locator("#error").textContent());
+    if (animations.includes(id) || id === "fireworks") await animates(page);
+    if (id === "led_wall" || id === "fireworks") {
+      // Stagger copies of one sampled animation, sharing the frame table.
+      assert.equal(await page.evaluate(() => window.reel.frames.length), 1);
+    }
+    if (id === "led_wall") {
+      assert.equal(await page.locator("#details").innerText(), "2040 shapes · 2s loop");
+    }
+    if (id === "bubble_sort") {
+      assert.equal(await page.locator("#details").innerText(), "28 shapes · 8s loop");
+      const heights = await page.evaluate(() => {
+        const { frames, shapes } = window.reel;
+        const [[, bars]] = frames[0].at(-1);
+        // Each placed bar is ["move", x, y, ["draw", shapeId, lookId]].
+        return bars.map(([, , , draw]) => shapes[draw[1]].at(-1));
+      });
+      assert.deepEqual(heights, Array.from({ length: 28 }, (_, i) => (i + 1) * 4));
+    }
+    if (id === "discs") {
+      assert.deepEqual(await page.evaluate(() => window.reel.shapes), [["circle", 1], ["circle", 2], ["circle", 3]]);
+      await hasColors(page, [0xffffff]);
+    }
+    if (id === "slider") assert.equal(await page.locator("#stage input[type=range]").count(), 1);
+  }
+  assert.deepEqual(requests, []);
+  async function sketch(code) {
+    await source.fill("import Pipette\n\n" + code);
+    await run.click();
+    await checkReady();
+    return page.evaluate(() => window.reel);
+  }
+
+  const customized = await sketch(`
+    defmodule Reading do
+      defstruct [:level]
+    end
+    defimpl Pipette.ToArt, for: Reading do
+      def to_art(reading, _), do: Pipette.square(reading.level)
+    end
+    to_art(struct(Reading, level: 12))
+  `);
+  assert.deepEqual(customized.shapes, [["rect", -6, -6, 12, 12]]);
+
+  await sketch(`
+    [circle(), square(), triangle(), polygon(), star(), heart(), petal(),
+     ring(), line(), wave(), arc(), text(:ok), path([{0, 0}, {5, 10}, {10, 2}], smooth: true)]
+    |> in_grid(columns: 4, gap: 3)
+    |> colored([:salmon, :gold, hsl(190)])
+  `);
+  await hasColors(page, [0xfa8072, 0xffd700]);
+  await sketch(`
+    [pulse(square()), sway(star()), orbit(circle()), fade(heart()), flash(rect()),
+     bounce(triangle()), drift(ring()), shift_color(petal(), [:red, :green, :blue])]
+    |> in_grid(columns: 4) |> shadowed() |> blended(:screen)
+  `);
+  await animates(page);
+  await sketch(`
+    [star() |> spin() |> when_clicked() |> sounding(:bell),
+     heart() |> pulse() |> while_hovered(),
+     square() |> drift() |> when_pressed("x", toggle: true),
+     circle() |> bounce() |> by(:mouse_x)]
+    |> in_row(gap: 4)
+    |> show(grain: true, crt: by(:slider, :crt))
+  `);
+  await sketch('text("<Pipette & you>") |> save("type.svg")');
+  const getFile = () => page.locator("#download").evaluate(a => fetch(a.href).then(r => r.text()));
+  const svg = await getFile();
+  assert.match(svg, /&lt;Pipette &amp; you&gt;/);
+  assert.equal(await page.evaluate(s => new DOMParser().parseFromString(s, "image/svg+xml")
+    .documentElement.localName, svg), "svg");
+  await sketch('star() |> colored(:gold) |> spin() |> save("star.html")');
+  const html = await getFile();
+  const standalone = await context.newPage();
+  await standalone.setContent(html);
+  await hasColors(standalone, [0xffd700]);
+  await animates(standalone);
+  await standalone.close();
+  await context.setOffline(false);
+  await checkGuideEntry(page, url);
+  assert.deepEqual(sockets, []);
   assert.deepEqual(errors, []);
 });

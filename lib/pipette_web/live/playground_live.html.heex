@@ -1,0 +1,7 @@
+<Layouts.app page={:playground}>
+  <:actions><.examples groups={@groups} /></:actions>
+  <main id="playground" phx-hook="Playground">
+    <.editor initial_source={@initial_source} state={@state} error={@error} />
+    <.preview />
+  </main>
+</Layouts.app>
