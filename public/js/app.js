@@ -1,7 +1,7 @@
-import { CodeExample, MotionPreview } from "./examples.js";
-import { InputPreview } from "./input_preview.js";
-import { Bloom, Garden, Snippet } from "./home.js";
-import { SketchControls } from "./sliders.js";
+import { CodeExample, MotionPreview } from "./hooks/examples.js";
+import { InputPreview } from "./hooks/input_preview.js";
+import { Bloom, Garden, Snippet } from "./hooks/home.js";
+import { SketchControls } from "./hooks/sliders.js";
 
 const Navigation = {
   mounted() {
@@ -32,12 +32,12 @@ async function boot() {
     throw new Error("Use localhost or HTTPS with COOP: same-origin and COEP: require-corp.");
   }
   const [{ LiveSocket, Socket, LLVEngine }, { Playground }] = await Promise.all([
-    import("./out/live.js"), import("./playground.js")
+    import("../out/live.js"), import("./hooks/playground.js")
   ]);
   // LocalLiveView routes this page's channels to Popcorn inside the worker.
   const hooks = { Playground, SketchControls, Navigation, CodeExample, InputPreview, Bloom, Garden, Snippet, MotionPreview };
   const live = new LiveSocket("/live", Socket, { hooks });
-  const assetsUrl = new URL("./out/", import.meta.url).href;
+  const assetsUrl = new URL("../out/", import.meta.url).href;
   const engine = LLVEngine.create(live, { assetsUrl });
   live.connect();
   engine.connect();

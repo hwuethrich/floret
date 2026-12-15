@@ -80,6 +80,9 @@ test("Floret static build", { timeout: 90000 }, async t => {
   const sockets = [];
   page.on("websocket", socket => sockets.push(socket.url()));
   page.on("pageerror", error => errors.push(error.message));
+  context.on("response", response => {
+    if (response.status() >= 400) errors.push(response.status() + " " + response.url());
+  });
   context.on("request", request => requests.push([request.method(), request.url()]));
   // Observe the actual form submissions and LiveView pushes, including after
   // a reset. Neither the evaluator nor the renderer is mocked.

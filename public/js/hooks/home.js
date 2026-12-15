@@ -1,4 +1,5 @@
-import { CodeExample, playback, prepareMotion } from "./examples.js";
+import { playback, prepareMotion } from "../player/preview.js";
+import { CodeExample } from "./examples.js";
 
 // Only send changes to a discrete choice. The LiveView owns the code and picture.
 export const Snippet = {

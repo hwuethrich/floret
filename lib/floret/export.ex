@@ -11,8 +11,9 @@ defmodule Floret.Export do
     @external_resource Path.join(@vendor, file)
   end
 
-  @external_resource Path.expand("../../public/knobs.js", __DIR__)
-  @knobs File.read!(Path.expand("../../public/knobs.js", __DIR__))
+  @knobs_path Path.expand("../../public/js/player/knobs.js", __DIR__)
+  @external_resource @knobs_path
+  @knobs File.read!(@knobs_path)
   @license File.read!(Path.join(@vendor, "LICENSE"))
   @scripts Enum.map_join(~w(check paint screen player), "\n", fn name ->
              File.read!(Path.join(@vendor, name <> ".js"))

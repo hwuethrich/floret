@@ -1,5 +1,5 @@
-import { mountEditor } from "./editor.js";
-import { mountPlayer } from "./player.js";
+import { mountEditor } from "../editor/index.js";
+import { mountPlayer } from "../player/index.js";
 
 const recoveryKey = "floret:reset:" + location.pathname;
 let firstMount = true;
