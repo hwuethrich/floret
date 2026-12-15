@@ -1,5 +1,9 @@
 <Layouts.app page={:guide}>
-  <main id="guide-content" aria-labelledby="chapter-title">
+  <main
+    id="guide-content"
+    class="mx-auto my-2.5 grid max-w-[1140px] items-start"
+    aria-labelledby="chapter-title"
+  >
     <nav class="chapters" aria-label="Guide chapters">
       <h2>Floret guide</h2>
       <.link
@@ -11,7 +15,7 @@
       </.link>
     </nav>
 
-    <article class="lesson">
+    <article class="lesson rounded-[18px] bg-white leading-[1.68] text-[#434154] wrap-anywhere">
       <h2 id="chapter-title">{@title}</h2>
       <.start_chapter :if={@topic == "start"} />
       <.data_chapter :if={@topic == "data"} />
@@ -27,7 +31,10 @@
       <.export_chapter :if={@topic == "export"} />
       <.editor_chapter :if={@topic == "editor"} />
 
-      <nav class="chapter-links" aria-label="Adjacent chapters">
+      <nav
+        class="chapter-links mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-5 font-semibold"
+        aria-label="Adjacent chapters"
+      >
         <.link
           :if={@previous}
           class="previous-chapter"
@@ -35,10 +42,10 @@
         >
           <.icon name={:back} /> {elem(@previous, 1)}
         </.link>
-        <.link :if={@next} class="next-chapter" patch={Router.guide_path(elem(@next, 0))}>
+        <.link :if={@next} class="next-chapter ml-auto" patch={Router.guide_path(elem(@next, 0))}>
           {elem(@next, 1)} <.icon name={:back} />
         </.link>
-        <.link :if={!@next} class="next-chapter" patch={Router.playground_path()}>
+        <.link :if={!@next} class="next-chapter ml-auto" patch={Router.playground_path()}>
           Playground <.icon name={:back} />
         </.link>
       </nav>

@@ -16,7 +16,7 @@ defmodule FloretWeb.HomeComponents do
       data-source={@sketch.source}
     >
       <pre><code><.part :for={part <- @sketch.parts} part={part} sketch={@sketch} /></code></pre>
-      <div class="code-actions">
+      <div class="code-actions flex items-center gap-3.5">
         <.link patch={Router.demo_path(@sketch)} class="edit-sketch">
           Edit in playground <.icon name={:arrow} />
         </.link>
@@ -115,7 +115,7 @@ defmodule FloretWeb.HomeComponents do
 
   def list_controls(assigns) do
     ~H"""
-    <div class="list-controls" role="group" aria-label="Change the list">
+    <div class="list-controls flex flex-wrap items-center" role="group" aria-label="Change the list">
       <button
         :for={{label, index} <- Enum.with_index(~w(Discs Hearts Bars))}
         type="button"

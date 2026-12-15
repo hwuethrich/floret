@@ -5,7 +5,7 @@ config :esbuild,
   floret: [
     # Phoenix and LocalLiveView come from the same dependencies as the BEAM app.
     env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)},
-    args: ~w(assets/js/app.js assets/css/app.css --bundle --format=esm
+    args: ~w(assets/js/app.js --bundle --format=esm
       --entry-names=[name] --outdir=public/assets
       --alias:local_live_view=./deps/local_live_view/local-live-view/assets/local_live_view/index.ts
       --alias:@swmansion/popcorn=../out/index.mjs
@@ -18,3 +18,10 @@ config :popcorn,
   treeshake: false,
   # FloretWeb.Playground.Examples already embeds the sketch sources.
   exclude_priv: ["static", phoenix: "templates", local_live_view: "*", floret: "examples"]
+
+config :tailwind,
+  version: "4.3.3",
+  floret: [
+    args: ~w(--input=assets/css/app.css --output=public/assets/app.css),
+    cd: Path.expand("..", __DIR__)
+  ]

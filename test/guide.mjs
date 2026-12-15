@@ -31,6 +31,8 @@ export async function checkGuide(page) {
   assert.equal(await petals.count(), 9);
   assert.equal(await page.locator("#flower-demo mark").innerText(), "9");
   const flower = page.locator("#flower-demo");
+  assert.ok(await flower.evaluate(el => el.querySelector("figure").offsetWidth === el.clientWidth),
+    "The code and preview should use the full lesson width");
   assert.ok(await flower.evaluate(el => {
     const code = el.querySelector("pre").getBoundingClientRect();
     return el.querySelector(".example-preview").getBoundingClientRect().top > code.bottom;

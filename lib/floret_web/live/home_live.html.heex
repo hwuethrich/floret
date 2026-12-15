@@ -35,6 +35,7 @@
           data-reel={JSON.encode!(Floret.Asobi.to_reel(@flower.scene))}
         >
           <canvas
+            class="block w-full"
             role="img"
             aria-label="The Floret logo drawn by the editable sketch"
             width="960"
@@ -90,17 +91,23 @@
 
     <section class="gallery" aria-labelledby="gallery-title">
       <h2 id="gallery-title">Keep <em>playing.</em></h2>
-      <div class="sketches">
+      <div class="sketches grid grid-cols-1 gap-8 tablet:grid-cols-3 tablet:gap-3.5 desktop:gap-6">
         <article
           :for={sketch <- @gallery}
           id={"gallery-#{sketch.id}"}
+          class="relative"
           phx-hook="MotionPreview"
           phx-update="ignore"
           data-reel={sketch.reel}
         >
-          <.link patch={Router.example_path(sketch.id)}>
-            <canvas width="640" height="360" aria-hidden="true"></canvas>
-            <span>{sketch.label} <.icon name={:arrow} /></span>
+          <.link
+            class="block text-inherit no-underline hover:text-berry"
+            patch={Router.example_path(sketch.id)}
+          >
+            <canvas class="block w-full rounded-xl" width="640" height="360" aria-hidden="true"></canvas>
+            <span class="mt-3 flex items-center gap-1.5 font-[550]">
+              {sketch.label} <.icon name={:arrow} />
+            </span>
           </.link>
           <button type="button" class="motion-toggle">Play</button>
         </article>
@@ -112,10 +119,10 @@
       <p class="about-headline">
         Elixir and
         <a href="https://hexdocs.pm/phoenix_live_view/" target="_blank" rel="noopener">Phoenix LiveView</a>
-        <em>running in your browser.</em>
+        <em class="block">running in your browser.</em>
       </p>
 
-      <div class="about-stories">
+      <div class="about-stories grid grid-cols-1 gap-x-[8%] gap-y-[34px] tablet:grid-cols-2">
         <div class="tribute">
           <h3>
             Thank you, Asobi
@@ -160,7 +167,7 @@
     </section>
   </main>
   <footer class="home-footer">
-    <nav aria-label="Explore Floret">
+    <nav class="flex flex-wrap gap-x-7 gap-y-3.5 text-[15px]" aria-label="Explore Floret">
       <.link patch={Router.guide_path()}>Read the guide</.link>
       <a download="floret-examples.zip" href={Gallery.archive()}>Download example code</a>
       <.link patch={Router.playground_path()}>Open playground</.link>

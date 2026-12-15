@@ -4,9 +4,14 @@ defmodule FloretWeb.CoreComponents do
 
   def copy_code_button(assigns) do
     ~H"""
-    <button type="button" class="copy-example" title="Copy code" aria-label="Copy code">
+    <button
+      type="button"
+      class="copy-example p-2 text-xs leading-none text-[#686579]"
+      title="Copy code"
+      aria-label="Copy code"
+    >
       <.icon name={:copy} />
-      <span role="status"></span>
+      <span class="empty:hidden" role="status"></span>
     </button>
     """
   end
@@ -47,7 +52,7 @@ defmodule FloretWeb.CoreComponents do
         step={@control.step}
         value={@control.value}
       />
-      <output>{@control.value}</output>
+      <output class="min-w-[4.7ch] text-right text-berry-dark tabular-nums">{@control.value}</output>
     </label>
     """
   end

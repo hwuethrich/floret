@@ -1,5 +1,29 @@
-@import "./base.css";
-@import "./playground.css";
-@import "./sliders.css";
-@import "./guide.css";
-@import "./home.css";
+/* Keep Floret's element styles in place of Tailwind's Preflight reset. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./base.css" layer(base);
+@import "./playground.css" layer(components);
+@import "./sliders.css" layer(components);
+@import "./guide.css" layer(components);
+@import "./home.css" layer(components);
+
+@source "../../public/index.html";
+@source "../../lib/floret_web";
+@source "../js";
+
+@theme {
+  --breakpoint-tablet: 741px;
+  --breakpoint-desktop: 901px;
+  --color-forest: #173e32;
+  --color-berry: #b71b54;
+  --color-berry-dark: #8d113d;
+  --color-blush: #ffe4e6;
+  --color-blush-dark: #ffccd5;
+  --color-focus: #e3567c;
+  --color-muted: #696979;
+  --color-rule: #e8e8ef;
+  --color-stage: #070812;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}

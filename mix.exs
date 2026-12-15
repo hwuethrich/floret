@@ -32,6 +32,7 @@ defmodule Floret.MixProject do
        ref: "0e6a55d1fe38599f6769dc672cbf6a963450da81",
        depth: 1},
       {:esbuild, "~> 0.10", runtime: false},
+      {:tailwind, "~> 0.5", runtime: false},
       {:styler, "~> 1.12", only: [:dev, :test], runtime: false}
     ]
   end
@@ -39,9 +40,9 @@ defmodule Floret.MixProject do
   defp aliases do
     [
       setup: ["deps.get", "assets.setup", "assets.build"],
-      "assets.setup": ["esbuild.install --if-missing"],
-      "assets.build": ["compile", "esbuild floret"],
-      "assets.deploy": ["esbuild floret --minify"],
+      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
+      "assets.build": ["compile", "floret.assets"],
+      "assets.deploy": ["floret.assets --minify"],
       # popcorn.dev runs popcorn.cook on startup and on each rebuild.
       "popcorn.cook": ["floret.build"]
     ]

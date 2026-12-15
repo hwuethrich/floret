@@ -22,22 +22,24 @@ The [input LiveComponent](../lib/floret_web/live/guide_live/input_component.ex) 
 
 ## Browser assets
 
-Edit the sources in [`assets/`](../assets/). The [esbuild profile](../config/config.exs) bundles [`js/app.js`](../assets/js/app.js) and [`css/app.css`](../assets/css/app.css) into `public/assets/app.js` and `public/assets/app.css`. [`public/index.html`](../public/index.html) loads both using relative URLs.
+Edit the sources in [`assets/`](../assets/). [Tailwind CSS and esbuild](../config/config.exs) compile [`css/app.css`](../assets/css/app.css) and [`js/app.js`](../assets/js/app.js) into `public/assets/app.css` and `public/assets/app.js`. [`public/index.html`](../public/index.html) loads both using relative URLs. Both compilers run through Mix without Node.js.
 
 | Source directory | Contents |
 | --- | --- |
-| [`css/`](../assets/css/) | `app.css` imports the base, page and slider styles in cascade order |
+| [`css/`](../assets/css/) | Tailwind theme and sources in `app.css`, plus base, page and slider styles |
 | [`images/`](../assets/images/) | The flower mark embedded by `FloretWeb.Layouts` |
 | [`js/hooks/`](../assets/js/hooks/) | LiveView hooks for the homepage, playground, examples and controls |
 | [`js/editor/`](../assets/js/editor/) | Editor state, highlighting, completions and function help |
 | [`js/player/`](../assets/js/player/) | Playground playback, animated previews and slider integration |
 | [`vendor/`](../assets/vendor/) | Asobi renderer sources, licenses and notices |
 
-The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup` installs the configured esbuild version if needed. `mix assets.build` compiles the project and bundles the frontend. `mix assets.deploy` minifies the frontend bundles. For JavaScript and CSS edits, run `mix assets.build --watch` in a second terminal and refresh the browser after a rebuild.
+Tailwind scans the LiveView templates and components in `lib/floret_web/`, the JavaScript in `assets/js/` and `public/index.html`. Use complete class names in HEEx so Tailwind can find them at build time. The `@theme` block defines shared colors, fonts and breakpoints for utilities such as `text-forest`, `bg-berry` and `tablet:grid-cols-3`. Floret keeps its own base styles and omits Tailwind Preflight.
+
+The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup` installs the pinned compilers if needed. `mix assets.build` compiles the project and bundles the frontend. `mix assets.deploy` minifies both bundles. Run `mix assets.build --watch` in a second terminal to [watch both bundles](../lib/mix/tasks/floret.assets.ex) and refresh the browser after a rebuild.
 
 [`mix floret.build`](../lib/mix/tasks/floret.build.ex) builds the full site. It packages the Popcorn runtime, runs `assets.build` or (in production) `assets.deploy`, writes the editor index and copies third-party notices. `mix popcorn.dev` invokes this task through the `popcorn.cook` alias on startup and on every Elixir rebuild. Run the full build after changing the logo, Asobi sources or [slider adapter](../assets/js/player/knobs.js) because Elixir also embeds those files.
 
-To stage a build elsewhere, use `MIX_ENV=prod mix floret.build --out-dir dist/out`. Popcorn replaces `dist/out/`, and esbuild writes to `dist/assets/`. Copy `public/index.html` and `public/_headers` into `dist/` before serving it.
+To stage a build elsewhere, use `MIX_ENV=prod mix floret.build --out-dir dist/out`. Popcorn replaces `dist/out/`, and both compilers write to `dist/assets/`. Copy `public/index.html` and `public/_headers` into `dist/` before serving it.
 
 ## From a sketch to a canvas
 
@@ -120,5 +122,6 @@ If startup stalls, check that `window.crossOriginIsolated` is true and `SharedAr
 | [Asobi colors](https://github.com/Hayato1031/asobi/blob/5e56244b51f1d242efc4e7007d73fcd65a5108d2/lib/asobi/color.rb) and [showcase](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase) | The [CSS names](../lib/floret/css_colors.txt) derive from the Ruby color table. The [showcase](../priv/examples/showcase) keeps the original filenames with an `.exs` extension. [Fireworks](../priv/examples/basics/fireworks.exs) adapts `hanabi.rb`. |
 | [Popcorn](https://github.com/software-mansion/popcorn) and [LocalLiveView at `0e6a55d`](https://github.com/software-mansion/popcorn/tree/0e6a55d1fe38599f6769dc672cbf6a963450da81/local-live-view) | Popcorn 1.0.2 and a compatible LocalLiveView Git revision are pinned in [`mix.lock`](../mix.lock). See the [Apache license](../assets/vendor/POPCORN-LICENSE) and [LocalLiveView notice](../assets/vendor/LOCAL_LIVE_VIEW-NOTICE). |
 | [Phoenix](https://github.com/phoenixframework/phoenix) and [Phoenix LiveView](https://github.com/phoenixframework/phoenix_live_view) | The build includes their MIT notices in `out/licenses/phoenix-LICENSE.md` and `out/licenses/phoenix_live_view-LICENSE.md`. |
+| [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss/tree/v4.3.3) | The generated stylesheet includes Tailwind utilities. See the [MIT license](../assets/vendor/TAILWINDCSS-LICENSE) from Tailwind Labs. |
 | Erlang Brotli bindings | [License and credits for Jihyun Yu and Łukasz Niemier](../assets/vendor/BROTLI-LICENSE). |
 | Elixir standard library and Erlang `:math` | [Documentation sources and notices](../assets/vendor/FUNCTION_DOCS-NOTICE) for signatures and summaries in the editor index. |

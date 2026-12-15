@@ -160,6 +160,9 @@ export async function checkHome(page, url) {
 
   for (const width of [320, 375, 760]) {
     await page.setViewportSize({ width, height: 812 });
+    const columns = await gallery.locator("article").evaluateAll(cards =>
+      new Set(cards.map(card => card.getBoundingClientRect().left)).size);
+    assert.equal(columns, width === 760 ? 3 : 1, "Gallery columns at " + width);
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "Overflow at " + width);
     assert.ok(await list.locator("code").evaluate(el => el.scrollWidth <= el.clientWidth));
     assert.ok(await home.locator("code").evaluate(el => el.scrollWidth <= el.clientWidth));

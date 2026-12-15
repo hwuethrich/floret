@@ -5,7 +5,12 @@
   data-topic={@topic}
   data-mark={Layouts.mark()}
 >
-  <div id="home-page" hidden={@page != :home} tabindex="-1">
+  <div
+    id="home-page"
+    class="mx-auto max-w-[1110px] text-forest outline-none"
+    hidden={@page != :home}
+    tabindex="-1"
+  >
     <Layouts.local_page
       :if={MapSet.member?(@visited, :home)}
       id="home-view"

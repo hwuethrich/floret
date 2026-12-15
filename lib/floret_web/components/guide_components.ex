@@ -40,13 +40,24 @@ defmodule FloretWeb.GuideComponents do
 
   def demo(assigns) do
     ~H"""
-    <figure id={@id} class="guide-example" phx-hook="CodeExample">
-      <div class="example-source">
+    <figure
+      id={@id}
+      class="guide-example mx-0 my-5 grid overflow-clip rounded-[14px] bg-[#f8f8fc]"
+      phx-hook="CodeExample"
+    >
+      <div class="example-source relative grid min-w-0 content-center gap-4.5">
         {render_slot(@code)}
         <.copy_code_button />
-        <div :if={@controls != []} class="example-controls">{render_slot(@controls)}</div>
+        <div
+          :if={@controls != []}
+          class="example-controls flex items-center gap-2.5 text-[14px] font-medium text-[#373347]"
+        >
+          {render_slot(@controls)}
+        </div>
       </div>
-      <div class="example-preview">{render_slot(@preview)}</div>
+      <div class="example-preview grid min-w-0 place-items-center bg-stage">
+        {render_slot(@preview)}
+      </div>
     </figure>
     """
   end

@@ -19,7 +19,7 @@ mix setup
 mix popcorn.dev
 ```
 
-`mix setup` fetches dependencies, installs esbuild and builds the [frontend](assets/). Run `mix popcorn.dev` to build and serve the playground. For automatic JavaScript and CSS rebuilds, run `mix assets.build --watch` in a second terminal and refresh after edits.
+`mix setup` fetches dependencies, installs the standalone Tailwind CSS and esbuild compilers, and builds the [frontend](assets/). Run `mix popcorn.dev` to build and serve the playground. For automatic CSS and JavaScript rebuilds, run `mix assets.build --watch` in a second terminal and refresh after edits.
 
 Open [localhost:4000](http://localhost:4000) or the address Mix prints. The flower in the header is the first frame of the [opening sketch](docs/home.png). Eight overlapping hearts surround a gold circle. Drag the `8` in `repeat(8)` to grow more petals. Tap a number to increment it or use the arrow keys. Click `heart` to try a triangle, square or drop. Hover over a color dot to see its hex code. Select the pair of dots to cycle through gradients.
 

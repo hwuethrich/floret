@@ -1,10 +1,6 @@
 #guide-content {
-  display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
   gap: clamp(20px, 4vw, 64px);
-  max-width: 1140px;
-  margin: 10px auto;
-  align-items: start;
 }
 .chapters {
   display: grid;
@@ -25,62 +21,39 @@
   border-radius: 9px;
 }
 .chapters a:hover { background: #f4edeb; }
-.chapters [aria-current] { background: var(--blush); color: var(--berry-dark); font-weight: 600; }
+.chapters [aria-current] { background: var(--color-blush); color: var(--color-berry-dark); font-weight: 600; }
 .lesson {
   container-type: inline-size;
-  padding: clamp(24px, 3.5vw, 54px);
-  background: white;
-  border: 1px solid #e5e3ed;
-  border-radius: 18px;
-  box-shadow: 0 6px 20px #23204206;
-  color: #434154;
   font-size: 16px;
-  line-height: 1.68;
-  overflow-wrap: anywhere;
+  padding: clamp(24px, 3.5vw, 54px);
+  border: 1px solid #e5e3ed;
+  box-shadow: 0 6px 20px #23204206;
 }
-.lesson h2 { color: var(--forest); font-size: clamp(26px, 2.5vw, 36px); line-height: 1.2; letter-spacing: -.85px; }
-.lesson h3 { color: var(--forest); font-size: 21px; letter-spacing: -.45px; margin: 30px 0 8px; line-height: 1.35; }
+.lesson h2 { color: var(--color-forest); font-size: clamp(26px, 2.5vw, 36px); line-height: 1.2; letter-spacing: -.85px; }
+.lesson h3 { color: var(--color-forest); font-size: 21px; letter-spacing: -.45px; margin: 30px 0 8px; line-height: 1.35; }
 .lesson h3 + p { margin-top: 8px; }
 .lesson p { margin: 1em 0; }
 .lesson code { font-size: .9em; }
 .lesson p code { background: #fff2ef; padding: 2px 4px; border-radius: 4px; }
-.lesson a { color: var(--berry); text-underline-offset: 3px; }
-.lesson a:hover { color: var(--berry-dark); }
+.lesson a { color: var(--color-berry); text-underline-offset: 3px; }
+.lesson a:hover { color: var(--color-berry-dark); }
 
-.guide-example {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  background: #f8f8fc;
-  border-radius: 14px;
-  overflow: clip;
-  margin: 20px 0;
-}
+.guide-example { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .example-source {
-  position: relative;
-  display: grid;
-  align-content: center;
-  gap: 18px;
   padding: 26px clamp(16px, 3cqi, 26px);
   border: 1px solid #e6e5ef;
   border-right: 0;
   border-radius: 14px 0 0 14px;
-  min-width: 0;
 }
 .example-source pre { min-width: 0; margin: 0; white-space: pre-wrap; }
 .example-source code {
   display: block;
-  font: clamp(13px, 1.85cqi, 14px)/1.75 var(--mono);
+  font: clamp(13px, 1.85cqi, 14px)/1.75 var(--font-mono);
   color: #242137;
   tab-size: 2;
 }
-.example-source mark { background: var(--blush-dark); border-radius: 3px; color: var(--berry-dark); font-weight: 700; padding: 1px 2px; }
-.example-preview {
-  display: grid;
-  place-items: center;
-  background: #070812;
-  min-width: 0;
-  padding: 22px;
-}
+.example-source mark { background: var(--color-blush-dark); border-radius: 3px; color: var(--color-berry-dark); font-weight: 700; padding: 1px 2px; }
+.example-preview { padding: 22px; }
 .example-preview img, .flower-picture svg {
   display: block;
   object-fit: contain;
@@ -89,28 +62,20 @@
   stroke: none;
 }
 .flower-picture { width: 100%; }
-.example-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #373347;
-  font-size: 14px;
-  font-weight: 500;
-}
 .example-controls > span { margin-right: 5px; }
 .example-controls button {
   padding: 0;
   justify-content: center;
-  background: var(--blush);
-  color: var(--berry-dark);
+  background: var(--color-blush);
+  color: var(--color-berry-dark);
 }
 .example-controls > button { width: 34px; height: 34px; font-size: 20px; }
-.example-controls button:hover { background: var(--blush-dark); }
+.example-controls button:hover { background: var(--color-blush-dark); }
 .example-controls button:disabled { cursor: default; opacity: .45; }
 .example-controls output { width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
 .example-options { display: flex; background: #f4edeb; border-radius: 10px; padding: 3px; }
 .example-options button { color: #535064; background: none; padding: 6px 14px; border-radius: 7px; }
-.example-options [aria-pressed=true] { background: white; color: var(--berry-dark); box-shadow: 0 1px 4px #2a20451a; }
+.example-options [aria-pressed=true] { background: white; color: var(--color-berry-dark); box-shadow: 0 1px 4px #2a20451a; }
 .example-preview .motion-preview {
   width: 100%;
   display: grid;
@@ -129,28 +94,16 @@
 .example-controls .slider-control output { text-align: right; width: auto; }
 .input-canvas { display: block; width: 100%; max-width: 330px; }
 .pointer-canvas { touch-action: none; cursor: crosshair; }
-.pointer-canvas:focus-visible { outline: 2px solid var(--focus); border-radius: 8px; }
+.pointer-canvas:focus-visible { outline: 2px solid var(--color-focus); border-radius: 8px; }
 .example-controls > .input-key { width: auto; height: auto; padding: 7px 12px 7px 8px; font-size: 14px; }
-.input-key kbd { border-radius: 4px; background: #ffffffbd; font: 600 13px var(--mono); padding: 4px 7px; }
-.example-controls .input-key[aria-pressed=true] { background: var(--berry); color: white; }
-.input-key[aria-pressed=true] kbd { color: var(--berry-dark); }
+.input-key kbd { border-radius: 4px; background: #ffffffbd; font: 600 13px var(--font-mono); padding: 4px 7px; }
+.example-controls .input-key[aria-pressed=true] { background: var(--color-berry); color: white; }
+.input-key[aria-pressed=true] kbd { color: var(--color-berry-dark); }
 .shortcuts { font-size: 15px; }
-.shortcuts div { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding: 10px 0; }
+.shortcuts div { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--color-rule); padding: 10px 0; }
 .shortcuts dd { margin: 0; }
-.chapter-links {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 32px;
-  padding-top: 20px;
-  border-top: 1px solid var(--rule);
-  font-size: 15px;
-  font-weight: 600;
-}
+.chapter-links { font-size: 15px; }
 .chapter-links a { display: flex; align-items: center; text-decoration: none; gap: 7px; }
-.next-chapter { margin-left: auto; }
 .next-chapter svg { transform: rotate(180deg); }
 
 @media (max-height: 650px) {
