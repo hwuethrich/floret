@@ -5,21 +5,21 @@ defmodule Pipette.Evaluator do
   def start_link(_opts), do: GenServer.start_link(__MODULE__, nil, name: __MODULE__)
 
   @doc "Evaluate without blocking the local view. The caller receives {:evaluated, result}."
-  def submit(source), do: GenServer.cast(__MODULE__, {:evaluate, self(), source})
+  def submit(source, values \\ %{}), do: GenServer.cast(__MODULE__, {:evaluate, self(), source, values})
 
   @impl true
   def init(nil), do: {:ok, nil}
 
   @impl true
-  def handle_cast({:evaluate, caller, source}, state) do
-    send(caller, {:evaluated, run(source)})
+  def handle_cast({:evaluate, caller, source, values}, state) do
+    send(caller, {:evaluated, run(source, values)})
     {:noreply, state}
   end
 
   # Keep a sleeping or crashing sketch from taking the view or the next run
   # with it. A full reset is still available for failures of the VM itself.
-  defp run(source) do
-    task = Task.Supervisor.async_nolink(Pipette.Sketches, fn -> compile_sketch(source) end)
+  defp run(source, values) do
+    task = Task.Supervisor.async_nolink(Pipette.Sketches, fn -> compile_sketch(source, values) end)
 
     case Task.yield(task, 5_000) || Task.shutdown(task, :brutal_kill) do
       {:ok, result} -> result
@@ -28,8 +28,8 @@ defmodule Pipette.Evaluator do
     end
   end
 
-  defp compile_sketch(source) do
-    {reply, diagnostics} = Code.with_diagnostics(fn -> evaluate(source) end)
+  defp compile_sketch(source, values) do
+    {reply, diagnostics} = Code.with_diagnostics(fn -> evaluate(source, values) end)
 
     case Enum.find(diagnostics, &(&1.severity == :error)) do
       nil ->
@@ -41,15 +41,16 @@ defmodule Pipette.Evaluator do
     end
   end
 
-  defp evaluate(source) do
-    {value, _bindings} = Code.eval_string(source, [], file: "sketch.exs")
+  defp evaluate(source, values) do
+    {{value, _bindings}, sliders} =
+      Pipette.Slider.collect(values, fn -> Code.eval_string(source, [], file: "sketch.exs") end)
 
     case value do
       %Pipette.Export{picture: pic, name: name, mime: mime, data: data} ->
-        Map.put(render(pic), "file", %{"name" => name, "mime" => mime, "data" => data})
+        Map.put(render(pic, sliders), "file", %{"name" => name, "mime" => mime, "data" => data})
 
       pic ->
-        render(pic)
+        render(pic, sliders)
     end
   rescue
     error ->
@@ -63,10 +64,11 @@ defmodule Pipette.Evaluator do
       )
   end
 
-  defp render(pic) do
+  defp render(pic, sliders) do
     %{
       "ok" => true,
       "reel" => Pipette.Asobi.to_reel(pic),
+      "sliders" => sliders,
       "speedSlider" => match?(%Pipette.Scene{speed: :slider}, pic)
     }
   end

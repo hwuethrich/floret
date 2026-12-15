@@ -22,6 +22,7 @@ defmodule Pipette do
   alias Pipette.Picture
   alias Pipette.Scene
   alias Pipette.Shapes
+  alias Pipette.Slider
   alias Pipette.Style
   alias Pipette.ToArt
 
@@ -272,6 +273,16 @@ defmodule Pipette do
 
   @doc "Animate a picture with a function of the picture and time fraction. Set seconds or `[every: 3, fps: 30]`."
   defdelegate animate(pic, opts, fun), to: Motion
+
+  @doc """
+  Read a numeric playground control. Try `slider(:petals, 3..16, default: 6)` or `slider(:opacity, 0..1, step: 0.05)`.
+
+  The default is the start of the range. Each adjustment evaluates the last
+  submitted sketch with the current values. In plain Elixir this returns the
+  default. Reusing a name with the same settings shares one control.
+  """
+  @spec slider(atom() | String.t(), Range.t(), keyword()) :: number()
+  defdelegate slider(name, range, opts \\ []), to: Slider, as: :value
 
   @doc "Build a reusable input signal such as `by(:mouse_x)` or `by({:slider, :size})`."
   defdelegate by(signal), to: Input, as: :value

@@ -31,6 +31,28 @@ defmodule Pipette.EvaluatorTest do
     assert %{"speedSlider" => false} = evaluate(sketch <> " |> show(speed: :slider) |> at(1)")
   end
 
+  test "slider values can change a sketch's geometry and timing independently" do
+    source = """
+    import Pipette
+    petals = slider(:petals, 3..16, default: 6)
+    speed = slider(:speed, 1..20, default: 12)
+
+    drop(86)
+    |> move(down: 51)
+    |> repeat(petals)
+    |> in_fan()
+    |> spin(every: speed)
+    """
+
+    Evaluator.submit(source, %{"petals" => 11, "speed" => 3})
+    assert_receive {:evaluated, %{"reel" => reel, "sliders" => controls}}, 1_000
+    assert ["word", %{"every" => 3}, ["group", copies], _] = reel["scene"]
+    assert length(copies) == 11
+    assert [%{value: 11}, %{value: 3}] = controls
+    assert %{"sliders" => [%{value: 6}, %{value: 12}]} = evaluate(source)
+    assert %{"sliders" => []} = evaluate(@source)
+  end
+
   test "preserves syntax, compilation and runtime locations and recovers" do
     pid = Process.whereis(Evaluator)
 
