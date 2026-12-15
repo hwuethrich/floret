@@ -7,6 +7,7 @@ defmodule PipetteWeb.GuideLive do
   alias PipetteWeb.GuideLive.ComparisonComponent
   alias PipetteWeb.GuideLive.Examples
   alias PipetteWeb.GuideLive.FlowerComponent
+  alias PipetteWeb.GuideLive.InputComponent
 
   embed_templates "guide_live/chapters/*", suffix: "_chapter"
 
@@ -20,7 +21,8 @@ defmodule PipetteWeb.GuideLive do
     {"patterns", "Patterns with Elixir"},
     {"masks", "Masks and blends"},
     {"noise", "Seeds and noise"},
-    {"motion", "Motion and interaction"},
+    {"motion", "Motion and timing"},
+    {"inputs", "Interactive inputs"},
     {"export", "Canvas and downloads"},
     {"editor", "Editor and runtime"}
   ]

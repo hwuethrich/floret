@@ -25,14 +25,14 @@ defmodule PipetteWeb.CoreComponents do
       phx-hook="SketchControls"
       data-revision={@revision}
     >
-      <.slider :for={slider <- @sliders} control={slider} />
+      <.slider_control :for={slider <- @sliders} control={slider} />
     </div>
     """
   end
 
   attr :control, :map, required: true
 
-  defp slider(assigns) do
+  def slider_control(assigns) do
     assigns = assign(assigns, :label, assigns.control.name |> String.replace("_", " ") |> String.capitalize())
 
     ~H"""

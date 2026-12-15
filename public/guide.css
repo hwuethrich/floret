@@ -129,6 +129,17 @@
 .example-preview .motion-preview canvas { width: 100%; display: block; }
 .example-preview .motion-preview button { background: #29253f; color: white; font-size: 13px; padding: 6px 14px; }
 .example-preview .motion-preview button:hover { background: #423967; }
+[phx-hook="InputPreview"] .example-controls { flex-wrap: wrap; }
+.example-controls [data-rebuild], .example-controls .slider-control { width: 100%; }
+.example-controls .slider-control { border: 1px solid #e6e5ef; padding: 2px 12px; border-radius: 9px; }
+.example-controls .slider-control output { text-align: right; width: auto; }
+.input-canvas { display: block; width: 100%; max-width: 330px; }
+.pointer-canvas { touch-action: none; cursor: crosshair; }
+.pointer-canvas:focus-visible { outline: 2px solid #a994ff; border-radius: 8px; }
+.example-controls > .input-key { width: auto; height: auto; padding: 7px 12px 7px 8px; font-size: 14px; }
+.input-key kbd { border-radius: 4px; background: #ffffffbd; font: 600 13px var(--mono); padding: 4px 7px; }
+.example-controls .input-key[aria-pressed=true] { background: #623cd4; color: white; }
+.input-key[aria-pressed=true] kbd { color: #4825a9; }
 .shortcuts { font-size: 15px; }
 .shortcuts div { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding: 10px 0; }
 .shortcuts dd { margin: 0; }

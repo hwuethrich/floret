@@ -16,6 +16,8 @@ The root opens the logo walkthrough. Use `?page=playground` for the editor or `?
 
 To add a demonstration, put a short sketch in [`GuideLive.Examples`](../lib/pipette_web/live/guide_live/examples.ex) and use `<.example name={:discs} alt="…"/>` in the chapter. Each sketch gets its own `import Pipette` and compiles from the displayed source. The [shared preview component](../lib/pipette_web/components/core_components.ex) renders stills in isolated SVG images. Add the `animated` attribute for an animation with its own play and pause button. The [motion hook](../public/examples.js) draws each animation with Asobi only while visible and starts paused when the reader prefers reduced motion.
 
+The [input LiveComponent](../lib/pipette_web/live/guide_live/input_component.ex) runs the same compiled examples in the [interactive chapter](../lib/pipette_web/live/guide_live/chapters/inputs.html.heex). The [preview hook](../public/input_preview.js) drives the canvas directly for pointer, key, toggle and slider inputs. Only sliders read by `value/1` send an adjustment to the component. A slider used by both `value/1` and `by/2` has a single control. Keyboard shortcuts are scoped to the focused example, and touch users can press the same buttons.
+
 ## From a sketch to a canvas
 
 1. [`public/app.js`](../public/app.js) boots the browser client and a Popcorn worker. [`PipetteWeb.PlaygroundLive`](../lib/pipette_web/live/playground_live.ex) renders the [editor and preview](../lib/pipette_web/live/playground_live.html.heex) with HEEx. LocalLiveView routes form events to the BEAM in the worker.

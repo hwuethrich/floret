@@ -7,6 +7,7 @@ defmodule PipetteWeb.GuideLiveTest do
   alias PipetteWeb.GuideLive.ComparisonComponent
   alias PipetteWeb.GuideLive.Examples
   alias PipetteWeb.GuideLive.FlowerComponent
+  alias PipetteWeb.GuideLive.InputComponent
   alias PipetteWeb.Router
 
   test "a direct guide link loads only the guide and navigation preserves visited views" do
@@ -83,6 +84,27 @@ defmodule PipetteWeb.GuideLiveTest do
       {_, dots} = Examples.get(key)
       assert Enum.count(dots) == 24
     end
+  end
+
+  test "live inputs stay local and shared sliders rebuild only their own sketch" do
+    {:ok, pinwheel} = InputComponent.update(%{name: :pinwheel}, %Socket{})
+    assert [%{name: "twist", value: initial}] = pinwheel.assigns.live
+    assert initial == 0
+    assert pinwheel.assigns.controls == []
+
+    {:ok, points} = InputComponent.update(%{name: :points}, %Socket{})
+    assert points.assigns.live == []
+    assert [%{name: "points", value: 7}] = points.assigns.controls
+
+    values = %{"points" => 9, "twist" => 0.2}
+    {:noreply, changed} = InputComponent.handle_event("adjust", %{"values" => values}, points)
+    assert [%{name: "points", value: 9}] = changed.assigns.controls
+    assert changed.assigns.source == points.assigns.source
+    refute changed.assigns.reel["shapes"] == points.assigns.reel["shapes"]
+    assert changed.assigns.reel["values"] == %{"sliders" => ["points"]}
+
+    {{picture, _}, _} = Pipette.Slider.collect(values, fn -> Code.eval_string(points.assigns.source) end)
+    assert Pipette.Asobi.to_reel(picture) == changed.assigns.reel
   end
 
   test "the flower controls keep the petal count within the example's range" do

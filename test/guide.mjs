@@ -46,7 +46,7 @@ export async function checkGuide(page) {
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.click('.chapters [href*="topic=motion"]');
-  await waitForChapter("Motion and interaction");
+  await waitForChapter("Motion and timing");
   assert.equal(new URL(page.url()).searchParams.get("topic"), "motion");
   for (const id of ["motion-bounce", "motion-eight"]) {
     const motion = page.locator("#" + id);
@@ -64,7 +64,7 @@ export async function checkGuide(page) {
   await page.goBack();
   await waitForChapter("Getting started");
   await page.goForward();
-  await waitForChapter("Motion and interaction");
+  await waitForChapter("Motion and timing");
 
   await page.click("#back-to-playground");
   await source.waitFor();
@@ -100,6 +100,65 @@ async function checkComparison(example, choices) {
   assert.equal(await example.locator("img").getAttribute("src"), original);
 }
 
+async function checkInputs(page) {
+  const frame = id => page.locator("#input-" + id + " canvas").evaluate(el => el.toDataURL());
+  const twist = page.getByRole("slider", { name: "Twist" });
+  const initial = await frame("pinwheel");
+  await twist.press("End");
+  assert.equal(await page.locator("#input-pinwheel output").innerText(), "1");
+  const twisted = await frame("pinwheel");
+  assert.notEqual(twisted, initial);
+
+  const eyes = page.locator("#input-eyes canvas");
+  const centered = await frame("eyes");
+  await eyes.press("ArrowLeft");
+  const left = await frame("eyes");
+  assert.notEqual(left, centered);
+  await eyes.press("ArrowDown");
+  assert.notEqual(await frame("eyes"), left);
+  await eyes.hover({ position: { x: 8, y: 8 } });
+  const upperLeft = await frame("eyes");
+  const box = await eyes.boundingBox();
+  await eyes.dispatchEvent("pointerdown", {
+    pointerType: "touch", clientX: box.x + box.width - 8, clientY: box.y + box.height - 8
+  });
+  assert.notEqual(await frame("eyes"), upperLeft);
+
+  const star = page.locator("#input-points");
+  const points = star.getByRole("slider", { name: "Points" });
+  const seven = await frame("points");
+  const geometry = await star.getAttribute("data-reel");
+  await points.press("End");
+  await page.waitForFunction(old => document.querySelector("#input-points").dataset.reel !== old, geometry);
+  assert.equal(await star.getByRole("slider").count(), 1);
+  assert.equal(await points.inputValue(), "15");
+  assert.notEqual(await frame("points"), seven);
+  assert.equal(await frame("pinwheel"), twisted);
+
+  const pulse = page.getByRole("button", { name: "A Pulse" });
+  const toggle = page.getByRole("button", { name: "S Toggle" });
+  const still = await frame("keys");
+  await pulse.click();
+  const matches = same => page.waitForFunction(({ still, same }) =>
+    (document.querySelector("#input-keys canvas").toDataURL() === still) === same, { still, same });
+  await matches(false);
+  await matches(true);
+  await pulse.press("s");
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  await matches(false);
+  await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+  await matches(true);
+
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  assert.ok(await star.evaluate(el => el.querySelector("canvas").getBoundingClientRect().top >
+    el.querySelector("input").getBoundingClientRect().bottom));
+  await page.setViewportSize(viewport);
+  assert.equal(await page.evaluate(() => window.submissions), 0);
+}
+
 export async function checkGuideEntry(page, url) {
   await page.goto(url + "?page=guide&topic=data");
   await page.waitForSelector("#chapter-title");
@@ -107,18 +166,19 @@ export async function checkGuideEntry(page, url) {
   assert.equal(await page.locator("#source").count(), 0);
   assert.equal(await page.evaluate(() => window.submissions), 0);
   await page.context().setOffline(true);
-  const topics = ["data", "shapes", "layout", "paths", "color", "patterns", "masks", "noise", "motion", "export", "editor"];
+  const topics = ["data", "shapes", "layout", "paths", "color", "patterns", "masks", "noise", "motion", "inputs", "export", "editor"];
   for (const topic of topics) {
     if (topic !== "data") await page.click(".next-chapter");
     await page.waitForSelector(`.chapters [aria-current][href*="topic=${topic}"]`);
     const previews = page.locator(".example-preview img");
-    assert.equal(await previews.count(), ["motion", "editor"].includes(topic) ? 0 : 2);
+    assert.equal(await previews.count(), ["motion", "inputs", "editor"].includes(topic) ? 0 : 2);
     await previews.evaluateAll(images => Promise.all(images.map(img => img.decode())));
     assert.ok(await page.locator(".guide-example").evaluateAll(examples => examples.every(el => {
       const code = el.querySelector("pre");
       return code.textContent.startsWith("import Pipette\n\n") && code.querySelector(".function") &&
         code.getBoundingClientRect().right <= el.querySelector(".example-preview").getBoundingClientRect().left;
     })));
+    if (topic === "inputs") await checkInputs(page);
     if (topic === "layout") await checkComparison(page.locator("#example-layout"), [
       ["Grid", "in_grid("], ["Ring", "in_ring("], ["Spiral", "in_spiral("]
     ]);

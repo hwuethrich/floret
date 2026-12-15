@@ -1,6 +1,8 @@
-function fillTrack(input) {
+export function syncSlider(input) {
   const progress = (input.valueAsNumber - input.min) / (input.max - input.min);
   input.style.setProperty("--fill", progress * 100 + "%");
+  input.nextElementSibling.value = input.value;
+  return progress;
 }
 
 // Show the value immediately, then send at most one snapshot per browser frame.
@@ -10,8 +12,7 @@ export const SketchControls = {
     this.updated();
     this.el.addEventListener("input", event => {
       const input = event.target;
-      fillTrack(input);
-      input.nextElementSibling.value = input.value;
+      syncSlider(input);
       if (this.frame) return;
       this.frame = requestAnimationFrame(() => {
         this.frame = null;
@@ -25,7 +26,7 @@ export const SketchControls = {
   },
 
   updated() {
-    for (const input of this.el.querySelectorAll("input")) fillTrack(input);
+    for (const input of this.el.querySelectorAll("input")) syncSlider(input);
   },
 
   destroyed() { cancelAnimationFrame(this.frame); }

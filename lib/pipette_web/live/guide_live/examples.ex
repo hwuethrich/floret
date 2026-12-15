@@ -207,6 +207,55 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> trail(12)
     |> show(margin: 4)
     """,
+    pinwheel: """
+    twist = slider(:twist)
+    colors = [:turquoise, :orchid, :gold]
+
+    petal(26, 9)
+    |> sway(by: 90)
+    |> by(twist)
+    |> move(up: 12)
+    |> repeat(12)
+    |> in_fan()
+    |> colored(colors)
+    |> show(size: {88, 88})
+    """,
+    eyes: """
+    pupil =
+      circle(7)
+      |> colored(:indigo)
+      |> move(left: 6, up: 6)
+      |> drift(right: 12)
+      |> by(mouse(:x))
+      |> drift(down: 12)
+      |> by(mouse(:y))
+
+    eye = group([circle(17), pupil])
+
+    [eye, eye]
+    |> in_row(gap: 4)
+    |> show(size: {88, 52})
+    """,
+    points: """
+    points =
+      slider(:points, 3..15, default: 7)
+
+    star(value(points), 32)
+    |> shift_color([:gold, :deeppink])
+    |> by(points)
+    |> show(size: {76, 76})
+    """,
+    keys: """
+    beat = heart(18) |> pulse(to: 1.8)
+
+    [
+      by(beat, key("a")),
+      by(beat, toggle("s"))
+    ]
+    |> in_row(gap: 6)
+    |> colored([:coral, :turquoise])
+    |> show(size: {84, 50})
+    """,
     canvas: """
     star(6, 24)
     |> colored(:gold)

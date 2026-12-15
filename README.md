@@ -67,7 +67,9 @@ Choose **Examples**, pick a sketch, then press **Run**. **Restore my sketch** br
 
 The [Guide](http://localhost:4000/?page=guide) pairs copyable Elixir code with previews. Start by changing the [flower’s petal count](docs/guide.png), then compare [three layouts](http://localhost:4000/?page=guide&topic=layout) or turn [straight lines into curves](http://localhost:4000/?page=guide&topic=paths).
 
-Try drawing [patterns with a comprehension](http://localhost:4000/?page=guide&topic=patterns), [mixing colored lights](http://localhost:4000/?page=guide&topic=masks) or [generating a landscape from noise](http://localhost:4000/?page=guide&topic=noise). The [motion chapter](http://localhost:4000/?page=guide&topic=motion) shows how to animate a traveling wave and trace a figure eight. Each chapter has a shareable URL. Return to **Playground** with your sketch and preview intact.
+Try drawing [patterns with a comprehension](http://localhost:4000/?page=guide&topic=patterns), [mixing colored lights](http://localhost:4000/?page=guide&topic=masks) or [generating a landscape from noise](http://localhost:4000/?page=guide&topic=noise). The [motion chapter](http://localhost:4000/?page=guide&topic=motion) shows how to animate a traveling wave and trace a figure eight.
+
+In [Interactive inputs](http://localhost:4000/?page=guide&topic=inputs), twist a pinwheel, move a pair of eyes, change the points and color of a star with one slider, and compare a key press with a toggle. Each chapter has a shareable URL. Return to **Playground** with your sketch and preview intact.
 
 | Sketch | Try changing |
 | --- | --- |
