@@ -65,6 +65,12 @@ defmodule FloretWeb.HomeComponents do
     """
   end
 
+  defp part(%{part: %{color: _}} = assigns) do
+    ~H"""
+    <.ink color={@part.color} index={0} interactive={false} />
+    """
+  end
+
   defp part(assigns) do
     ~H"""
     <.palette colors={@part.colors} />

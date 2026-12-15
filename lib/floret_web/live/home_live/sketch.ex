@@ -11,12 +11,13 @@ defmodule FloretWeb.HomeLive.Sketch do
     [:lavender, :blueviolet],
     [:gold, :crimson],
     [:aqua, :teal],
-    [:ivory, :orange]
+    [:ivory, :orange],
+    [:coral, :mediumvioletred]
   ]
   @gradient_indices 0..(length(@gradients) - 1)
   @colors [:slateblue, :coral, :orange, :seagreen, :hotpink, :royalblue, :tomato, :indigo]
 
-  def flower, do: build("flower", [0, 86, 51, 6, 12, 0])
+  def flower, do: build("flower", [1, 72, 48, 8, 12, 4])
   def numbers, do: build("numbers", [0, 4, 9, 6, 13, 5, 8])
 
   def change(sketch, index, value) when is_integer(index) and index >= 0 and is_integer(value) do
@@ -53,35 +54,39 @@ defmodule FloretWeb.HomeLive.Sketch do
               ink in @gradient_indices do
     form = Enum.at(@shapes, shape)
     colors = Enum.at(@gradients, ink)
-    light = {-9.6, 5, 44}
+    angle = 22
+    center = colored(circle(25), :gold)
 
-    picture =
+    petals =
       Floret
       |> apply(form, [size])
-      |> colored(colors, around: light)
-      |> move(down: distance)
+      |> colored(colors, angle: angle)
+      |> move(up: distance)
       |> repeat(count)
       |> in_fan()
-      |> spin(every: seconds)
+
+    picture = spin([petals, center], every: seconds)
 
     parts = [
-      "import Floret\n\n",
+      "import Floret\n\npetals =\n  ",
       %{index: 0, text: Atom.to_string(form), label: "Change shape", max: 3},
       "(",
       number(1, "Size", size, 20..100),
-      ")\n|> colored(\n  ",
+      ")\n  |> colored(",
       %{index: 5, label: "Change gradient", max: @gradient_indices.last, colors: colors},
-      ",\n  around: #{inspect(light)}\n)\n|> move(down: ",
+      ", angle: #{angle})\n  |> move(up: ",
       number(2, "Distance", distance, 10..75),
-      ")\n|> repeat(",
+      ")\n  |> repeat(",
       number(3, "Petals", count, 2..24),
-      ")\n|> in_fan()\n|> spin(every: ",
+      ")\n  |> in_fan()\n\ncenter = colored(circle(25), ",
+      %{color: :gold},
+      ")\n\n[petals, center]\n|> spin(every: ",
       number(4, "Seconds per turn", seconds, 1..30),
       ")"
     ]
 
     # Keep the initial flower large while allowing wide shapes to grow outwards.
-    edge = max(206, ceil(2 * (distance + size * 0.72)))
+    edge = max(196, 2 * ceil(picture.radius + 4))
     scene = show(picture, background: :transparent, size: {edge, edge})
     snippet("flower", values, parts, scene)
   end
@@ -124,6 +129,7 @@ defmodule FloretWeb.HomeLive.Sketch do
   defp snippet(name, values, parts, scene) do
     code =
       Enum.map_join(parts, fn
+        %{color: color} -> inspect(color)
         %{colors: colors} -> inspect(colors)
         %{text: text} -> text
         text -> text

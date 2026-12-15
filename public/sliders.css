@@ -14,7 +14,7 @@
 .slider-control output {
   min-width: 4.7ch;
   text-align: right;
-  color: #643bd7;
+  color: var(--berry-dark);
   font-variant-numeric: tabular-nums;
 }
 .slider-control input {
@@ -24,24 +24,24 @@
   min-width: 0;
   height: 36px;
   border-radius: 5px;
-  background: linear-gradient(to right, #7750ec var(--fill), #e8e2f7 var(--fill)) center / 100% 5px no-repeat;
+  background: linear-gradient(to right, var(--berry) var(--fill), var(--blush) var(--fill)) center / 100% 5px no-repeat;
   cursor: pointer;
 }
-.slider-control input:focus-visible { outline: 3px solid #aa91fe; outline-offset: 2px; }
+.slider-control input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .slider-control input::-webkit-slider-thumb {
   appearance: none;
   width: 18px;
   height: 18px;
   border-radius: 50%;
   border: 2px solid white;
-  background: #7043e7;
-  box-shadow: 0 1px 5px #512f9f66;
+  background: var(--berry);
+  box-shadow: 0 1px 5px #8d113d44;
 }
 .slider-control input::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
   border: 2px solid white;
-  background: #7043e7;
-  box-shadow: 0 1px 5px #512f9f66;
+  background: var(--berry);
+  box-shadow: 0 1px 5px #8d113d44;
 }
