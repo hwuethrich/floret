@@ -10,6 +10,13 @@ export async function checkEditor(page) {
   const header = "import Floret\n\n";
   const type = text => source.pressSequentially(text);
 
+  const metrics = await page.locator("#source, #highlight").evaluateAll(layers =>
+    layers.map(layer => {
+      const { fontFamily, fontSize, lineHeight, tabSize, paddingTop } = getComputedStyle(layer);
+      return [layer.offsetLeft, layer.offsetWidth, fontFamily, fontSize, lineHeight, tabSize, paddingTop];
+    }));
+  assert.deepEqual(metrics[0], metrics[1], "The syntax layer must line up with the textarea");
+
   const ellipse = await page.locator("#highlight .function").first().boundingBox();
   await page.mouse.move(ellipse.x + 6, ellipse.y + 5);
   await docs.waitFor();

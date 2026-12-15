@@ -50,6 +50,7 @@ export function mountPlayer(preview) {
       const rgb = `rgb(${r},${g},${b})`;
       if (swatches.has(rgb)) continue;
       const swatch = document.createElement("i");
+      swatch.className = "size-4 flex-none rounded-full";
       swatch.style.backgroundColor = rgb;
       swatch.title = "#" + [r, g, b].map(x => x.toString(16).padStart(2, "0")).join("");
       swatches.set(rgb, swatch);

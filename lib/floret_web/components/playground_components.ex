@@ -7,13 +7,32 @@ defmodule FloretWeb.PlaygroundComponents do
   def examples(assigns) do
     ~H"""
     <div class="examples">
-      <button id="examples" aria-expanded="false" aria-controls="choices">
-        <.icon name={:examples} /> Examples <.icon name={:chevron} />
+      <button
+        id="examples"
+        class="max-md:gap-1.25 max-md:p-2"
+        aria-expanded="false"
+        aria-controls="choices"
+      >
+        <.icon name={:examples} class="max-sm:hidden" /> Examples
+        <.icon name={:chevron} class="w-3.75" />
       </button>
-      <div id="choices" hidden>
+      <div
+        id="choices"
+        hidden
+        class={[
+          "absolute top-[calc(100%+6px)] right-0 z-2 grid max-h-[75dvh] w-[min(360px,100vw-2*var(--margin))] grid-cols-2 overflow-y-auto rounded-[13px] border border-[#e0e0e9] bg-white p-1.5 shadow-[0_8px_24px_#28244917]",
+          "[&_button]:w-full [&_button:hover]:bg-blush [&_button:hover]:text-berry max-md:[&_button]:min-h-10 max-md:[&_button]:gap-1.25 max-md:[&_button]:p-2"
+        ]}
+      >
         <button id="restore" class="col-span-full text-berry" hidden>Restore my sketch</button>
-        <section :for={group <- @groups} aria-labelledby={"#{group.id}-title"}>
-          <h2 id={"#{group.id}-title"} class="p-2.5 text-[12px] text-muted">{group.title}</h2>
+        <section
+          :for={group <- @groups}
+          class="not-first-of-type:border-l not-first-of-type:border-rule not-first-of-type:pl-1.5"
+          aria-labelledby={"#{group.id}-title"}
+        >
+          <h2 id={"#{group.id}-title"} class="flex items-center p-2.5 text-[12px] text-muted">
+            {group.title}
+          </h2>
           <button
             :for={example <- group.examples}
             data-example={example.id}
@@ -27,6 +46,10 @@ defmodule FloretWeb.PlaygroundComponents do
     """
   end
 
+  defp panel_class, do: "flex flex-col overflow-hidden rounded-card shadow-panel md:rounded-panel"
+  defp toolbar_class, do: "flex h-(--bar) shrink-0 items-center justify-between pr-2.5 pl-3.75 md:pl-5.5"
+  defp footer_class, do: "flex h-11 shrink-0 items-center justify-between gap-4.5 px-3.75 text-[13px] md:px-5.5"
+
   attr :initial_source, :string, required: true
   attr :state, :atom, required: true, values: [:ready, :busy, :error]
   attr :error, :string, default: nil
@@ -36,11 +59,18 @@ defmodule FloretWeb.PlaygroundComponents do
     <form
       id="editor"
       phx-submit="run"
-      class="editor panel bg-white focus-within:border-blush-dark"
+      class={[
+        panel_class(),
+        "h-[375px] border border-[#e1e1ea] bg-white focus-within:border-blush-dark sm:h-[400px] md:h-auto max-md:has-[#error:not([hidden])]:h-[510px]"
+      ]}
       aria-labelledby="file"
     >
-      <div class="toolbar">
-        <label id="file" for="source">
+      <div class={[toolbar_class(), "border-b border-rule md:pr-4"]}>
+        <label
+          class="flex items-center gap-2.25 font-mono text-[15px] font-semibold"
+          id="file"
+          for="source"
+        >
           <svg class="h-6 w-5.5 stroke-none" viewBox="0 0 24 24" stroke="none">
             <path fill="#6040b1" d="M14 1C10 4 4 12 5 17a7.4 7.4 0 0 0 14-1C20 11 13 9 14 1Z" />
             <path fill="#9270db" d="M14 1C12 9 8 12 10 18q2 4 7 2C11 26 5 18 7 13Z" />
@@ -50,18 +80,39 @@ defmodule FloretWeb.PlaygroundComponents do
         </label>
         <button
           id="run"
+          class={[
+            "h-8.75 bg-berry px-3.25 py-0 text-[15px] font-semibold text-white shadow-[inset_0_1px_0_#ffffff2b,0_2px_4px_#4a2aa321] md:h-10 md:pr-2.75 md:pl-4",
+            "enabled:hover:bg-berry-dark enabled:active:translate-y-px"
+          ]}
           type="submit"
           disabled={@state == :busy}
           aria-keyshortcuts="Control+Enter Meta+Enter"
         >
-          <.icon name={:run} /> Run <kbd aria-hidden="true">⌘ ↵</kbd>
+          <.icon name={:run} class="size-3.5" /> Run
+          <kbd class="ml-1.5 bg-[#ffffff29] max-sm:hidden" aria-hidden="true">⌘ ↵</kbd>
         </button>
       </div>
-      <div id="code" class="code relative min-h-0 flex-1" phx-update="ignore">
-        <pre id="numbers" aria-hidden="true"></pre>
-        <pre id="highlight" aria-hidden="true"></pre>
+      <div
+        id="code"
+        class="relative min-h-0 flex-1 [--gutter:38px] [--inset:12px] md:[--gutter:clamp(48px,4.5vw,80px)] md:[--inset:23px]"
+        phx-update="ignore"
+      >
+        <pre
+          id="numbers"
+          class="editor-layer pointer-events-none w-(--gutter) overflow-hidden pr-3 text-right text-[#a3a3b4] md:pr-5"
+          aria-hidden="true"
+        ></pre>
+        <pre
+          id="highlight"
+          class="editor-layer pointer-events-none left-(--gutter) w-[calc(100%-var(--gutter))] overflow-hidden pr-4.5 forced-colors:opacity-0"
+          aria-hidden="true"
+        ></pre>
         <textarea
           id="source"
+          class={[
+            "editor-layer left-(--gutter) w-[calc(100%-var(--gutter))] resize-none overflow-auto bg-transparent pr-4.5 pl-0 text-transparent caret-[#242038] outline-none",
+            "selection:bg-focus/20 forced-colors:text-[CanvasText]"
+          ]}
           name="source"
           wrap="off"
           spellcheck="false"
@@ -73,22 +124,51 @@ defmodule FloretWeb.PlaygroundComponents do
           aria-keyshortcuts="Control+Space Control+Shift+Space"
           aria-describedby="error"
         >{@initial_source}</textarea>
-        <div id="assist" hidden>
-          <div id="functions" role="listbox" aria-label="Functions" hidden></div>
-          <div id="function-doc" role="tooltip" aria-live="polite"></div>
+        <div
+          id="assist"
+          class="fixed z-2 flex w-[min(380px,100vw-20px)] flex-col overflow-hidden rounded-xl border border-[#dad7e8] bg-white shadow-popover"
+          hidden
+        >
+          <div
+            id="functions"
+            class="peer max-h-[168px] min-h-[42px] flex-auto overflow-auto overscroll-contain p-1"
+            role="listbox"
+            aria-label="Functions"
+            hidden
+          >
+          </div>
+          <div
+            id="function-doc"
+            class={[
+              "max-h-[175px] overflow-auto overscroll-contain px-3.5 py-3 text-[13px] leading-normal wrap-anywhere text-[#49465d]",
+              "peer-not-[[hidden]]:border-t peer-not-[[hidden]]:border-rule peer-not-[[hidden]]:bg-[#faf9fe]"
+            ]}
+            role="tooltip"
+            aria-live="polite"
+          >
+          </div>
         </div>
       </div>
-      <pre id="error" role="alert" hidden={is_nil(@error)}>{@error}</pre>
-      <footer class="border-t border-rule">
+      <pre
+        id="error"
+        class="max-h-[32%] overflow-auto border-t border-[#ffdae0] bg-[#fff2f4] px-5.5 py-4 font-mono text-[14px] leading-normal wrap-anywhere whitespace-pre-wrap text-[#9c2344]"
+        role="alert"
+        hidden={is_nil(@error)}
+      >{@error}</pre>
+      <footer class={[footer_class(), "border-t border-rule text-muted md:h-13.5"]}>
         <span
           id="status"
-          class="flex items-center gap-2.25 font-medium text-[#424354]"
+          class={[
+            "flex items-center gap-2.25 font-medium text-[#424354] before:size-2 before:rounded-full before:bg-[#21b581] before:shadow-[0_0_0_4px_#21b58114]",
+            "data-[state=busy]:before:bg-[#9071f8] data-[state=busy]:before:shadow-[0_0_0_4px_#9071f815]",
+            "data-[state=error]:before:bg-[#e53c60] data-[state=error]:before:shadow-[0_0_0_4px_#e53c6015]"
+          ]}
           role="status"
           data-state={@state}
         >{label(@state)}</span>
-        <span id="position" class="border-l border-rule pl-4.5 tabular-nums">Ln 1, Col 1</span>
+        <span id="position" class="border-l border-rule pl-4.5 tabular-nums max-lg:hidden">Ln 1, Col 1</span>
         <button id="reset" type="button" class="ml-auto -mr-2.25 hover:bg-[#f5f5fa]">
-          <.icon name={:reset} /> Reset runtime
+          <.icon name={:reset} class="size-4" /> Reset runtime
         </button>
       </footer>
     </form>
@@ -102,22 +182,41 @@ defmodule FloretWeb.PlaygroundComponents do
     ~H"""
     <section
       id="preview"
-      class="preview panel bg-stage text-[#ededfb]"
+      class={[
+        panel_class(),
+        "preview bg-stage text-[#ededfb] max-md:h-[clamp(350px,108vw,64vh)]",
+        "[&.expanded]:fixed [&.expanded]:inset-0 [&.expanded]:z-3 [&.expanded]:h-dvh [&.expanded]:rounded-none"
+      ]}
       aria-labelledby="preview-title"
     >
-      <div class="toolbar" id="preview-toolbar" phx-update="ignore">
-        <h2 id="preview-title">
-          <.icon name={:preview} /> Preview
+      <div class={[toolbar_class(), "md:pr-3.75"]} id="preview-toolbar" phx-update="ignore">
+        <h2 id="preview-title" class="flex items-center gap-2.5 text-[15px] font-[550]">
+          <.icon name={:preview} class="size-5 text-hint" /> Preview
         </h2>
-        <button id="expand" aria-label="Expand preview" title="Expand preview">
-          <.icon name={:expand} />
+        <button
+          id="expand"
+          class="group hover:bg-white/10"
+          aria-label="Expand preview"
+          title="Expand preview"
+        >
+          <.icon name={:expand} class="size-5 text-hint group-hover:text-white" />
         </button>
       </div>
-      <div id="player" class="contents" phx-update="ignore">
-        <div id="stage" class="size-full min-h-0 flex-1" role="img" aria-label="Sketch preview"></div>
+      <div id="player" class="contents [&_svg]:text-hint" phx-update="ignore">
+        <div
+          id="stage"
+          class="invisible size-full min-h-0 flex-1 [&.loaded]:visible"
+          role="img"
+          aria-label="Sketch preview"
+        >
+        </div>
       </div>
       <.slider_controls id="sketch-controls" sliders={@sliders} revision={@revision} />
-      <footer id="preview-footer" phx-update="ignore">
+      <footer
+        class={[footer_class(), "text-hint md:h-(--bar)"]}
+        id="preview-footer"
+        phx-update="ignore"
+      >
         <span id="swatches" class="flex items-center gap-1.5 overflow-hidden"></span>
         <a id="download" class="shrink-0 text-white underline-offset-3" hidden>Download</a>
         <span id="details" class="shrink-0 font-mono"></span>

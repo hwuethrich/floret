@@ -2,16 +2,21 @@ defmodule FloretWeb.CoreComponents do
   @moduledoc "Shared icons, code controls and sketch previews."
   use Phoenix.Component
 
+  attr :inline, :boolean, default: false
+
   def copy_code_button(assigns) do
     ~H"""
     <button
       type="button"
-      class="copy-example p-2 text-xs leading-none text-[#686579]"
+      class={[
+        "copy-example p-2 text-xs leading-none text-[#686579]",
+        if(@inline, do: "relative", else: "absolute top-2 right-2 flex-row-reverse")
+      ]}
       title="Copy code"
       aria-label="Copy code"
     >
-      <.icon name={:copy} />
-      <span class="empty:hidden" role="status"></span>
+      <.icon name={:copy} class="size-4" />
+      <span class={["empty:hidden", !@inline && "bg-sample"]} role="status"></span>
     </button>
     """
   end
@@ -21,29 +26,52 @@ defmodule FloretWeb.CoreComponents do
   attr :revision, :integer, required: true
 
   def slider_controls(assigns) do
+    assigns = assign(assigns, :trio, length(assigns.sliders) == 3)
+
     ~H"""
     <div
       :if={@sliders != []}
       id={@id}
+      class={[
+        "mt-2 grid max-h-[34%] w-[min(92%,700px)] grid-cols-[repeat(auto-fit,minmax(min(235px,100%),1fr))] gap-x-3 gap-y-1.5 self-center overflow-y-auto",
+        @trio && "xl:grid-cols-3 xl:gap-2"
+      ]}
       role="group"
       aria-label="Sketch controls"
       phx-hook="SketchControls"
       data-revision={@revision}
     >
-      <.slider_control :for={slider <- @sliders} control={slider} />
+      <.slider_control
+        :for={slider <- @sliders}
+        control={slider}
+        placement={if @trio, do: :trio, else: :preview}
+      />
     </div>
     """
   end
 
   attr :control, :map, required: true
+  attr :placement, :atom, values: [:guide, :preview, :trio], default: :guide
 
   def slider_control(assigns) do
     assigns = assign(assigns, :label, assigns.control.name |> String.replace("_", " ") |> String.capitalize())
 
     ~H"""
-    <label class="slider-control">
-      <span title={@control.name}>{@label}</span>
+    <label class={[
+      "slider-control flex items-center gap-3.5 self-center bg-white font-[system-ui,sans-serif] text-[14px] leading-[1.35] font-[550] text-[#493d69]",
+      if(@placement == :guide,
+        do: "w-full rounded-control border border-edge px-3 py-0.5",
+        else: "w-[min(100%,350px)] justify-self-center rounded-card px-4 py-1"
+      ),
+      @placement == :trio && "xl:gap-1.75 xl:px-2.75"
+    ]}>
+      <span class={@placement != :guide && "max-w-[38%] truncate"} title={@control.name}>{@label}</span>
       <input
+        class={[
+          "m-0 h-9 min-w-0 flex-1 cursor-pointer appearance-none rounded-[5px] bg-transparent bg-track bg-size-[100%_5px] bg-center bg-no-repeat",
+          "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
+          "thumb:box-border thumb:size-4.5 thumb:appearance-none thumb:rounded-full thumb:border-2 thumb:border-white thumb:bg-berry thumb:shadow-[0_1px_5px_#8d113d44]"
+        ]}
         type="range"
         name={@control.name}
         aria-label={@label}
@@ -62,6 +90,7 @@ defmodule FloretWeb.CoreComponents do
   attr :alt, :string, required: true
   attr :animated, :boolean, default: false
   attr :controls, :boolean, default: true
+  attr :image_class, :string, default: "block h-[clamp(174px,28cqi,224px)] w-full object-contain"
   attr :width, :integer, default: 720
   attr :height, :integer, default: 360
 
@@ -70,20 +99,26 @@ defmodule FloretWeb.CoreComponents do
     <div
       :if={@animated}
       id={@id}
-      class="motion-preview"
+      class="motion-preview sticky inset-y-[max(12px,50vh-130px)] grid w-full place-items-center gap-3 @max-demo:max-w-[310px]"
       phx-hook={if @controls, do: "MotionPreview"}
       phx-update="ignore"
       data-reel={JSON.encode!(Floret.Asobi.to_reel(@picture))}
     >
-      <canvas role="img" aria-label={@alt} width={@width} height={@height}></canvas>
-      <button :if={@controls} type="button">Play</button>
+      <canvas class="block w-full" role="img" aria-label={@alt} width={@width} height={@height}></canvas>
+      <button
+        :if={@controls}
+        type="button"
+        class="bg-[#29253f] px-3.5 py-1.5 text-[13px] text-white hover:bg-[#423967]"
+      >Play</button>
     </div>
-    <img :if={!@animated} alt={@alt} src={svg_url(@picture)} />
+    <img :if={!@animated} class={@image_class} alt={@alt} src={svg_url(@picture)} />
     """
   end
 
   # Isolate each SVG's internal references, even when multiple examples use #s0.
   defp svg_url(picture), do: "data:image/svg+xml;base64," <> Base.encode64(Floret.to_svg(picture))
+
+  attr :class, :string, default: nil
 
   attr(:name, :atom,
     required: true,
@@ -92,7 +127,7 @@ defmodule FloretWeb.CoreComponents do
 
   def icon(assigns) do
     ~H"""
-    <svg class={"icon-#{@name}"} viewBox="0 0 24 24" aria-hidden="true">
+    <svg class={["icon-#{@name}", @class]} viewBox="0 0 24 24" aria-hidden="true">
       <path :if={@name == :book} d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15" />
       <path :if={@name == :back} d="M20 12H4m7-7-7 7 7 7" />
       <path :if={@name == :arrow} d="M4 12h16m-7-7 7 7-7 7" />

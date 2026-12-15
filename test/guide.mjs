@@ -117,8 +117,11 @@ async function checkInputs(page) {
   const frame = id => page.locator("#input-" + id + " canvas").evaluate(el => el.toDataURL());
   const twist = page.getByRole("slider", { name: "Twist" });
   const initial = await frame("pinwheel");
+  const track = () => twist.evaluate(input => getComputedStyle(input).backgroundImage);
+  const initialTrack = await track();
   await twist.press("End");
   assert.equal(await page.locator("#input-pinwheel output").innerText(), "1");
+  assert.notEqual(await track(), initialTrack, "The slider track should follow its value");
   const twisted = await frame("pinwheel");
   assert.notEqual(twisted, initial);
 

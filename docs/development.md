@@ -26,14 +26,16 @@ Edit the sources in [`assets/`](../assets/). [Tailwind CSS and esbuild](../confi
 
 | Source directory | Contents |
 | --- | --- |
-| [`css/`](../assets/css/) | Tailwind theme and sources in `app.css`, plus base, page and slider styles |
+| [`css/app.css`](../assets/css/app.css) | Tailwind theme, source paths, base defaults, shared utilities and variants |
 | [`images/`](../assets/images/) | The flower mark embedded by `FloretWeb.Layouts` |
 | [`js/hooks/`](../assets/js/hooks/) | LiveView hooks for the homepage, playground, examples and controls |
 | [`js/editor/`](../assets/js/editor/) | Editor state, highlighting, completions and function help |
 | [`js/player/`](../assets/js/player/) | Playground playback, animated previews and slider integration |
 | [`vendor/`](../assets/vendor/) | Asobi renderer sources, licenses and notices |
 
-Tailwind scans the LiveView templates and components in `lib/floret_web/`, the JavaScript in `assets/js/` and `public/index.html`. Use complete class names in HEEx so Tailwind can find them at build time. The `@theme` block defines shared colors, fonts and breakpoints for utilities such as `text-forest`, `bg-berry` and `tablet:grid-cols-3`. Floret keeps its own base styles and omits Tailwind Preflight.
+Keep layout and interaction styles on the elements in HEEx or JavaScript. Tailwind scans `lib/floret_web/`, `assets/js/` and `public/index.html`. Use complete class names so the compiler can find them. For runtime values such as the slider position, set a CSS variable and use it in a static utility. The [slider hook](../assets/js/hooks/sliders.js) sets `--fill` for the `bg-track` utility.
+
+The [Tailwind entry file](../assets/css/app.css) defines colors, fonts and breakpoints for classes such as `text-forest` and `tablet:grid-cols-3`. It also defines shared utilities such as `editor-layer`, which keeps the textarea and highlighted text aligned. The `thumb:` variant targets both WebKit and Firefox range controls. Floret uses Tailwind utilities for its base defaults and omits Preflight.
 
 The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup` installs the pinned compilers if needed. `mix assets.build` compiles the project and bundles the frontend. `mix assets.deploy` minifies both bundles. Run `mix assets.build --watch` in a second terminal to [watch both bundles](../lib/mix/tasks/floret.assets.ex) and refresh the browser after a rebuild.
 

@@ -42,20 +42,24 @@ defmodule FloretWeb.GuideComponents do
     ~H"""
     <figure
       id={@id}
-      class="guide-example mx-0 my-5 grid overflow-clip rounded-[14px] bg-[#f8f8fc]"
+      class="guide-example mx-0 my-5 grid grid-cols-1 overflow-clip rounded-card bg-sample @demo:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
       phx-hook="CodeExample"
     >
-      <div class="example-source relative grid min-w-0 content-center gap-4.5">
+      <div class={[
+        "example-source relative grid min-w-0 content-center gap-4.5 rounded-t-card border border-b-0 border-edge px-4 py-5",
+        "@demo:rounded-tr-none @demo:rounded-bl-card @demo:border-r-0 @demo:border-b @demo:px-[clamp(16px,3cqi,26px)] @demo:py-6.5",
+        "[&_pre]:min-w-0 [&_pre]:whitespace-pre-wrap [&_code]:block [&_code]:text-example [&_code]:leading-[1.75] [&_code]:text-[#242137] [&_code]:[tab-size:2]"
+      ]}>
         {render_slot(@code)}
         <.copy_code_button />
         <div
           :if={@controls != []}
-          class="example-controls flex items-center gap-2.5 text-[14px] font-medium text-[#373347]"
+          class="example-controls flex flex-wrap items-center gap-2.5 text-[14px] font-medium text-[#373347] @max-demo:justify-center"
         >
           {render_slot(@controls)}
         </div>
       </div>
-      <div class="example-preview grid min-w-0 place-items-center bg-stage">
+      <div class="example-preview grid min-w-0 place-items-center bg-stage p-4.5 @demo:p-5.5">
         {render_slot(@preview)}
       </div>
     </figure>

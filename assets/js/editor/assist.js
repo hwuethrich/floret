@@ -19,11 +19,13 @@ function writeDocs(panel, entry) {
   panel.replaceChildren();
   for (const { signature, doc } of entry.docs) {
     const title = document.createElement("strong");
+    title.className = "mb-1 block font-mono font-semibold text-[#2d346a] not-first:mt-2.5";
     title.textContent = entry.module + "." + signature;
     panel.append(title);
     doc.split("`").forEach((part, i) => {
       if (i % 2 === 0) return panel.append(part);
       const code = document.createElement("code");
+      code.className = "text-[.96em] leading-normal text-[#6741ba]";
       code.textContent = part;
       panel.append(code);
     });
@@ -102,14 +104,21 @@ export function mountAssist(source, highlight, getCode, signal) {
     anchor = menu.start;
     const options = menu.matches.map(({ name, module }, i) => {
       const option = document.createElement("div");
+      option.className = [
+        "flex cursor-pointer items-center justify-between rounded-[7px] px-2.5 py-1.75 font-mono text-[14px] leading-4.5",
+        "aria-selected:bg-blush aria-selected:text-berry-dark",
+        "forced-colors:aria-selected:outline-2 forced-colors:aria-selected:-outline-offset-2 forced-colors:aria-selected:outline-[Highlight]"
+      ].join(" ");
       option.id = "function-" + i;
       option.setAttribute("role", "option");
       option.dataset.index = i;
       const label = document.createElement("span");
       const prefix = document.createElement("mark");
+      prefix.className = "bg-transparent font-bold text-berry";
       prefix.textContent = menu.prefix;
       label.append(prefix, name.slice(menu.prefix.length));
       const owner = document.createElement("small");
+      owner.className = "font-system text-[12px] text-muted [line-height:normal]";
       owner.textContent = module;
       option.append(label, owner);
       return option;

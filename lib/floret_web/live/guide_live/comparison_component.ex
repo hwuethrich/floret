@@ -27,10 +27,21 @@ defmodule FloretWeb.GuideLive.ComparisonComponent do
         alt={"#{@alt} (#{@options[@selected]})"}
       >
         <:controls>
-          <div class="example-options" role="group" aria-label={@label}>
+          <div
+            class="example-options flex rounded-[10px] bg-[#f4edeb] p-0.75"
+            role="group"
+            aria-label={@label}
+          >
             <button
               :for={{key, label} <- @options}
               type="button"
+              class={[
+                "rounded-[7px] px-2.75 py-1.5 compact:px-3.5",
+                if(@selected == key,
+                  do: "bg-white text-berry-dark shadow-[0_1px_4px_#2a20451a]",
+                  else: "text-[#535064] hover:bg-blush-dark"
+                )
+              ]}
               phx-target={@myself}
               phx-click="choose"
               phx-value-example={key}

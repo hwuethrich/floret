@@ -39,7 +39,7 @@ defmodule FloretWeb.GuideLive.InputComponent do
       <.demo id={"#{@id}-demo"}>
         <:code><pre><code>{@source}</code></pre></:code>
         <:controls :if={@controls != [] or @live != []}>
-          <div :if={@controls != []} data-rebuild>
+          <div :if={@controls != []} class="w-full" data-rebuild>
             <.slider_control :for={control <- @controls} control={control} />
           </div>
           <.slider_control :for={control <- @live} control={control} />
@@ -48,17 +48,26 @@ defmodule FloretWeb.GuideLive.InputComponent do
           <button
             :for={{key, label} <- @keys}
             type="button"
-            class="input-key"
+            class={[
+              "input-key group justify-center bg-blush py-1.75 pr-3 pl-2 text-[14px] text-berry-dark hover:bg-blush-dark",
+              "aria-pressed:bg-berry aria-pressed:text-white aria-pressed:hover:bg-berry"
+            ]}
             data-key={key}
             aria-keyshortcuts={String.upcase(key)}
             aria-pressed={if key in (@reel["values"]["toggles"] || []), do: "false"}
           >
-            <kbd>{String.upcase(key)}</kbd> {label}
+            <kbd class="rounded-sm bg-[#ffffffbd] px-1.75 py-1 font-mono font-semibold group-aria-pressed:text-berry-dark">{String.upcase(
+              key
+            )}</kbd> {label}
           </button>
         </:controls>
         <:preview>
           <canvas
-            class={["input-canvas", @pointer && "pointer-canvas"]}
+            class={[
+              "input-canvas block w-full max-w-[330px]",
+              @pointer &&
+                "pointer-canvas cursor-crosshair touch-none focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-focus"
+            ]}
             width="720"
             height="520"
             role="img"

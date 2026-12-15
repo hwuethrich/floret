@@ -1,35 +1,69 @@
-<header id={@masthead_id} class="masthead flex items-center" phx-update="ignore">
+<header
+  id={@masthead_id}
+  class={[
+    "flex items-center",
+    if(@page == :home, do: "h-19 tablet:h-[clamp(84px,10vh,112px)]", else: "h-17 md:h-header")
+  ]}
+  phx-update="ignore"
+>
   <.link
     patch={Router.home_path()}
-    class="wordmark flex items-center font-serif leading-none font-bold text-forest no-underline"
+    class={[
+      "wordmark flex items-center gap-1.5 font-serif text-[22px] leading-none font-bold tracking-[-1.3px] text-forest no-underline md:gap-2 md:text-[30px]",
+      @page == :home && "max-xs:gap-1 max-xs:text-[23px] xs:max-tablet:text-[25px]"
+    ]}
     aria-label="Floret home"
   >
-    <img src={mark()} width="36" height="36" alt="" />Floret
+    <img
+      class={["max-md:size-7.5", @page == :home && "max-tablet:size-7.25"]}
+      src={mark()}
+      width="36"
+      height="36"
+      alt=""
+    />Floret
   </.link>
-  <span :if={@page != :home} class="subtitle text-[15px] text-muted">Elixir playground</span>
-  <nav class="relative ml-auto flex items-center" aria-label="Floret">
+  <span
+    :if={@page != :home}
+    class="ml-4.75 border-l border-[#d8d7e1] pl-4.75 text-[15px] text-muted max-md:hidden"
+  >Elixir playground</span>
+  <nav
+    class={[
+      "relative ml-auto flex items-center text-[#454454]",
+      if(@page == :home,
+        do:
+          "gap-2.25 text-[12px] xs:gap-3.75 xs:text-[13px] tablet:gap-[clamp(18px,2.6vw,34px)] tablet:text-[14px]",
+        else: "gap-3.5 text-[14px]"
+      )
+    ]}
+    aria-label="Floret"
+  >
     {render_slot(@actions)}
     <.link
       :if={@page == :home}
-      class="guide-link py-3 hover:text-berry"
+      class="guide-link inline-flex items-center py-3 font-[560] text-inherit no-underline hover:text-berry"
       patch={Router.guide_path()}
     >
       Guide
     </.link>
     <.link
       :if={@page == :home}
-      class="launch-link rounded-full bg-forest text-white hover:bg-berry"
+      class="launch-link inline-flex items-center gap-[.55em] rounded-full bg-forest p-2.5 font-[560] text-white no-underline hover:bg-berry xs:px-3.5 tablet:px-5 tablet:py-3.25"
       patch={Router.playground_path()}
     >
-      Open playground <.icon name={:arrow} />
+      Open playground <.icon class="max-tablet:hidden" name={:arrow} />
     </.link>
-    <.link :if={@page == :playground} id="guide" class="page-link" patch={Router.guide_path()}>
+    <.link
+      :if={@page == :playground}
+      id="guide"
+      class={page_link_class()}
+      patch={Router.guide_path()}
+    >
       <.icon name={:book} /> Guide
     </.link>
     <.link
       :if={@page == :guide}
       id="back-to-playground"
-      class="page-link"
+      class={page_link_class()}
       patch={Router.playground_path()}
     >
       <.icon name={:back} /> Playground

@@ -8,6 +8,10 @@ defmodule FloretWeb.Layouts do
 
   def mark, do: @mark
 
+  defp page_link_class do
+    "flex items-center gap-1.25 rounded-control border border-[#e0e0e9] bg-white p-2 font-medium text-inherit no-underline shadow-[0_2px_4px_#21204208] hover:border-blush-dark hover:text-berry md:gap-2 md:px-3.75 md:py-2.5"
+  end
+
   embed_templates "layouts/*", suffix: "_template"
 
   attr(:page, :atom, required: true, values: [:home, :guide, :playground])

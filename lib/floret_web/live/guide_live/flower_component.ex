@@ -20,26 +20,32 @@ defmodule FloretWeb.GuideLive.FlowerComponent do
           <pre><code>import Floret
 
     petal(34, 12)
-    |> repeat(<mark>{@count}</mark>)
+    |> repeat(<mark class="rounded-[3px] bg-blush-dark px-0.5 py-px font-bold text-berry-dark">{@count}</mark>)
     |> in_fan()
     |> colored([:coral, :gold])</code></pre>
         </:code>
         <:preview>
-          <div class="flower-picture" role="img" aria-label={"Flower with #{@count} petals"}>
+          <div
+            class="flower-picture w-full [&_svg]:block [&_svg]:h-[clamp(174px,28cqi,224px)] [&_svg]:w-full [&_svg]:stroke-none [&_svg]:object-contain"
+            role="img"
+            aria-label={"Flower with #{@count} petals"}
+          >
             {Phoenix.HTML.raw(flower(@count))}
           </div>
         </:preview>
         <:controls>
-          <span>Petals</span>
+          <span class="mr-1.25">Petals</span>
           <button
+            class={step_class()}
             type="button"
             phx-target={@myself}
             phx-click="less"
             disabled={@count == 3}
             aria-label="Fewer petals"
           >−</button>
-          <output aria-live="polite">{@count}</output>
+          <output class="w-[2ch] text-center tabular-nums" aria-live="polite">{@count}</output>
           <button
+            class={step_class()}
             type="button"
             phx-target={@myself}
             phx-click="more"
@@ -50,6 +56,10 @@ defmodule FloretWeb.GuideLive.FlowerComponent do
       </.demo>
     </section>
     """
+  end
+
+  defp step_class do
+    "size-8.5 justify-center bg-blush p-0 text-[20px] text-berry-dark hover:bg-blush-dark disabled:cursor-default disabled:opacity-45"
   end
 
   defp flower(count) do
