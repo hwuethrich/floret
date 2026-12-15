@@ -20,6 +20,11 @@
   Use <code>by(:mouse_x)</code> to follow the pointer instead.
 </p>
 <p>
+  To keep a motion running while you adjust its speed, end the pipeline with <code>|&gt; show(speed: :slider)</code>. Set the slider to 2× and
+  <code>spin(every: 12)</code> takes six seconds per turn.
+  The slider also works in an exported HTML file.
+</p>
+<p>
   For a trigger, add <code>when_clicked()</code>, <code>while_hovered()</code>
   or <code>when_pressed("x")</code>
   after the motion. For instance, <code>star() |&gt; flash(from: 0.3) |&gt; when_clicked()</code>

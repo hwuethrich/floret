@@ -24,6 +24,8 @@ export async function checkHome(page, url) {
   assert.equal(await home.getAttribute("data-step"), "drop");
   await pause.waitFor();
   await page.waitForSelector('#logo-walkthrough[data-step="shade"]');
+  await home.locator("#logo-transition img").waitFor();
+  await home.locator("#logo-transition img").waitFor({ state: "detached" });
   assert.match(await code.textContent(), /drop\(86\)\n\|> colored\(/);
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
     configurable: true, value: { writeText: async code => { window.copied = code; } }
@@ -32,9 +34,24 @@ export async function checkHome(page, url) {
   await play.waitFor();
   assert.equal(await page.evaluate(() => window.copied), await code.textContent());
   await page.evaluate(() => { delete navigator.clipboard; });
+  await choose("fan");
+  assert.equal(await home.locator("#logo-transition img").count(), 6);
   await choose("spin");
   await pause.waitFor();
+  assert.equal(await home.locator("#logo-transition img").count(), 0);
   assert.equal(await home.locator(".copy-example [role=status]").textContent(), "");
+  const slider = home.getByRole("slider", { name: "Speed" });
+  await slider.waitFor();
+  assert.equal(await home.getAttribute("data-step"), "interactive");
+  await slider.press("End");
+  assert.equal(await home.locator("#logo-speed span").textContent(), "3×");
+  await page.waitForFunction(() => !document.querySelector(".logo-steps [aria-pressed=true]").style.getPropertyValue("--progress"));
+  await pause.click();
+  const frame = () => home.locator("canvas").evaluate(canvas => canvas.toDataURL());
+  const paused = await frame();
+  await slider.press("Home");
+  assert.equal(await slider.inputValue(), "0.25");
+  assert.equal(await frame(), paused);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await play.waitFor();
 
@@ -45,6 +62,7 @@ export async function checkHome(page, url) {
   ]) {
     await choose(id);
     await play.waitFor();
+    assert.equal(await home.locator("#logo-transition > *").count(), 0);
     assert.ok((await code.textContent()).includes(line));
     assert.equal(await steps.getByRole("button", { pressed: true }).count(), 1);
     assert.equal(await home.locator(".edit-logo").getAttribute("href"), "?page=playground&logo=" + id);
@@ -56,16 +74,23 @@ export async function checkHome(page, url) {
     }
   }
   assert.equal(drawings.size, 3);
-  const still = await home.locator("canvas").evaluate(canvas => canvas.toDataURL());
+  const still = await frame();
   await play.click();
   await page.waitForFunction(still => document.querySelector("#spinning-logo canvas").toDataURL() !== still, still);
   await pause.click();
+  const angle = await frame();
+  await choose("interactive");
+  await play.waitFor();
+  assert.equal(await frame(), angle);
+  assert.match(await code.textContent(), /\|> show\(speed: :slider\)$/);
+  assert.equal(await slider.inputValue(), "1");
 
   const logo = await code.textContent();
   await home.locator(".edit-logo").click();
   await page.waitForSelector("#stage.loaded");
   assert.equal(await source.inputValue(), logo);
-  assert.equal(await page.locator("#details").innerText(), "6 shapes · 12s loop");
+  assert.equal(await page.locator("#details").innerText(), "6 shapes · Interactive");
+  await page.locator("#preview").getByRole("slider", { name: "Speed" }).waitFor();
 
   const draft = logo + "\n# keep this edit";
   await source.fill(draft);
@@ -78,6 +103,7 @@ export async function checkHome(page, url) {
   await home.waitFor();
   await page.setViewportSize({ width: 375, height: 812 });
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  assert.ok(await slider.evaluate(input => input.getBoundingClientRect().right < innerWidth));
   await choose("shade");
   const shade = await code.textContent();
   await home.locator(".edit-logo").click();

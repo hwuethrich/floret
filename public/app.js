@@ -1,4 +1,5 @@
-import { CodeExample, LogoWalkthrough, MotionPreview } from "./examples.js";
+import { CodeExample, MotionPreview } from "./examples.js";
+import { LogoWalkthrough } from "./logo.js";
 
 const Navigation = {
   mounted() {

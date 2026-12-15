@@ -19,7 +19,11 @@ defmodule PipetteWeb.HomeLiveTest do
     {ids, _} = Enum.unzip(Logo.steps())
     steps = Enum.map(ids, &Logo.step/1)
     assert Enum.map(steps, & &1.next) == tl(ids) ++ [hd(ids)]
-    assert Enum.map(steps, & &1.seconds) == [4, 4, 4, 12]
+    assert ids == ~w(drop shade fan spin interactive)
+    assert Enum.map(steps, & &1.seconds) == [4, 4, 4, 4, 8]
+    assert Logo.source("interactive") == Logo.source("spin") <> "\n|> show(speed: :slider)"
+    assert Logo.preview("interactive").speed == :slider
+    assert Asobi.to_reel(Logo.preview("interactive")) == Asobi.to_reel(Logo.preview("spin"))
   end
 
   test "the visible code reproduces the drawing and round-trips through the editor link" do
@@ -35,7 +39,8 @@ defmodule PipetteWeb.HomeLiveTest do
       assert step.source == Logo.source(params["logo"])
       assert String.starts_with?(step.source, "import Pipette\n\ndrop(86)\n|> colored(")
       {result, _} = Code.eval_string(step.source)
-      assert result == updated.assigns.scene.picture
+      assert result == Logo.draw(id)
+      assert updated.assigns.scene.picture == if(id == "interactive", do: result.picture, else: result)
       assert step.offset + step.added == length(String.split(step.source, "\n"))
     end
 

@@ -12,6 +12,7 @@
       data-step={@step.id}
       data-next={@step.next}
       data-seconds={@step.seconds}
+      data-fan={JSON.encode!(@fan)}
     >
       <div class="logo-source" id="logo-source" phx-hook="CodeExample">
         <div class="file-bar">
@@ -33,17 +34,28 @@
           <.sketch_preview
             id="spinning-logo"
             picture={@scene}
-            animated={@step.id == "spin"}
+            animated={@step.id in ["spin", "interactive"]}
             controls={false}
             alt={
-              if @step.id == "spin", do: "Six violet drops spinning in a flower", else: @step.tip
+              if @step.id in ["spin", "interactive"],
+                do: "Six violet drops spinning in a flower",
+                else: @step.tip
             }
             width={800}
             height={800}
           />
+          <div id="logo-transition" phx-update="ignore" aria-hidden="true"></div>
           <button id="logo-playback" type="button" phx-update="ignore">Play</button>
         </div>
-        <p class="step-tip" aria-live="polite">{@step.tip}</p>
+        <p :if={!@scene.speed} class="step-tip" aria-live="polite">{@step.tip}</p>
+        <div
+          :if={@scene.speed == :slider}
+          id="logo-speed"
+          role="group"
+          aria-label={@step.tip}
+          phx-update="ignore"
+        >
+        </div>
       </div>
       <div class="logo-steps" role="group" aria-label="Logo steps">
         <%= for {{id, label}, n} <- Enum.with_index(@steps, 1) do %>

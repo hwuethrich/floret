@@ -19,7 +19,9 @@ mix deps.get
 mix popcorn.dev
 ```
 
-Open [localhost:4000](http://localhost:4000) or the address Mix prints. The [landing page](docs/home.png) starts with `drop(86)`, shades the drop, fans out six copies and spins the flower. Each step highlights the new code. The walkthrough repeats after one full turn. Use **Pause** to hold a step or **Edit in playground** to experiment with it. If you prefer reduced motion, press **Play** to start.
+Open [localhost:4000](http://localhost:4000) or the address Mix prints. The [landing page](docs/home.png) starts with `drop(86)`, shades the drop, fans out six copies and spins the flower. Each step highlights the new code. The walkthrough repeats after one full turn. If you prefer reduced motion, press **Play** to start.
+
+Select **Make it interactive** or drag the speed slider to stay on the final step. Try 2× to see the flower turn twice as fast. **Edit in playground** opens the current sketch. The final line, `|> show(speed: :slider)`, adds the same control to your sketch and any HTML file you export.
 
 **Open playground** takes you to the [editor](http://localhost:4000/?page=playground). In the default spinning flower, change `count = 4 * 2` to `count = 12` and press **Run** or **⌘/Ctrl + Enter**. Select the Pipette wordmark to return home. You can keep drawing offline once the page has loaded.
 

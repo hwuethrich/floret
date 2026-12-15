@@ -335,6 +335,17 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     .documentElement.localName, svg), "svg");
   await sketch('star() |> colored(:gold) |> spin() |> show(speed: :slider) |> save("star.html")');
   await page.getByRole("slider", { name: "Speed" }).waitFor();
+  // Change rate at the same instant. The previous four seconds must not be rescaled.
+  const times = await page.evaluate(async () => {
+    const { speedSlider } = await import("./speed.js");
+    const slider = speedSlider();
+    const input = slider.control.querySelector("input");
+    const start = slider.time(4);
+    input.value = "3";
+    input.dispatchEvent(new Event("input"));
+    return [start, slider.time(4), slider.time(5)];
+  });
+  assert.deepEqual(times, [4, 4, 7]);
   const html = await getFile();
   const standalone = await context.newPage();
   await standalone.setContent(html);

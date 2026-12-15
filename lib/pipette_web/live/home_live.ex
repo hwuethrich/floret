@@ -6,7 +6,7 @@ defmodule PipetteWeb.HomeLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, socket |> assign(:steps, Logo.steps()) |> show_step("drop")}
+    {:ok, socket |> assign(steps: Logo.steps(), fan: Logo.fan_layout()) |> show_step("drop")}
   end
 
   @impl true
@@ -19,9 +19,6 @@ defmodule PipetteWeb.HomeLive do
   end
 
   defp show_step(socket, id) do
-    size = if id in ["drop", "shade"], do: 114, else: 206
-    scene = id |> Logo.draw() |> Pipette.show(background: :transparent, size: {size, size})
-
-    assign(socket, step: Logo.step(id), scene: scene)
+    assign(socket, step: Logo.step(id), scene: Logo.preview(id))
   end
 end
