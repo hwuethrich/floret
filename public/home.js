@@ -109,6 +109,7 @@ export const Pool = {
     const swimmers = [];
     let time = 0;
     let pointer;
+    const current = { x: .5, y: .5, weight: 0 };
     function add(x, y, scale) {
       if (swimmers.length >= 12) swimmers.shift();
       const index = (swimmers.at(-1)?.index ?? -1) + 1;
@@ -122,9 +123,30 @@ export const Pool = {
     add(.89, .37, .56);
 
     const draw = seconds => {
+      const dt = seconds - time;
       time = seconds;
       const { width, height } = canvas;
+      if (!width || !height) return;
       ctx.clearRect(0, 0, width, height);
+
+      // Ease toward the pointer, then drift back to the original positions.
+      const amount = 1 - Math.exp(-6 * dt);
+      if (pointer) {
+        current.x += (pointer.x - current.x) * amount;
+        current.y += (pointer.y - current.y) * amount;
+      }
+      current.weight += ((pointer ? 1 : 0) - current.weight) * amount;
+
+      ctx.lineWidth = height / 300;
+      for (let i = 0; i < 24; i++) {
+        const rise = (i * .73 + time / (6 + i % 9)) % 1;
+        const x = width * ((i * .39) % 1 + .015 * Math.sin(time + i));
+        ctx.strokeStyle = "rgba(177, 199, 255, " + .25 * Math.sin(Math.PI * rise) + ")";
+        ctx.beginPath();
+        ctx.arc(x, height * (1 - rise), height * (.004 + .004 * (i % 4)), 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+
       const sprites = new Map();
       for (const { x, y, scale, index } of swimmers) {
         const style = index % skins.length;
@@ -132,8 +154,8 @@ export const Pool = {
         const size = scale * Math.min(height * .49, width * .31);
         const phase = time * .75 + index * 2;
         const sway = Math.sin(phase);
-        const dx = pointer ? (pointer.x - x) * .09 : 0;
-        const dy = pointer ? (pointer.y - y) * .14 : 0;
+        const dx = (current.x - x) * current.weight * .09;
+        const dy = (current.y - y) * current.weight * .14;
         ctx.save();
         ctx.translate(width * (x + dx) + size * .13 * sway, height * (y + dy) + size * .09 * Math.cos(phase));
         ctx.rotate(.14 * sway + 2 * dx);

@@ -246,13 +246,16 @@ button.ink-sample:hover { outline: 2px solid #bfaaf7; outline-offset: 2px; }
   border-top: 1px solid #ded9cf;
   font-size: 15px;
   line-height: 1.62;
-  padding-block: 44px;
+  height: auto;
+  align-items: start;
+  padding: 44px 0;
+  color: var(--ink-black);
 }
 .about-pipette h2, .about-pipette nav { grid-column: 1 / -1; }
 .about-pipette h2 { font-size: 19px; }
 .about-pipette p { margin: 0; color: #50495c; }
 .about-pipette a { color: #5832be; text-underline-offset: 3px; }
-.about-pipette nav { display: flex; gap: 26px; }
+.about-pipette nav { display: flex; flex-wrap: wrap; gap: 10px 26px; }
 
 @media (max-width: 900px) {
   .spread { column-gap: 2%; }

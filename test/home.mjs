@@ -130,9 +130,14 @@ export async function checkHome(page, url) {
   await source.waitFor();
   assert.equal(await page.evaluate(() => window.submissions), 3);
 
+  await page.click("#masthead .wordmark");
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download example code" }).click();
+  assert.equal((await download).suggestedFilename(), "pipette-examples.zip");
+
   for (const id of ["lace", "type_rings", "tunnel"]) {
     const previous = await page.locator("#details").innerText();
-    await page.click("#masthead .wordmark");
+    if (!await home.isVisible()) await page.click("#masthead .wordmark");
     const sketch = page.locator("#gallery-" + id);
     await sketch.getByRole("button", { name: "Play", exact: true }).click();
     await watchMotion(sketch);

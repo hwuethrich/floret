@@ -48,7 +48,13 @@
     <section id="draw-list" class="spread" aria-labelledby="list-title">
       <h2 id="list-title">Draw a <em>list.</em></h2>
       <div class="experiment">
-        <p>Change a number. Watch what grows.</p>
+        <p>
+          {case hd(@numbers.values) do
+            0 -> "Each number sets the radius of a disc."
+            1 -> "Each heart is twice as wide as its number."
+            2 -> "Each number sets the height of a bar."
+          end}
+        </p>
         <.list_controls demo={@numbers} />
         <.snippet sketch={@numbers} />
       </div>
@@ -113,6 +119,7 @@
     </p>
     <nav aria-label="Explore Pipette">
       <.link patch={Router.guide_path()}>Read the guide</.link>
+      <a download="pipette-examples.zip" href={Gallery.archive()}>Download example code</a>
       <.link patch={Router.playground_path()}>Open playground</.link>
     </nav>
   </footer>

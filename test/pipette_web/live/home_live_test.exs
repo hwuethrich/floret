@@ -31,6 +31,16 @@ defmodule PipetteWeb.HomeLiveTest do
     end
   end
 
+  test "the example download contains standalone sources and attribution" do
+    "data:application/zip;base64," <> archive = Gallery.archive()
+    {:ok, files} = :zip.unzip(Base.decode64!(archive), [:memory])
+    contents = Map.new(files)
+    assert contents[~c"ASOBI-LICENSE"] =~ "Hayato1031"
+    assert String.trim_trailing(contents[~c"home/flower.exs"]) == Sketch.flower().source
+    assert String.trim_trailing(contents[~c"home/jellyfish.exs"]) == Gallery.source("jellyfish")
+    assert String.trim_trailing(contents[~c"showcase/lace.exs"]) == Gallery.source("lace")
+  end
+
   test "unknown or unfeatured sketches cannot run through a gallery link" do
     {:ok, editor} = PlaygroundLive.mount(%{}, %{}, %Socket{})
 
