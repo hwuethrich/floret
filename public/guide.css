@@ -53,7 +53,7 @@
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   background: #f8f8fc;
   border-radius: 14px;
-  overflow: hidden;
+  overflow: clip;
   margin: 20px 0;
 }
 .example-source {
@@ -125,7 +125,15 @@
 .example-options { display: flex; background: #ecebf4; border-radius: 10px; padding: 3px; }
 .example-options button { color: #535064; background: none; padding: 6px 14px; border-radius: 7px; }
 .example-options [aria-pressed=true] { background: white; color: #5635c4; box-shadow: 0 1px 4px #2a20451a; }
-.example-preview .motion-preview { width: 100%; display: grid; place-items: center; gap: 12px; }
+.example-preview .motion-preview {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  /* Keep the picture beside the code while reading longer examples. */
+  position: sticky;
+  inset-block: max(12px, 50vh - 130px);
+}
 .example-preview .motion-preview canvas { width: 100%; display: block; }
 .example-preview .motion-preview button { background: #29253f; color: white; font-size: 13px; padding: 6px 14px; }
 .example-preview .motion-preview button:hover { background: #423967; }

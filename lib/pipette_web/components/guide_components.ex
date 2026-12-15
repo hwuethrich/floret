@@ -8,6 +8,7 @@ defmodule PipetteWeb.GuideComponents do
   attr :name, :atom, required: true
   attr :alt, :string, required: true
   attr :animated, :boolean, default: false
+  attr :height, :integer, default: 360
   slot :controls
 
   def example(assigns) do
@@ -25,6 +26,7 @@ defmodule PipetteWeb.GuideComponents do
           picture={@picture}
           alt={@alt}
           animated={@animated}
+          height={@height}
         />
       </:preview>
     </.demo>

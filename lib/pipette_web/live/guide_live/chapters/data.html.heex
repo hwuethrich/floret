@@ -44,27 +44,40 @@
   makes each bar one unit wide and takes its height
   from the list. <code>in_row/2</code> sets the spacing and alignment.
 </p>
-<h3>Teach draw/1 about a struct</h3>
+<h3>Make a jellyfish swim</h3>
 <p>
-  Suppose each number belongs on a game token. Define a <code>Token</code> struct
-  to hold the number. The <code>Pipette.Drawable</code> protocol lets you give
-  every token the same drawing rule.
+  Watch the pink jellyfish. By the time the gold one finishes a single swim cycle,
+  the pink one has finished two. They share the same drawing code.
+  Each <code>Jelly</code> struct carries its own color and period in seconds.
 </p>
-<.example name={:tokens} alt="Three equal discs labeled 1, 2 and 3 in navy" />
+<.example
+  name={:jellyfish}
+  animated
+  height={450}
+  alt="Three glowing jellyfish with wavy tentacles. The pink one swims fastest, the gold one slowest."
+/>
 <p>
-  <code>defimpl</code>
-  tells Pipette which <code>draw/1</code>
-  to call for a <code>Token</code>. It draws the circle first and places the number on top.
-  Each circle takes its color from the palette, while the label keeps its navy ink.
+  The <code>Pipette.Drawable</code>
+  protocol tells <code>draw/1</code>
+  how to
+  draw each item. For a <code>Jelly</code>, it calls the function inside <code>defimpl</code>. Pattern matching binds the color to
+  <code>ink</code>
+  and the period to <code>t</code>.
 </p>
 <p>
-  <code>Enum.map/2</code>
-  wraps each number in a token. Use <code>struct/2</code>
-  when you define and use a struct in the same sketch. Try adding <code>4</code>
-  to the list. The new token gets a navy 4 and the palette
-  starts again with turquoise.
+  <code>pulse</code>
+  squeezes the jellyfish as <code>drift</code>
+  lifts it.
+  Both use <code>every: t</code>
+  to keep the movements together.
+  The five tentacles follow the same rhythm, but <code>one_by_one()</code>
+  starts each one a little later. Pause to see the ripple.
 </p>
 <p>
-  For a moving example, open <strong>Planetary orbits</strong> in the playground.
-  Each planet has its own size, color and orbit.
+  Use <code>struct/2</code>
+  when you define and use a struct in the same sketch.
+  Try changing all three periods to <code>3</code>
+  in the playground to make
+  them swim in sync. Then add <code>struct(Jelly, color: :violet, period: 5)</code>
+  to the list for a fourth swimmer.
 </p>

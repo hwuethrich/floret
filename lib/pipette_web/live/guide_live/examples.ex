@@ -84,28 +84,47 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> colored([:white, :coral, :gold])
     |> show(margin: 6)
     """,
-    tokens: """
-    defmodule Token do
-      defstruct [:number]
+    jellyfish: """
+    defmodule Jelly do
+      defstruct [:color, :period]
     end
 
-    defimpl Pipette.Drawable, for: Token do
-      def draw(token) do
-        label =
-          text(token.number)
-          |> colored(:navy)
+    defimpl Pipette.Drawable, for: Jelly do
+      def draw(%{color: ink, period: t}) do
+        mask = move(rect(30, 18), up: 6)
+        bell =
+          circle(15)
+          |> clipped_by(mask)
+          |> colored(from: :white, to: ink)
 
-        group([circle(14), label])
+        arms =
+          wave(24, 3, 2)
+          |> rotate(90)
+          |> repeat(5)
+          |> in_row(gap: 2)
+          |> drift(down: 4, every: t)
+          |> one_by_one()
+          |> move(down: 10)
+
+        eye = colored(circle(1.5), :navy)
+        eyes = in_row([eye, eye], gap: 7)
+
+        [arms, bell, eyes]
+        |> group()
+        |> colored(ink)
+        |> pulse(width: 0.8, every: t)
+        |> drift(up: 14, every: t)
       end
     end
 
-    [1, 2, 3]
-    |> Enum.map(fn n ->
-      struct(Token, number: n)
-    end)
+    [
+      struct(Jelly, color: :cyan, period: 3),
+      struct(Jelly, color: :hotpink, period: 2),
+      struct(Jelly, color: :gold, period: 4)
+    ]
     |> draw()
-    |> colored([:turquoise, :orchid, :gold])
-    |> show(margin: 6)
+    |> glowing(2)
+    |> show(margin: 1)
     """,
     shapes: """
     [
@@ -331,9 +350,9 @@ defmodule PipetteWeb.GuideLive.Examples do
     source = "import Pipette\n\n" <> String.trim_trailing(body)
     sketch = Code.string_to_quoted!(source, file: "guide/#{id}.exs")
 
-    if id == :tokens do
+    if id == :jellyfish do
       # Define the example modules once, under this namespace. Opening the
-      # chapter never replaces a reader's own Token or protocol implementation.
+      # chapter never replaces a reader's own Jelly or protocol implementation.
       {picture, _} = Code.eval_quoted(sketch, [], __ENV__)
       def get(unquote(id)), do: {unquote(source), unquote(Macro.escape(picture))}
     else
