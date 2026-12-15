@@ -81,10 +81,24 @@ export async function checkHome(page, url) {
   await page.waitForFunction(() => document.querySelector("#flower").getBoundingClientRect().top < 2 && window.scrollY < 200);
   assert.equal(await petals.getAttribute("aria-valuenow"), "10");
   await home.getByRole("button", { name: "Change shape" }).click();
-  await home.getByRole("button", { name: /Change gradient/ }).click();
+  const gradient = home.getByRole("button", { name: /Change gradient/ });
+  const stops = gradient.locator(".ink-dot");
+  const tooltip = (dot, pseudo = "::after") => dot.evaluate((el, pseudo) => getComputedStyle(el, pseudo).content, pseudo);
+  await stops.first().hover();
+  assert.equal(await tooltip(stops.first()), '"#E6E6FA"');
+  await stops.last().hover();
+  assert.equal(await tooltip(stops.first()), "none");
+  assert.equal(await tooltip(stops.last()), '"#8A2BE2"');
+  await gradient.click();
   await page.waitForFunction(() => document.querySelector("#code-flower").dataset.source.includes("[:gold, :crimson]"));
   const flower = await home.locator("code").textContent();
-  assert.equal(await home.locator(".gradient-choice").innerText(), "[:gold, :crimson]");
+  assert.match(flower, /\[:gold, :crimson\]/);
+  await stops.first().hover();
+  assert.equal(await tooltip(stops.first()), '"#FFD700"');
+  assert.ok(await stops.first().evaluate(el => el.offsetWidth > 0 && el.offsetWidth === el.offsetHeight));
+  await page.mouse.move(0, 0);
+  await home.getByRole("slider", { name: "Distance" }).press("Shift+Tab");
+  assert.equal(await tooltip(gradient, "::before"), '"#FFD700 → #DC143C"');
   assert.match(flower, /heart\(86\)/);
   assert.match(flower, /repeat\(10\)/);
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
@@ -110,7 +124,19 @@ export async function checkHome(page, url) {
   assert.equal(await home.locator("code").textContent(), flower);
 
   const list = page.locator("#draw-list");
-  assert.match(await list.locator(".palette").innerText(), /:slateblue, :coral, :orange/);
+  const colors = list.locator(".ink-dot");
+  assert.equal(await colors.count(), 6);
+  assert.match(await list.locator(".palette").textContent(), /:slateblue, :coral, :orange/);
+  await colors.first().hover();
+  assert.equal(await tooltip(colors.first()), '"#6A5ACD"');
+  await page.mouse.move(0, 0);
+  await colors.first().press("Tab");
+  assert.equal(await tooltip(colors.nth(1)), '"#FF7F50"');
+  await colors.first().hover();
+  assert.equal(await tooltip(colors.nth(1)), "none");
+  await list.getByRole("slider", { name: "Number 1" }).focus();
+  await page.mouse.move(0, 0);
+  assert.equal(await tooltip(colors.first()), "none");
   const original = await list.locator("img").getAttribute("src");
   await list.getByRole("slider", { name: "Number 1" }).press("End");
   await page.waitForFunction(src => document.querySelector("#draw-list img").src !== src, original);
@@ -121,6 +147,7 @@ export async function checkHome(page, url) {
   await list.getByRole("slider").nth(5).waitFor({ state: "detached" });
   for (let i = 0; i < 3; i++) await list.getByRole("button", { name: "Add number" }).click();
   await list.getByRole("slider").nth(7).waitFor();
+  assert.equal(await colors.count(), 8);
   await list.getByRole("button", { name: "Bars" }).click();
   await list.locator("code").filter({ hasText: "rect(" }).waitFor();
 

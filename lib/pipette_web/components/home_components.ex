@@ -54,13 +54,14 @@ defmodule PipetteWeb.HomeComponents do
       class={if @part[:colors], do: "gradient-choice", else: "shape-name"}
       data-index={@part.index}
       data-next={rem(Enum.at(@sketch.values, @part.index) + 1, @part.max + 1)}
-      title={@part.label}
+      title={unless @part[:colors], do: @part.label}
+      data-hex={if @part[:colors], do: Enum.map_join(@part.colors, " → ", &hex/1)}
       aria-label={
         if @part[:colors],
-          do: "Change gradient, currently #{Enum.join(@part.colors, " to ")}",
+          do: "Change gradient, currently #{Enum.map_join(@part.colors, " to ", &color_label/1)}",
           else: @part.label
       }
-    ><.palette :if={@part[:colors]} colors={@part.colors} />{@part[:text]}</button>
+    ><.palette :if={@part[:colors]} colors={@part.colors} interactive />{@part[:text]}</button>
     """
   end
 
@@ -70,16 +71,38 @@ defmodule PipetteWeb.HomeComponents do
     """
   end
 
+  attr :colors, :list, required: true
+  attr :interactive, :boolean, default: false
+
   defp palette(assigns) do
     ~H"""
-    <span class="palette">[<span class="palette-inks"><.ink :for={{color, i} <- Enum.with_index(@colors)} color={color} index={i} /></span>]</span>
+    <span class="palette">[<.ink
+      :for={{color, i} <- Enum.with_index(@colors)}
+      color={color}
+      index={i}
+      interactive={@interactive}
+    />]</span>
     """
   end
 
   defp ink(assigns) do
     ~H"""
-    {if @index > 0, do: ", "}<span class="named-ink" style={"--ink: #{@color}"}>{inspect(@color)}</span>
+    {if @index > 0, do: ", "}<span
+      class="ink-dot"
+      style={"--ink: #{hex(@color)}"}
+      data-hex={hex(@color)}
+      role="img"
+      aria-label={color_label(@color)}
+      tabindex={unless @interactive, do: "0"}
+    ><span class="ink-source">{inspect(@color)}</span></span>
     """
+  end
+
+  defp color_label(color), do: "#{color} #{hex(color)}"
+
+  defp hex(color) do
+    {r, g, b, _} = Pipette.Color.parse(color)
+    "#" <> Base.encode16(<<r, g, b>>)
   end
 
   attr :demo, :map, required: true
