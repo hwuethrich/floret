@@ -57,18 +57,15 @@ defmodule PipetteWeb.GuideLive.Examples do
   @sketches [
     discs: """
     [1, 2, 3]
-    |> to_art()
+    |> draw()
     |> colored([:turquoise, :orchid, :gold])
     """,
     bars: """
     heights = [12, 30, 18, 42, 26, 16]
 
     heights
-    |> to_art(
-      as: &rect(7, &1),
-      align: :bottom,
-      gap: 3
-    )
+    |> Enum.map(&rect(7, &1))
+    |> in_row(align: :bottom, gap: 3)
     |> colored([:coral, :gold])
     """,
     shapes: """
@@ -220,11 +217,14 @@ defmodule PipetteWeb.GuideLive.Examples do
     )
     """,
     snapshot: """
-    circle(6)
-    |> colored(:coral)
-    |> orbit(radius: 24, every: 4)
-    |> at(1)
-    |> on(ring(24, 1))
+    dot =
+      circle(6)
+      |> colored(:coral)
+      |> orbit(radius: 24, every: 4)
+      |> at(1)
+
+    [ring(24, 1), dot]
+    |> group()
     |> save("orbit.svg")
     """
   ]

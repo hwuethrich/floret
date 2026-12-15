@@ -1,8 +1,8 @@
 defmodule Pipette.Layout do
   @moduledoc "Arrange enumerables of pictures or values using their measured bounds."
+  alias Pipette.Drawable
   alias Pipette.Geometry, as: G
   alias Pipette.Picture
-  alias Pipette.ToArt
 
   def collect(items) do
     items = Enum.take(items, 10_001)
@@ -10,18 +10,15 @@ defmodule Pipette.Layout do
     items
   end
 
-  def parts(%Picture{} = pic), do: Picture.parts(pic)
-  def parts(items), do: items |> collect() |> Enum.map(&ToArt.to_art(&1, []))
+  defp parts(%Picture{} = pic), do: Picture.parts(pic)
+  defp parts(items), do: items |> collect() |> Enum.map(&Drawable.draw/1)
 
-  def repeat(pic, n), do: List.duplicate(Picture.coerce(pic), G.count!(n, 2..10_000))
+  def repeat(pic, n), do: List.duplicate(Picture.coerce(pic), G.count!(n, 0..10_000))
 
   defp map_pictures(pics, fun), do: pics |> Enum.with_index(fun) |> Picture.group()
 
-  def line(items, axis, opts), do: items |> parts() |> arrange_line(axis, opts)
-
-  # to_art has already converted each cell, including user-defined protocols.
-  @doc false
-  def arrange_line(pictures, axis, opts) do
+  def line(items, axis, opts) do
+    pictures = parts(items)
     opts = Keyword.validate!(opts, gap: 0, align: :center)
     pics = Enum.reject(pictures, &(&1.node == :empty))
     sizes = Enum.map(pics, fn pic -> dimensions(pic, axis) end)
@@ -57,37 +54,6 @@ defmodule Pipette.Layout do
   defp center_at(pic, x, y) do
     {cx, cy} = G.center(pic.box)
     Picture.move(pic, x - cx, y - cy)
-  end
-
-  def table(rows, opts, kind) do
-    gap = Keyword.get(opts, :gap, 4)
-    align = alignment(Keyword.get(opts, :align, :center), :row)
-
-    widths =
-      for cells when is_list(cells) <- rows, {cell, i} <- Enum.with_index(cells), reduce: %{} do
-        widths -> Map.update(widths, i, G.width(cell.box), &max(&1, G.width(cell.box)))
-      end
-
-    widths = widths |> Enum.sort() |> Enum.map(&elem(&1, 1))
-    cols = widths |> Enum.zip(offsets(widths, gap)) |> List.to_tuple()
-    heights = Enum.map(rows, fn row -> largest(List.wrap(row), &G.height/1) end)
-
-    [rows, heights, offsets(heights, gap)]
-    |> Enum.zip_with(fn [row, h, top] ->
-      if is_list(row) do
-        row
-        |> Enum.with_index(fn pic, i ->
-          {w, left} = elem(cols, i)
-          flush = if kind == :map, do: 1 - 2 * i, else: 0
-          x = left + w / 2 + flush * (w - G.width(pic.box)) / 2
-          center_at(pic, x, top + h / 2 + align * (h - G.height(pic.box)) / 2)
-        end)
-        |> Picture.group()
-      else
-        center_at(row, 0, top + h / 2)
-      end
-    end)
-    |> Picture.group()
   end
 
   def in_grid(items, opts) do

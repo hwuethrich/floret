@@ -25,7 +25,9 @@ defmodule Pipette.Picture do
   def parts(%{node: {:group, children}}), do: children
   def parts(%{node: :empty}), do: []
 
-  def parts(%{node: {kind, param, %__MODULE__{} = child}} = pic) do
+  # Placements and motion can follow a part. Splitting a composite effect
+  # (such as opacity) would change overlaps and the bounds of the layer.
+  def parts(%{node: {kind, param, %__MODULE__{} = child}} = pic) when kind in [:move, :place, :motion, :delay, :paint] do
     case parts(child) do
       [^child] ->
         [pic]
@@ -60,9 +62,14 @@ defmodule Pipette.Picture do
   end
 
   def coerce(%__MODULE__{} = pic), do: pic
-  def coerce(items) when is_list(items), do: group(Enum.map(items, &coerce/1))
 
-  def coerce(_), do: raise(ArgumentError, "Expected a Pipette drawing. Use to_art(value) to draw data.")
+  def coerce(items) do
+    if Enumerable.impl_for(items) do
+      items |> Pipette.Layout.collect() |> Enum.map(&coerce/1) |> group()
+    else
+      raise ArgumentError, "Expected a Pipette drawing. Use draw(value) to draw data."
+    end
+  end
 
   def move(pic, opts) do
     {dx, dy} = opts |> Keyword.validate!([:right, :left, :down, :up]) |> G.offset()

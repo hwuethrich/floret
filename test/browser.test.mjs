@@ -299,10 +299,10 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     defmodule Reading do
       defstruct [:level]
     end
-    defimpl Pipette.ToArt, for: Reading do
-      def to_art(reading, _), do: Pipette.square(reading.level)
+    defimpl Pipette.Drawable, for: Reading do
+      def draw(reading), do: Pipette.square(reading.level)
     end
-    to_art(struct(Reading, level: 12))
+    draw(struct(Reading, level: 12))
   `);
   assert.deepEqual(customized.shapes, [["rect", -6, -6, 12, 12]]);
 

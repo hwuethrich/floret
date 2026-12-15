@@ -6,19 +6,20 @@ Use `import Pipette` in the editor. Return a picture, a list of pictures layered
 
 | Call | Result |
 | --- | --- |
-| `to_art([1, -2, 3])` | A row of discs. Negative numbers give outlines. Zero and nil draw nothing. |
-| `to_art(1..8, as: star(), gap: 2)` | Each number resizes a template to twice its magnitude on its longest side. The default gap is 4. |
-| `to_art(data, as: &rect(4, &1), align: :bottom)` | A function maps each nonzero magnitude to a picture. Strings and atoms become text. |
-| `to_art([[1, 2], [3, 4]])` | A table with aligned columns. Maps become two-column tables sorted by key. |
-| `group([a, b])`, `under(a, b)`, `on(b, a)` | Place b in front of a. |
-| `beside(a, b, gap: 3)`, `above(a, b)` | Arrange two pictures horizontally or vertically. |
-| `repeat(pic, 8)`, `parts(pic)` | A list of copies or the immediate placed children. Use `parts([1, 2, 3])` to convert data into individual pictures before laying them out. |
+| `draw([1, 2, 3])` | A row of discs with radii 1, 2 and 3, separated by a gap of 4. Radii must be nonnegative. Zero and nil draw nothing. |
+| `draw([:hello, "world"])` | A row of labels. Existing pictures retain their appearance. Nested lists draw rows within rows. |
+| `draw(%{a: 2, b: 3})` | A two-column grid of keys and values, sorted by key. |
+| `Enum.map(data, &rect(4, &1))` | Make bars of different heights. Pipe into `in_row(align: :bottom, gap: 2)` to give them a common baseline. |
+| `group([a, b])` | Place b in front of a. `show/2` also layers enumerables of pictures. Use `draw/1` first for raw data. |
+| `in_row([a, b], gap: 3)`, `in_column([a, b])` | Arrange two pictures horizontally or vertically. |
+| `repeat(pic, 8)` | A list of copies. Counts from 0 through 10,000 are allowed. |
+| `Enum.to_list(pic)` | Get the placed children of a group. Composite effects such as opacity and blur stay together as one layer. |
 | `Enum.map(pic, &blended(&1, :screen))` | Apply a function to each part. Pass the resulting list to `group/1` to preserve positions or to a layout to rearrange it. |
 | `Enum.with_index(pic, fn part, i -> delay(part, i / 10) end)` | Delay each successive part by another tenth of a second. The index starts at zero. |
 
 Use a comprehension to create different shapes from scratch. For example, `for r <- 1..8, do: circle(r)` builds eight discs. [LED wall](priv/examples/showcase/led_wall.exs) uses two generators to set a delay for each row and column. [Spiral galaxy](priv/examples/showcase/galaxy.exs) uses `i / count` to compute each star’s position in the sequence after layout.
 
-Implement `Pipette.ToArt.to_art/2` for a custom struct. See [Planetary orbits](priv/examples/showcase/orbits.exs) for a complete example.
+Implement `Pipette.Drawable.draw/1` for a custom struct. See [Planetary orbits](priv/examples/showcase/orbits.exs) for a complete example.
 
 ## Shapes
 

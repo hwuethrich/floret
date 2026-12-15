@@ -1,10 +1,10 @@
 <p>
-  Give <code>to_art</code> a list and it draws one picture per value, in order.
+  Give <code>draw</code> a list and it draws one picture per value, in order.
   The same numbers can describe the radii of circles, the heights of bars or the sizes of stars.
 </p>
 <h3>Read a list as radii</h3>
 <p>
-  <code>[1, 2, 3] |&gt; to_art()</code> draws the same discs as <code>to_art([1, 2, 3])</code>.
+  <code>[1, 2, 3] |&gt; draw()</code> draws the same discs as <code>draw([1, 2, 3])</code>.
   The last disc is three times as wide as the first.
   The palette follows the list from left to right.
 </p>
@@ -13,12 +13,13 @@
   alt="Three discs growing from a small turquoise disc to a large gold one"
 />
 <p>
-  A negative number draws an outline. Try <code>[1, -2, 3]</code> to hollow out the middle disc.
+  Each positive number gives a radius. Try <code>[1, outlined(circle(2)), 3]</code>
+  to hollow out the middle disc.
   Zero and <code>nil</code> skip a value. Strings and atoms become labels.
 </p>
 <h3>Make a bar chart</h3>
 <p>
-  The <code>as:</code> option takes a function. In <code>&amp;rect(7, &amp;1)</code>,
+  Use <code>Enum.map</code> to choose how to draw each item. In <code>&amp;rect(7, &amp;1)</code>,
   the width stays at 7 while <code>&amp;1</code> takes each height in turn.
   Aligning the bottoms gives every bar the same baseline.
 </p>
@@ -27,13 +28,13 @@
   alt="Six alternating coral and gold bars with a shared baseline. The fourth is tallest."
 />
 <p>
-  Try <code>as: &amp;square/1</code> to use each number as a side length,
-  or <code>as: star()</code> to resize a template. Nested lists and maps become tables.
+  Try <code>Enum.map(&amp;square/1)</code> to use each number as a side length,
+  or <code>Enum.map(&amp;star(5, &amp;1))</code> to set the outer radius of each star.
 </p>
 <p>
   Open <strong>Bubble sort</strong>
   under <strong>Examples</strong>
   to watch bars change places.
   For custom data, open <strong>Planetary orbits</strong>
-  to see how a struct implements <code>Pipette.ToArt</code>.
+  to see how a struct implements <code>Pipette.Drawable</code>.
 </p>

@@ -42,13 +42,14 @@ Type `cir` and press **Tab** to insert `circle()`. After a pipe, type `sp` to fi
 | Show docs for a call | Hover over the name or press Ctrl + Shift + Space |
 | Dismiss suggestions or docs | Esc |
 
-`to_art([1, 2, 3])` draws three discs with radii 1, 2 and 3. Give it a different shape and a longer list to see the pattern more clearly.
+`draw([1, 2, 3])` draws three discs with radii 1, 2 and 3. For a custom drawing, use `Enum.map/2` to choose a shape for each value, then arrange the pictures.
 
 ```elixir
 import Pipette
 
 [1, 1, 2, 3, 5, 8, 13, 21]
-|> to_art(as: star(), gap: 3)
+|> Enum.map(&star(5, &1))
+|> in_row(gap: 3)
 |> colored([:gold, :coral])
 |> spin(every: 4)
 |> one_by_one()
@@ -58,7 +59,7 @@ Each star spins around its own center. Remove `one_by_one()` to rotate the entir
 
 Pictures are immutable values. `repeat/2` returns a list, and layouts accept any enumerable. You can also pass a picture directly to `Enum.map/2` or `Enum.with_index/2` to transform its parts. Pipe the resulting list into `group()` to keep the parts in place or into a layout to rearrange them.
 
-[Spiral galaxy](priv/examples/showcase/galaxy.exs) uses each star’s index to control how far it twists. [LED wall](priv/examples/showcase/led_wall.exs) uses a `for` comprehension to draw a grid. To draw your own structs, implement [`Pipette.ToArt`](lib/pipette/to_art.ex) as in [Planetary orbits](priv/examples/showcase/orbits.exs).
+[Spiral galaxy](priv/examples/showcase/galaxy.exs) uses each star’s index to control how far it twists. [LED wall](priv/examples/showcase/led_wall.exs) uses a `for` comprehension to draw a grid. To draw your own structs, implement [`Pipette.Drawable`](lib/pipette/drawable.ex) as in [Planetary orbits](priv/examples/showcase/orbits.exs).
 
 ### Try a sketch
 

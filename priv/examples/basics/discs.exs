@@ -1,3 +1,3 @@
 import Pipette
 
-to_art([1, 2, 3])
+draw([1, 2, 3])

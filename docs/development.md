@@ -20,7 +20,7 @@ To add a demonstration, put a short sketch in [`GuideLive.Examples`](../lib/pipe
 
 1. [`public/app.js`](../public/app.js) boots the browser client and a Popcorn worker. [`PipetteWeb.PlaygroundLive`](../lib/pipette_web/live/playground_live.ex) renders the [editor and preview](../lib/pipette_web/live/playground_live.html.heex) with HEEx. LocalLiveView routes form events to the BEAM in the worker.
 2. **Run** submits the editor text once. [`Pipette.Evaluator`](../lib/pipette/evaluator.ex) serializes runs and uses a supervised task for each `Code.eval_string/3` call. Each run starts with fresh bindings. Module definitions can persist until the VM restarts.
-3. [`Pipette`](../lib/pipette.ex) exposes the drawing functions. [`Pipette.ToArt`](../lib/pipette/to_art.ex) converts data into [pictures](../lib/pipette/picture.ex) with cached bounds. [Layouts](../lib/pipette/layout.ex), [styles](../lib/pipette/style.ex) and [motions](../lib/pipette/motion.ex) compose those pictures. [`Pipette.Scene`](../lib/pipette/scene.ex) adds framing, background, sound and effects.
+3. [`Pipette`](../lib/pipette.ex) exposes the drawing functions. [`Pipette.Drawable`](../lib/pipette/drawable.ex) converts data into [pictures](../lib/pipette/picture.ex) with cached bounds. [Layouts](../lib/pipette/layout.ex), [styles](../lib/pipette/style.ex) and [motions](../lib/pipette/motion.ex) compose those pictures. [`Pipette.Scene`](../lib/pipette/scene.ex) adds framing, background, sound and effects.
 4. [`Pipette.Asobi`](../lib/pipette/asobi.ex) compiles the result to an Asobi Canvas v1 reel, a scene with shared tables for shapes, colors, styles and frames. The view sends the reel in a single `pipette:render` event and keeps it out of the socket assigns.
 5. [`public/player.js`](../public/player.js) validates the reel with Asobi and starts playback. Named motions run in the player. For custom animations, Elixir samples the callback during evaluation. Transform-only frames can share a single picture. Playback needs no further calls to the VM.
 
@@ -69,7 +69,7 @@ The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different 
 - [`mix.exs`](../mix.exs) defaults to `MIX_TARGET=wasm`. LocalLiveView selects its browser dispatcher at compile time. If a watcher was started with the host target, restart it with the default target.
 - Popcorn packages every compiled application in the current Mix environment, including dependencies with `runtime: false`. Use `MIX_ENV=prod` when publishing to keep development tools such as Styler out of the download.
 - The `popcorn.cook` alias packages the app, bundles the matching Phoenix and LocalLiveView clients with esbuild, then copies dependency licenses into `public/out/licenses/`. Mix downloads esbuild on first use. The browser bundle and worker use the same locked dependencies.
-- Tree shaking is disabled so sketches can call modules that aren't referenced by the playground. Protocol consolidation is disabled so sketches can define new `Pipette.ToArt` implementations. See [Planetary orbits](../priv/examples/showcase/orbits.exs) for an example that defines a struct, implements the protocol and uses `struct/2` in one evaluation.
+- Tree shaking is disabled so sketches can call modules that aren't referenced by the playground. Protocol consolidation is disabled so sketches can define new `Pipette.Drawable` implementations. See [Planetary orbits](../priv/examples/showcase/orbits.exs) for an example that defines a struct, implements the protocol and uses `struct/2` in one evaluation.
 
 ## Static hosting
 

@@ -73,7 +73,7 @@ defmodule PipetteTest do
       assert_raise ArgumentError, ~r/period/, fn -> spin(flower(8), every: value) end
     end
 
-    for count <- [0, 1, 2.5, 10_001, 1_000_000_000, "8"] do
+    for count <- [-1, 2.5, 10_001, 1_000_000_000, "8"] do
       assert_raise ArgumentError, ~r/count/, fn -> fan(count) end
     end
 

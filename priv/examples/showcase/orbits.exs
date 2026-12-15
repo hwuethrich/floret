@@ -6,8 +6,8 @@ defmodule Planet do
 end
 
 # Teach Pipette how to draw a planet.
-defimpl Pipette.ToArt, for: Planet do
-  def to_art(p, _opts) do
+defimpl Pipette.Drawable, for: Planet do
+  def draw(p) do
     path =
       circle(p.distance)
       |> outlined("#414b7c", width: 0.45)
@@ -44,9 +44,9 @@ orbits =
       color: color,
       year: year
     )
-    |> to_art()
+    |> draw()
   end
 
-orbits
-|> on(sun)
+[sun | orbits]
+|> group()
 |> show(background: "#080a14", grain: 0.04)

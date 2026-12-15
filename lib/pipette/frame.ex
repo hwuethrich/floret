@@ -6,7 +6,6 @@ defmodule Pipette.Frame do
 
   def at(%Scene{} = scene, t), do: %{scene | picture: at(scene.picture, t), song: nil, screen: %{}}
 
-  def at(pics, t) when is_list(pics), do: pics |> Picture.coerce() |> at(t)
   def at(%Picture{node: {:delay, lag, pic}}, t), do: at(pic, t - lag)
   def at(%Picture{node: {:react, _, pic}}, _), do: at(pic, 0)
 
@@ -81,6 +80,7 @@ defmodule Pipette.Frame do
   def at(%Picture{node: {kind, param, child}} = pic, t), do: %{pic | node: {kind, param, at(child, t)}}
 
   def at(%Picture{} = pic, _), do: pic
+  def at(pics, t), do: pics |> Picture.coerce() |> at(t)
 
   defp phase(t, seconds), do: t / seconds - floor(t / seconds)
   defp mix(a, b, t), do: a + (b - a) * t

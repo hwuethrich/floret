@@ -47,7 +47,7 @@ defmodule PipetteWeb.PlaygroundLiveTest do
     assert failed.assigns.state == :error
     assert failed.assigns.error =~ "Sketch exited"
 
-    next = %{"source" => "Pipette.to_art([1, 2, 3])"}
+    next = %{"source" => "Pipette.draw([1, 2, 3])"}
     assert {:noreply, running} = PlaygroundLive.handle_event("run", next, failed)
     assert is_nil(running.assigns.error)
     assert_receive {:evaluated, %{"ok" => true}}, 1_000

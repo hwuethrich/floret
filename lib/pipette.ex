@@ -11,7 +11,7 @@ defmodule Pipette do
       |> colored([:gold, :coral])
       |> spin(every: 6)
 
-  A plain list of pictures layers them in order. Use to_art/2 for a row
+  A plain list of pictures layers them in order. Use draw/1 for a row
   of values or in_grid/2, in_ring/2 and friends for other layouts.
   """
   alias Pipette.Color
@@ -24,15 +24,10 @@ defmodule Pipette do
   alias Pipette.Shapes
   alias Pipette.Slider
   alias Pipette.Style
-  alias Pipette.ToArt
 
-  @spec to_art(term(), keyword()) :: Picture.t()
-
-  @doc "Turn numbers into discs, text into labels and lists into rows. Try `to_art([1, 2, 3], as: star(), gap: 3)`."
-  def to_art(value, opts \\ []) do
-    opts = Keyword.validate!(opts, [:as, :gap, :align, :font, :size])
-    ToArt.to_art(value, opts)
-  end
+  @doc "Draw numbers as discs, text as labels and enumerables as rows. Try `draw([1, 2, 3])`. Implement `Pipette.Drawable` to draw a struct."
+  @spec draw(term()) :: Picture.t()
+  defdelegate draw(value), to: Pipette.Drawable
 
   @doc "Return an empty picture that takes up no room in a layout."
   defdelegate nothing(), to: Picture, as: :empty
@@ -91,25 +86,10 @@ defmodule Pipette do
   def arc(radius, opts), do: Shapes.arc(radius, opts)
 
   @doc "Layer an enumerable of pictures from back to front, preserving their positions."
-  def group(items), do: items |> Layout.parts() |> Picture.group()
+  defdelegate group(items), to: Picture, as: :coerce
 
-  @doc "Place the first picture on top of the second."
-  def on(front, back), do: group([back, front])
-
-  @doc "Place the first picture behind the second."
-  def under(back, front), do: group([back, front])
-
-  @doc "Place two pictures side by side. Set their spacing with `gap:`."
-  def beside(left, right, opts \\ []), do: in_row([left, right], opts)
-
-  @doc "Stack two pictures vertically. Set their spacing with `gap:`."
-  def above(top, bottom, opts \\ []), do: in_column([top, bottom], opts)
-
-  @doc "Return a list of 2 to 10,000 copies. Pipe it into a layout such as `in_ring()`."
+  @doc "Return a list of 0 to 10,000 copies. Pipe it into a layout such as `in_ring()`."
   defdelegate repeat(pic, count \\ 2), to: Layout
-
-  @doc "Return a picture’s placed children as a list, or convert each item in an enumerable to a picture."
-  defdelegate parts(pic), to: Layout
 
   @doc "Arrange items horizontally with `gap:` and `align:` set to `:top`, `:center` or `:bottom`."
   def in_row(items, opts \\ []), do: Layout.line(items, :row, opts)
@@ -118,27 +98,16 @@ defmodule Pipette do
   def in_column(items, opts \\ []), do: Layout.line(items, :column, opts)
 
   @doc "Arrange items in equal cells. Try `in_grid(columns: 4, gap: 2)`."
-  def in_grid(items, opts \\ [])
-  def in_grid(items, n) when is_integer(n), do: in_grid(items, columns: n)
-  def in_grid(items, opts), do: Layout.in_grid(items, opts)
-
-  @doc "Arrange items in `n` columns with optional `gap:` between cells."
-  def in_grid(items, n, opts), do: in_grid(items, Keyword.put(opts, :columns, n))
+  defdelegate in_grid(items, opts \\ []), to: Layout
 
   @doc "Place item centers on a circle. Try `in_ring(radius: 30, facing_out: true)`."
-  def in_ring(items, opts \\ [])
-  def in_ring(items, r) when is_number(r), do: in_ring(items, radius: r)
-  def in_ring(items, opts), do: Layout.in_ring(items, opts)
+  defdelegate in_ring(items, opts \\ []), to: Layout
 
   @doc "Rotate each item around the origin, preserving offsets. Set the angular span with `over: 180`."
-  def in_fan(items, opts \\ [])
-  def in_fan(items, n) when is_number(n), do: in_fan(items, over: n)
-  def in_fan(items, opts), do: Layout.in_fan(items, opts)
+  defdelegate in_fan(items, opts \\ []), to: Layout
 
   @doc "Distribute items along a golden-angle spiral. Increase `spacing:` to spread them out."
-  def in_spiral(items, opts \\ [])
-  def in_spiral(items, n) when is_number(n), do: in_spiral(items, spacing: n)
-  def in_spiral(items, opts), do: Layout.in_spiral(items, opts)
+  defdelegate in_spiral(items, opts \\ []), to: Layout
 
   @doc "Scatter pieces in a rectangle with a repeatable seed. Try `scattered(over: {120, 80}, seed: 5)`."
   defdelegate scattered(items, opts \\ []), to: Layout
@@ -248,7 +217,8 @@ defmodule Pipette do
   @doc "Cycle through two or more colors. Try `shift_color([:cyan, :gold, :coral], every: 3)`."
   def shift_color(pic, colors, opts \\ []) do
     {colors, opts} =
-      if Keyword.keyword?(colors) do
+      if colors != [] and Keyword.keyword?(colors) do
+        colors = Keyword.merge(colors, opts)
         {[colors[:from] || :crimson, colors[:to] || :navy], Keyword.drop(colors, [:from, :to])}
       else
         {colors, opts}
@@ -264,9 +234,13 @@ defmodule Pipette do
   defdelegate one_by_one(pic, opts \\ []), to: Motion
 
   @doc "Sample a callback over one loop. Pass a picture and a function or try `animate(3, fn t -> circle(1 + t) end)`."
-  def animate(%Picture{} = pic, fun), do: Motion.animate(pic, [], fun)
-  def animate([%Picture{} | _] = pics, fun), do: Motion.animate(pics, [], fun)
-  def animate(opts, fun), do: Motion.animate(nothing(), opts, fun)
+  def animate(pic_or_opts, fun) do
+    if is_number(pic_or_opts) or Keyword.keyword?(pic_or_opts) do
+      Motion.animate(nothing(), pic_or_opts, fun)
+    else
+      Motion.animate(pic_or_opts, [], fun)
+    end
+  end
 
   @doc "Animate a picture with a function of the picture and time fraction. Set seconds or `[every: 3, fps: 30]`."
   defdelegate animate(pic, opts, fun), to: Motion
@@ -308,10 +282,7 @@ defmodule Pipette do
   defdelegate sounding(pic, sound), to: Input
 
   @doc "Frame the drawing and set display options. Try `show(background: :navy, size: {360, 200})`."
-  def show(value, opts \\ [])
-  def show(%Picture{} = pic, opts), do: Scene.new(pic, opts)
-  def show([%Picture{} | _] = pics, opts), do: Scene.new(pics, opts)
-  def show(value, opts), do: Scene.new(to_art(value), opts)
+  defdelegate show(pic, opts \\ []), to: Scene, as: :new
 
   @doc "Attach an audio track. Pass a URL or data URI and optional `volume:` from 0 to 1."
   defdelegate play(pic, src, opts \\ []), to: Scene

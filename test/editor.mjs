@@ -73,10 +73,10 @@ export async function checkEditor(page) {
   assert.equal(await page.locator("#suggest").count(), 0);
   await source.press("Control+Space");
   await list.waitFor();
-  await type("to_a");
-  assert.match(await docs.innerText(), /to_art\(\[1, 2, 3\]/);
+  await type("dra");
+  assert.match(await docs.innerText(), /draw\(\[1, 2, 3\]/);
   await source.press("Escape");
-  assert.equal(await source.inputValue(), header + "to_a");
+  assert.equal(await source.inputValue(), header + "dra");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await source.fill(":math");

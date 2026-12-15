@@ -15,7 +15,7 @@ end
 
 outer = band.("ELIXIR IS PLAY • PIPETTE • ", 9, 78)
 middle = band.("あそび・遊び・", 13, 52)
-inner = band.("to_art • ", 8, 28)
+inner = band.("draw • ", 8, 28)
 
 show(
   [

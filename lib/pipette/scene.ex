@@ -15,11 +15,9 @@ defmodule Pipette.Scene do
       Keyword.validate!(opts, [
         :size,
         :background,
-        :paper,
         :grain,
         :margin,
-        :view,
-        :on | Keyword.keys(@effects)
+        :view | Keyword.keys(@effects)
       ])
 
     screen =
@@ -41,7 +39,7 @@ defmodule Pipette.Scene do
     %__MODULE__{
       picture: pic,
       view: view(pic.box, opts),
-      background: Color.parse(opts[:background] || opts[:on] || "#070812"),
+      background: Color.parse(opts[:background] || "#070812"),
       grain: grain,
       screen: screen
     }
@@ -62,12 +60,9 @@ defmodule Pipette.Scene do
   end
 
   defp view({x, y, w, h} = box, opts) do
-    case {opts[:view], opts[:size] || opts[:paper], opts[:margin]} do
+    case {opts[:view], opts[:size], opts[:margin]} do
       {{a, b, c, d}, _, _} ->
         {a, b, Geometry.positive!(c, "View width"), Geometry.positive!(d, "View height")}
-
-      {nil, [w, h], _} ->
-        paper(w, h)
 
       {nil, {w, h}, _} ->
         paper(w, h)
@@ -84,7 +79,7 @@ defmodule Pipette.Scene do
         Geometry.grow(box, Geometry.nonnegative!(margin, "Margin"))
 
       _ ->
-        raise ArgumentError, "Use paper: {width, height} or view: {x, y, width, height}"
+        raise ArgumentError, "Use size: {width, height} or view: {x, y, width, height}"
     end
   end
 

@@ -81,7 +81,7 @@ defmodule PipetteWeb.GuideLiveTest do
   test "layout choices keep all 24 dots" do
     for {key, _} <- Examples.options(:layout) do
       {_, dots} = Examples.get(key)
-      assert length(Pipette.parts(dots)) == 24
+      assert Enum.count(dots) == 24
     end
   end
 

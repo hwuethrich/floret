@@ -57,7 +57,7 @@ defmodule Pipette.Style do
   def stroke(pic, color, opts), do: stroke_style(pic, color, opts, %{})
 
   defp stroke_style(pic, color, opts, base) do
-    {color, opts} = if is_list(color), do: {:auto, color}, else: {color, opts}
+    {color, opts} = if is_list(color), do: {:auto, Keyword.merge(color, opts)}, else: {color, opts}
     width = Geometry.positive!(Keyword.validate!(opts, width: 1)[:width], "Stroke width")
     style = Map.merge(base, %{stroke: Color.parse(color), width: width})
     pic = Picture.coerce(pic)

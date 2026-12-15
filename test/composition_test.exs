@@ -11,12 +11,12 @@ defmodule Pipette.CompositionTest do
     defstruct [:height]
   end
 
-  defimpl Pipette.ToArt, for: Sample do
-    def to_art(%{height: height}, _), do: Pipette.rect(2, height)
+  defimpl Pipette.Drawable, for: Sample do
+    def draw(%{height: height}), do: Pipette.rect(2, height)
   end
 
   defp reel(pic), do: Asobi.to_reel(pic)
-  defp centers(pic), do: Enum.map(parts(pic), &Geometry.center(bounds(&1)))
+  defp centers(pic), do: Enum.map(pic, &Geometry.center(bounds(&1)))
 
   test "drops scale from their center and support a radial highlight with explicit stops" do
     assert bounds(drop(86)) == {-28, -43, 56, 86}
@@ -35,18 +35,18 @@ defmodule Pipette.CompositionTest do
   end
 
   test "a list of numbers is a centered visual row with four units of space" do
-    pic = to_art([1, 2, 3])
+    pic = draw([1, 2, 3])
     assert width(pic) == 20
     assert centers(pic) == [{-9.0, 0.0}, {-2.0, 0.0}, {7.0, 0.0}]
     assert reel(pic)["shapes"] == [["circle", 1], ["circle", 2], ["circle", 3]]
-    assert pic == to_art(1..3)
-    assert pic == to_art(Stream.map(1..3, & &1))
-    assert to_art(pic) == pic
+    assert pic == draw(1..3)
+    assert pic == draw(Stream.map(1..3, & &1))
+    assert draw(pic) == pic
   end
 
-  test "layout bounds also apply to streams and nested table rows" do
-    assert_raise ArgumentError, ~r/10,000/, fn -> to_art(Stream.cycle([1])) end
-    assert_raise ArgumentError, ~r/10,000/, fn -> to_art([List.duplicate(1, 10_001)]) end
+  test "layout bounds also apply to streams and nested lists" do
+    assert_raise ArgumentError, ~r/10,000/, fn -> draw(Stream.cycle([1])) end
+    assert_raise ArgumentError, ~r/10,000/, fn -> draw([List.duplicate(1, 10_001)]) end
   end
 
   test "layouts accept data and empty collections" do
@@ -56,30 +56,19 @@ defmodule Pipette.CompositionTest do
     assert in_fan([]) == nothing()
   end
 
-  test "parts converts data to individual pictures for Enum.map" do
-    assert parts([1, 2]) == [circle(1), circle(2)]
-
-    scaled =
-      1..2
-      |> parts()
-      |> Enum.map(&scale(&1, 2))
-      |> group()
-
-    assert scaled == group([scale(circle(1), 2), scale(circle(2), 2)])
+  test "draw uses the protocol for scalars and items inside a collection" do
+    assert reel(draw([0, nil, []]))["scene"] == ["group", []]
+    assert_raise ArgumentError, fn -> draw(-5) end
+    assert draw(:hello) == draw("hello")
+    assert draw(2.5) == circle(2.5)
+    assert draw(%Sample{height: 7}) == rect(2, 7)
+    assert draw([%Sample{height: 7}, 2]) == in_row([rect(2, 7), circle(2)], gap: 4)
+    assert Enum.map(1..2, &draw/1) == [circle(1), circle(2)]
+    assert_raise Protocol.UndefinedError, fn -> draw({1, 2}) end
   end
 
-  test "zero and nil vanish, negatives are outlines, and atoms become type" do
-    assert reel(to_art([0, nil, []]))["scene"] == ["group", []]
-    assert reel(to_art(-5))["looks"] == [%{"stroke" => 0, "width" => 1}]
-    assert to_art(:hello) == to_art("hello")
-    assert to_art(10, as: &square/1) == square(10)
-    assert_in_delta width(to_art(10, as: star())), 20, 1.0e-6
-    assert to_art(%Sample{height: 7}) == rect(2, 7)
-  end
-
-  test "tables measure columns independently and map keys are ordered" do
-    [a, b] = parts(to_art([[1, 2], [4, 2]], gap: 2))
-    assert Enum.map(centers(a), &elem(&1, 0)) == Enum.map(centers(b), &elem(&1, 0))
+  test "nested lists compose rows and map keys are ordered" do
+    assert draw([[1, 2], [4, 2]]) == in_row([draw([1, 2]), draw([4, 2])], gap: 4)
 
     assert [
              ["text", "a", _, _, _, _, _],
@@ -87,7 +76,7 @@ defmodule Pipette.CompositionTest do
              ["text", "b", _, _, _, _, _],
              ["circle", 1]
            ] =
-             reel(to_art(%{b: 1, a: 2}))["shapes"]
+             reel(draw(%{b: 1, a: 2}))["shapes"]
   end
 
   test "comprehensions, rows, columns, grids and anchored transforms" do
@@ -95,13 +84,13 @@ defmodule Pipette.CompositionTest do
     row = in_row(bars, align: :bottom, gap: 1)
     assert width(row) == 11
 
-    for pic <- parts(row) do
+    for pic <- row do
       {_, y, _, h} = bounds(pic)
       assert y + h == 6
     end
 
     assert height(in_column(bars, gap: 2)) == 28
-    assert centers(in_grid(bars, 2, gap: 1)) == [{-2.0, -6.5}, {2.0, -6.5}, {-2.0, 6.5}]
+    assert centers(in_grid(bars, columns: 2, gap: 1)) == [{-2.0, -6.5}, {2.0, -6.5}, {-2.0, 6.5}]
     assert bounds(scale(square(10), height: 2, from: :bottom)) == {-5.0, -15.0, 10, 20}
     assert move(circle(), up: 8, left: 2) == move(circle(), -2, -8)
     assert [1, 2, 3, 4] |> in_ring(radius: 20) |> centers() |> hd() == {0.0, -20.0}
@@ -114,7 +103,7 @@ defmodule Pipette.CompositionTest do
     refute scattered(pics, seed: 4) == scattered(pics, seed: 3)
     assert noise(0.1, loop: 0) == noise(0.1, loop: 1)
     assert_in_delta noise(0.1, seed: 3), noise(0.10001, seed: 3), 0.001
-    assert length(parts(in_spiral(pics))) == 12
+    assert Enum.count(in_spiral(pics)) == 12
   end
 
   test "palettes preserve explicit fills and intern geometry without sharing state" do
@@ -127,12 +116,63 @@ defmodule Pipette.CompositionTest do
   end
 
   test "the layout can be picked apart and reassembled without reflow" do
-    pic = circle() |> repeat(8) |> in_grid(4)
-    subset = pic |> parts() |> Enum.take_every(2) |> group()
+    pic = circle() |> repeat(8) |> in_grid(columns: 4)
+    subset = pic |> Enum.take_every(2) |> group()
     assert centers(subset) == Enum.take_every(centers(pic), 2)
     assert pic |> spin() |> Enum.take(3) |> group() |> Enum.count() == 3
-    assert Enum.map(to_art([1, 2, 3]), &width/1) == [2, 4, 6]
-    assert reel(show([1, 2, 3])) == reel(to_art([1, 2, 3]))
+    assert Enum.map(draw([1, 2, 3]), &width/1) == [2, 4, 6]
+  end
+
+  test "layers, delays and scenes treat lists and streams of pictures the same" do
+    pictures = [circle(4), square(3)]
+    stream = Stream.map(pictures, & &1)
+    assert group(stream) == group(pictures)
+    assert show(stream) == show(group(pictures))
+    assert at(stream, 0) == at(pictures, 0)
+    assert stream |> animate(fn pic, _ -> pic end) |> at(0) == group(pictures)
+    assert delay(stream, 1) == delay(group(pictures), 1)
+    assert delay(pictures, 0) == group(pictures)
+    assert show([]) == show(nothing())
+    assert_raise ArgumentError, ~r/10,000/, fn -> show(Stream.cycle(pictures)) end
+
+    for data <- [1, [1, 2], [circle(), 1], [1, circle()]] do
+      assert_raise ArgumentError, ~r/draw/, fn -> show(data) end
+    end
+  end
+
+  test "repeat accepts computed counts of zero and one" do
+    assert repeat(circle(), 0) == []
+    assert repeat(circle(), 1) == [circle()]
+    assert circle() |> repeat(0) |> in_grid() == nothing()
+    assert circle() |> repeat(1) |> in_fan() |> Enum.count() == 1
+  end
+
+  test "composite layers keep their overlaps and bounds when enumerated" do
+    pair = group([circle(4), move(circle(3), right: 2)])
+    assert Enum.count(pair) == 2
+
+    for layer <- [
+          opacity(pair),
+          outlined(pair, width: 4),
+          glowing(pair),
+          blurred(pair),
+          colored(pair, from: :red, to: :blue),
+          blended(pair)
+        ] do
+      assert Enum.to_list(layer) == [layer]
+      assert bounds(group(Enum.to_list(layer))) == bounds(layer)
+    end
+  end
+
+  test "keyword options compose without being silently dropped" do
+    assert shift_color(circle(), [from: :red, to: :blue], every: 7) ==
+             shift_color(circle(), [:red, :blue], every: 7)
+
+    assert stroke(circle(), [width: 1], width: 3) == stroke(circle(), width: 3)
+    assert_raise ArgumentError, fn -> shift_color(circle(), []) end
+    assert_raise ArgumentError, fn -> show(circle(), on: :red) end
+    assert_raise ArgumentError, fn -> show(circle(), paper: {10, 20}) end
+    assert_raise ArgumentError, ~r/size:/, fn -> show(circle(), size: [10, 20]) end
   end
 
   test "Enum.with_index transforms placed parts in layout order" do
@@ -150,21 +190,21 @@ defmodule Pipette.CompositionTest do
   test "sampled transforms share a frame table and keep their payload outside the frames" do
     motion =
       [2, 3, 4]
-      |> to_art()
+      |> draw()
       |> animate([every: 2, fps: 4], fn pic, t -> rotate(pic, t * 360) end)
       |> one_by_one()
 
     assert [frames] = reel(motion)["frames"]
     assert length(frames) == 8
     assert [["place", _, ["hole"]]] = hd(frames)
-    assert length(parts(motion)) == 3
+    assert Enum.count(motion) == 3
     refute Map.has_key?(reel(at(motion, 0.2)), "frames")
     assert beats(4, bpm: 90) == 8 / 3
   end
 
   test "repeated lights share direct draws and multiply the opacity of their ink" do
     light = animate(circle(3), [every: 1, fps: 4], fn dot, t -> opacity(dot, 1 - t) end)
-    wall = light |> repeat(5) |> in_grid(5) |> colored(rgb(10, 20, 30, 0.5)) |> reel()
+    wall = light |> repeat(5) |> in_grid(columns: 5) |> colored(rgb(10, 20, 30, 0.5)) |> reel()
     assert [frames] = wall["frames"]
 
     alphas =

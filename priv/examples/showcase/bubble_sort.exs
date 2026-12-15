@@ -32,7 +32,8 @@ count = length(rows)
 
   rows
   |> Enum.at(index)
-  |> to_art(as: bar, gap: 4, align: :bottom)
+  |> Enum.map(bar)
+  |> in_row(gap: 4, align: :bottom)
 end)
 |> glowing(2)
 |> show(background: "#0c0d14", size: {270, 150})

@@ -127,6 +127,7 @@ defmodule Pipette.Motion do
   end
 
   def delay(pic, n) do
+    pic = Picture.coerce(pic)
     G.nonnegative!(n, "Delay")
     if n == 0, do: pic, else: Picture.wrap(pic, :delay, n)
   end
