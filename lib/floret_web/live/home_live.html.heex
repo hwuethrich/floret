@@ -67,22 +67,25 @@
       </div>
     </section>
 
-    <section id="sea" aria-labelledby="sea-title">
-      <svg viewBox="0 0 1440 40" preserveAspectRatio="none" class="wave-edge" aria-hidden="true">
-        <path d="M0 20Q90 50 180 20T360 20T540 20T720 20T900 20T1080 20T1260 20T1440 20V40H0Z" />
-      </svg>
-      <h2 id="sea-title">Make a <em>splash.</em></h2>
-      <p>Tap the water to add a jellyfish.</p>
-      <div id="pool" phx-hook="Pool" phx-update="ignore" data-swimmers={@swimmers}>
-        <button type="button" class="water" aria-label="Add a jellyfish">
+    <section id="garden" aria-labelledby="garden-title">
+      <h2 id="garden-title">Plant a <em>garden.</em></h2>
+      <p>Tap below to grow a flower.</p>
+      <.link class="edit-sketch" patch={Router.example_path("garden")}>
+        See how they grow <.icon name={:arrow} />
+      </.link>
+      <div
+        id="meadow"
+        phx-hook="Garden"
+        phx-update="ignore"
+        data-reel={@garden.reel}
+        data-count={@garden.count}
+      >
+        <button type="button" class="soil" aria-label="Plant a flower">
           <canvas aria-hidden="true"></canvas>
         </button>
-        <span class="swimmer-count" role="status"></span>
+        <span class="flower-count" role="status"></span>
         <button type="button" class="motion-toggle">Play</button>
       </div>
-      <.link class="edit-sketch" patch={Router.example_path("jellyfish")}>
-        See how they swim <.icon name={:arrow} />
-      </.link>
     </section>
 
     <section class="gallery" aria-labelledby="gallery-title">
@@ -137,7 +140,7 @@
               target="_blank"
               rel="noopener"
             >Asobi’s originals</a>.
-            Asobi’s animation player draws them here, along with the spinning flower and the swimming jellyfish.
+            Asobi’s animation player draws them here, along with the spinning logo and the swaying wildflowers.
           </p>
         </div>
         <div>

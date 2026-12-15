@@ -7,6 +7,7 @@ defmodule FloretWeb.Playground.Examples do
      [
        flower: "Spinning flower",
        controls: "Flower sliders",
+       garden: "Wildflower garden",
        discs: "Data to discs",
        fireworks: "Fireworks",
        spiral: "Sine spiral",

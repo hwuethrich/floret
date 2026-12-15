@@ -354,9 +354,6 @@ defmodule FloretWeb.GuideLive.Examples do
       # chapter never replaces a reader's own Jelly or protocol implementation.
       picture = Floret.Script.eval(source, __ENV__)
 
-      # The homepage pool uses individual swimmers from the same implementation.
-      def swimmer(color, period), do: Floret.draw(%__MODULE__.Jelly{color: color, period: period})
-
       def get(unquote(id)), do: {unquote(source), unquote(Macro.escape(picture))}
     else
       sketch = Code.string_to_quoted!(source, file: "guide/#{id}.exs")

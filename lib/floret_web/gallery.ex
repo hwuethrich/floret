@@ -10,7 +10,7 @@ defmodule FloretWeb.Gallery do
   @featured [:lace, :type_rings, :tunnel]
   @entries for group <- Examples.groups(), example <- group.examples, into: %{}, do: {example.id, example}
 
-  @sources for id <- @featured, into: %{}, do: {Atom.to_string(id), Map.fetch!(@entries, id).source}
+  @sources for id <- [:garden | @featured], into: %{}, do: {Atom.to_string(id), Map.fetch!(@entries, id).source}
 
   @sketches (for id <- @featured do
                %{source: source, label: label} = Map.fetch!(@entries, id)
@@ -23,6 +23,15 @@ defmodule FloretWeb.Gallery do
                reel = scene |> Floret.Asobi.to_reel() |> JSON.encode!()
                %{id: Atom.to_string(id), label: label, reel: reel}
              end)
+
+  # Each equally spaced flower occupies one cell in a transparent strip.
+  # The homepage can plant more copies without evaluating Elixir on each click.
+  garden = Floret.Script.eval(@sources["garden"], file: "garden.exs")
+
+  @garden %{
+    count: Enum.count(garden.picture),
+    reel: JSON.encode!(Floret.Asobi.to_reel(%{garden | background: Floret.Color.parse(:transparent)}))
+  }
 
   @jellyfish elem(FloretWeb.GuideLive.Examples.get(:jellyfish), 0)
 
@@ -56,6 +65,7 @@ defmodule FloretWeb.Gallery do
   @archive "data:application/zip;base64," <> Base.encode64(zip)
   def archive, do: @archive
   def sketches, do: @sketches
+  def garden, do: @garden
   def source("jellyfish"), do: @jellyfish
   def source(id), do: Map.get(@sources, id)
 end

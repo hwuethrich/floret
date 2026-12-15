@@ -87,40 +87,27 @@ export const Bloom = {
   destroyed() { this.player.destroy(); }
 };
 
-export const Pool = {
+// The playground sketch draws one row. Render it once per frame and reuse
+// its cells for the extra flowers, including when several share a color.
+export const Garden = {
   mounted() {
-    const water = this.el.querySelector(".water");
-    const canvas = water.querySelector("canvas");
+    const soil = this.el.querySelector(".soil");
+    const canvas = soil.querySelector("canvas");
     const ctx = canvas.getContext("2d");
     const status = this.el.querySelector("[role=status]");
-    // Each skin is the guide's real Floret drawing. Reuse five small canvases
-    // even when the visitor fills the pool with swimmers.
-    const skins = JSON.parse(this.el.dataset.swimmers).map(reel => {
-      const sprite = document.createElement("canvas");
-      sprite.width = 210;
-      sprite.height = 360;
-      const picture = window.AsobiPaint.prepare(window.AsobiCheck.reel(reel));
-      const context = sprite.getContext("2d");
-      return (t) => {
-        picture.draw(context, sprite.width, sprite.height, { t });
-        return sprite;
-      };
-    });
-    const swimmers = [];
+    const reel = window.AsobiCheck.reel(JSON.parse(this.el.dataset.reel));
+    const picture = window.AsobiPaint.prepare(reel);
+    const count = Number(this.el.dataset.count);
+    const strip = document.createElement("canvas");
+    const row = strip.getContext("2d");
+    const flowers = Array.from({ length: count }, (_, i) => ({
+      cell: i, x: (i + .5) / count, scale: 1, bend: 0
+    }));
+    let next = 0;
     let time = 0;
     let pointer;
-    const current = { x: .5, y: .5, weight: 0 };
-    function add(x, y, scale) {
-      if (swimmers.length >= 12) swimmers.shift();
-      const index = (swimmers.at(-1)?.index ?? -1) + 1;
-      swimmers.push({ x, y, scale, index });
-      status.textContent = swimmers.length + " jellyfish";
-    }
-    add(.13, .43, .87);
-    add(.34, .68, .68);
-    add(.53, .39, 1);
-    add(.72, .64, .75);
-    add(.89, .37, .56);
+    const announce = () => { status.textContent = flowers.length + " flowers"; };
+    announce();
 
     const draw = seconds => {
       const dt = seconds - time;
@@ -128,61 +115,72 @@ export const Pool = {
       const { width, height } = canvas;
       if (!width || !height) return;
       ctx.clearRect(0, 0, width, height);
+      picture.draw(row, strip.width, strip.height, { t: time });
 
-      // Ease toward the pointer, then drift back to the original positions.
-      const amount = 1 - Math.exp(-6 * dt);
-      if (pointer) {
-        current.x += (pointer.x - current.x) * amount;
-        current.y += (pointer.y - current.y) * amount;
-      }
-      current.weight += ((pointer ? 1 : 0) - current.weight) * amount;
-
-      ctx.lineWidth = height / 300;
-      for (let i = 0; i < 24; i++) {
-        const rise = (i * .73 + time / (6 + i % 9)) % 1;
-        const x = width * ((i * .39) % 1 + .015 * Math.sin(time + i));
-        ctx.strokeStyle = "rgba(177, 199, 255, " + .25 * Math.sin(Math.PI * rise) + ")";
+      // A little drifting pollen between the stems.
+      ctx.fillStyle = "#ffed9c";
+      for (let i = 0; i < 36; i++) {
+        const phase = i * 3 + time * .8;
+        const x = width * (i * .618 % 1) + height * .04 * Math.sin(phase);
+        const y = height * (.48 + .39 * Math.cos(i * 2) + .08 * Math.sin(phase * .65));
+        ctx.globalAlpha = .46 + .32 * Math.sin(phase);
         ctx.beginPath();
-        ctx.arc(x, height * (1 - rise), height * (.004 + .004 * (i % 4)), 0, 2 * Math.PI);
-        ctx.stroke();
+        ctx.arc(x, y, height * (.003 + i % 3 * .002), 0, 2 * Math.PI);
+        ctx.fill();
       }
+      ctx.globalAlpha = 1;
 
-      const sprites = new Map();
-      for (const { x, y, scale, index } of swimmers) {
-        const style = index % skins.length;
-        if (!sprites.has(style)) sprites.set(style, skins[style](time));
-        const size = scale * Math.min(height * .49, width * .31);
-        const phase = time * .75 + index * 2;
-        const sway = Math.sin(phase);
-        const dx = (current.x - x) * current.weight * .09;
-        const dy = (current.y - y) * current.weight * .14;
+      const cellWidth = strip.width / count;
+      for (const flower of flowers) {
+        // Reserve space on either side for the head to sway, even at phone widths.
+        const size = height * flower.scale;
+        const edge = size * .29;
+        const x = Math.min(width - edge, Math.max(edge, flower.x * width));
+        const dx = pointer == null ? 0 : (x - pointer * width) / height;
+        const wind = .65 * dx * Math.exp(-10 * dx * dx);
+        flower.bend += (wind - flower.bend) * (1 - Math.exp(-7 * dt));
+        const progress = flower.planted == null ? 1 : Math.min(1, (time - flower.planted) / .55);
+        const h = size * (1 - .9 * (1 - progress) ** 3);
+        const w = h * cellWidth / strip.height;
         ctx.save();
-        ctx.translate(width * (x + dx) + size * .13 * sway, height * (y + dy) + size * .09 * Math.cos(phase));
-        ctx.rotate(.14 * sway + 2 * dx);
-        ctx.drawImage(sprites.get(style), -size * .5, -size * .86, size, size * 1.72);
+        ctx.translate(x, height + 1);
+        ctx.rotate(flower.bend);
+        ctx.drawImage(strip, flower.cell * cellWidth, 0, cellWidth, strip.height, -w / 2, -h, w, h);
         ctx.restore();
       }
     };
 
     const position = event => {
-      const box = water.getBoundingClientRect();
+      const box = soil.getBoundingClientRect();
       return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
     };
-    water.onpointermove = event => { pointer = position(event); };
-    water.onpointerleave = () => { pointer = null; };
-    water.onclick = event => {
-      const { x, y } = event.detail ? position(event) : { x: .2 + Math.random() * .6, y: .5 };
-      add(Math.min(.94, Math.max(.06, x)), Math.min(.78, Math.max(.25, y)), .55 + Math.random() * .35);
+    soil.onpointermove = event => { pointer = position(event).x; };
+    soil.onpointerleave = () => { pointer = undefined; };
+    soil.onclick = event => {
+      const { x, y } = event.detail ? position(event) : { x: .1 + Math.random() * .8, y: .3 };
+      if (flowers.length >= 12) flowers.shift();
+      flowers.push({
+        cell: next++ % count,
+        x,
+        scale: Math.min(1, Math.max(.38, 1.2 - y)),
+        bend: 0,
+        planted: this.player.playing ? time : null
+      });
+      announce();
       draw(time);
     };
     this.resize = new ResizeObserver(() => {
       const scale = Math.min(2, devicePixelRatio);
-      canvas.width = water.clientWidth * scale;
-      canvas.height = water.clientHeight * scale;
+      canvas.width = soil.clientWidth * scale;
+      canvas.height = soil.clientHeight * scale;
+      // Whole cells avoid drawing a fractional pixel from the next flower.
+      const cellWidth = Math.ceil(canvas.height * reel.view[2] / reel.view[3] / count);
+      strip.width = count * cellWidth;
+      strip.height = Math.round(strip.width * reel.view[3] / reel.view[2]);
       draw(time);
     });
-    this.resize.observe(water);
-    this.player = playback(water, this.el.querySelector(".motion-toggle"), draw);
+    this.resize.observe(soil);
+    this.player = playback(soil, this.el.querySelector(".motion-toggle"), draw);
   },
 
   destroyed() {

@@ -90,6 +90,7 @@ export function playback(element, button, draw) {
   sync();
 
   return {
+    get playing() { return playing; },
     pause,
     autoplay() { setPlaying(!reduced.matches); },
     restart(next) {

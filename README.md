@@ -23,9 +23,9 @@ Open [localhost:4000](http://localhost:4000) or the address Mix prints. The flow
 
 In **Draw a list**, drag a number, add another one, or shuffle the list. Switch between discs, hearts and bars to see three ways to draw the same values. **Edit in playground** opens either sketch with your changes. Copying the code includes the full palette and `import Floret`.
 
-Tap the water to add a jellyfish. **See how they swim** opens the guide’s `Jelly` example in the playground. The pool keeps the newest twelve swimmers on screen. Animations pause when you scroll past them and start paused if you prefer reduced motion.
+In **Plant a garden**, tap to plant a wildflower or focus the garden and press **Enter**. Move the pointer through the stems to make them sway. The garden keeps the newest twelve flowers. **See how they grow** opens the [five original flowers](priv/examples/basics/garden.exs) in the playground. Animations pause when you scroll past them and start paused if you prefer reduced motion.
 
-In **Keep playing**, select [Folding lace](http://localhost:4000/?page=playground&example=lace), [Type rings](http://localhost:4000/?page=playground&example=type_rings) or [Neon tunnel](http://localhost:4000/?page=playground&example=tunnel) to run the sketch and edit its code. Use **Examples → Restore my sketch** to return to your draft. **Download example code** at the bottom of the page saves all 26 starting sketches as Elixir files, even while offline.
+In **Keep playing**, select [Folding lace](http://localhost:4000/?page=playground&example=lace), [Type rings](http://localhost:4000/?page=playground&example=type_rings) or [Neon tunnel](http://localhost:4000/?page=playground&example=tunnel) to run the sketch and edit its code. Use **Examples → Restore my sketch** to return to your draft. **Download example code** at the bottom of the page saves all 27 starting sketches as Elixir files, even while offline.
 
 To add a [numeric slider](API.md#numeric-sliders) to your own sketch, try `petals = slider(:petals, 3..16, default: 6)` and use `repeat(value(petals))`. Moving the slider runs the last submitted code again. Exported files use the selected numbers. For a live motion that stays interactive in an HTML export, try `circle(20) |> pulse() |> by(slider(:size))` or `by(mouse(:x))`.
 

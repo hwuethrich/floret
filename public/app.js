@@ -1,6 +1,6 @@
 import { CodeExample, MotionPreview } from "./examples.js";
 import { InputPreview } from "./input_preview.js";
-import { Bloom, Pool, Snippet } from "./home.js";
+import { Bloom, Garden, Snippet } from "./home.js";
 import { SketchControls } from "./sliders.js";
 
 const Navigation = {
@@ -35,7 +35,7 @@ async function boot() {
     import("./out/live.js"), import("./playground.js")
   ]);
   // LocalLiveView routes this page's channels to Popcorn inside the worker.
-  const hooks = { Playground, SketchControls, Navigation, CodeExample, InputPreview, Bloom, Pool, Snippet, MotionPreview };
+  const hooks = { Playground, SketchControls, Navigation, CodeExample, InputPreview, Bloom, Garden, Snippet, MotionPreview };
   const live = new LiveSocket("/live", Socket, { hooks });
   const assetsUrl = new URL("./out/", import.meta.url).href;
   const engine = LLVEngine.create(live, { assetsUrl });
