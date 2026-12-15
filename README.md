@@ -19,7 +19,7 @@ mix deps.get
 mix popcorn.dev
 ```
 
-Open [localhost:4000](http://localhost:4000) or the address Mix prints. On the [landing page](docs/home.png), drag the `6` in `repeat(6)` to grow more petals. Tap a number to increment it or use the arrow keys. Click `drop` to try a heart, triangle or square, and the color swatch to change the gradient.
+Open [localhost:4000](http://localhost:4000) or the address Mix prints. On the [landing page](docs/home.png), drag the `6` in `repeat(6)` to grow more petals. Tap a number to increment it or use the arrow keys. Click `drop` to try a heart, triangle or square. Select `[:lavender, :blueviolet]` to cycle through the gradients. Each dot shows the color of the Elixir atom beside it.
 
 In **Draw a list**, drag a number, add another one, or shuffle the list. Switch between discs, hearts and bars to see three ways to draw the same values. **Edit in playground** opens either sketch with your changes. Copying the code includes the full palette and `import Pipette`.
 

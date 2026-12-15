@@ -1,17 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -25 50 50">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <title>Pipette</title>
   <defs>
-    <radialGradient id="violet" gradientUnits="userSpaceOnUse" cx="-2.4" cy="14" r="11">
+    <linearGradient id="bulb" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ab81ff"/>
+      <stop offset=".52" stop-color="#7944ed"/>
+      <stop offset="1" stop-color="#4621ae"/>
+    </linearGradient>
+    <radialGradient id="ink" cx=".32" cy=".34" r=".7">
       <stop stop-color="#d1b6ff"/>
       <stop offset=".5" stop-color="#935fff"/>
       <stop offset="1" stop-color="#5424c2"/>
     </radialGradient>
-    <path id="drop" fill="url(#violet)" d="M2 2C-3 6 -7 12 -7 16.5a7 7 0 0 0 14 0C7 11.5 .8 9 2 2Z"/>
   </defs>
-  <use href="#drop"/>
-  <use href="#drop" transform="rotate(60)"/>
-  <use href="#drop" transform="rotate(120)"/>
-  <use href="#drop" transform="rotate(180)"/>
-  <use href="#drop" transform="rotate(240)"/>
-  <use href="#drop" transform="rotate(300)"/>
+  <g transform="translate(8 32) rotate(-40)">
+    <path d="M25-5H7L2-2.2Q-2 0 2 2.2L7 5H25Z" fill="#efe9ff" stroke="#482094" stroke-linejoin="round" stroke-width="3.4"/>
+    <path d="M5 0L8-3.3H12L20 3.3H8Z" fill="#8650ee"/>
+    <path d="M24-8H36a8 8 0 0 1 0 16H24Z" fill="url(#bulb)"/>
+    <path d="M30-4.5H36Q38-4.5 39-3" fill="none" stroke="#d7c1ff" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="21" y="-12" width="6" height="24" rx="3" fill="#5223bc"/>
+  </g>
+  <path d="M8 35Q7 37 10.5 40C16 48 1 51 2 42Q2.5 39 8 35Z" fill="url(#ink)"/>
 </svg>
