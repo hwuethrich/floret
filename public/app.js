@@ -1,3 +1,5 @@
+import { GuideExample, GuideMotion } from "./guide.js";
+
 const Navigation = {
   mounted() {
     document.querySelector("link[rel=icon]").href = this.el.dataset.mark;
@@ -26,7 +28,8 @@ async function boot() {
     import("./out/live.js"), import("./playground.js")
   ]);
   // LocalLiveView routes this page's channels to Popcorn inside the worker.
-  const live = new LiveSocket("/live", Socket, { hooks: { Playground, Navigation } });
+  const hooks = { Playground, Navigation, GuideExample, GuideMotion };
+  const live = new LiveSocket("/live", Socket, { hooks });
   const assetsUrl = new URL("./out/", import.meta.url).href;
   const engine = LLVEngine.create(live, { assetsUrl });
   live.connect();

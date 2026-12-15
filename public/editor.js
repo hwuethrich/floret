@@ -1,17 +1,15 @@
 import { mountAssist } from "./assist.js";
-
-// The textarea is the sole source of text for the VM.
-const tokens = /(?<comment>#[^\n]*)|(?<string>"(?:\\[\s\S]|[^"\\])*"?|'(?:\\[\s\S]|[^'\\])*'?)|(?<keyword>\b(?:import|def|defmodule|defstruct|defimpl|do|end|fn|if|else|for|case|when)\b|\b\w+:)|(?<module>\b[A-Z]\w*)|(?<pipe>\|>)|(?<function>\b[a-z_]\w*[?!]?(?=\())|(?<number>\b\d+(?:\.\d+)?\b)/g;
+import { highlight } from "./highlight.js";
 
 export function mountEditor(source, signal, savedDraft) {
   const numbers = document.querySelector("#numbers");
-  const highlight = document.querySelector("#highlight");
+  const highlightLayer = document.querySelector("#highlight");
   const position = document.querySelector("#position");
   let masked;
 
   function syncScroll() {
-    highlight.scrollTop = numbers.scrollTop = source.scrollTop;
-    highlight.scrollLeft = source.scrollLeft;
+    highlightLayer.scrollTop = numbers.scrollTop = source.scrollTop;
+    highlightLayer.scrollLeft = source.scrollLeft;
   }
 
   function showPosition() {
@@ -25,25 +23,9 @@ export function mountEditor(source, signal, savedDraft) {
     const lines = code.split("\n").length;
     numbers.textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
 
-    const fragment = document.createDocumentFragment();
-    const chunks = [];
-    let start = 0;
-    for (const match of code.matchAll(tokens)) {
-      const plain = code.slice(start, match.index);
-      fragment.append(plain);
-      const span = document.createElement("span");
-      span.className = Object.keys(match.groups).find(key => match.groups[key] !== undefined);
-      span.textContent = match[0];
-      if (match.groups.function) span.dataset.offset = match.index;
-      // Keep textarea offsets intact while hiding quotes, comments and their parentheses.
-      const literal = match.groups.comment || match.groups.string;
-      chunks.push(plain, literal ? "\0".repeat(literal.length) : match[0]);
-      fragment.append(span);
-      start = match.index + match[0].length;
-    }
-    masked = chunks.join("") + code.slice(start);
-    fragment.append(code.slice(start) + "\u200b");
-    highlight.replaceChildren(fragment);
+    const result = highlight(code);
+    masked = result.masked;
+    highlightLayer.replaceChildren(result.fragment, "\u200b");
     syncScroll();
     showPosition();
   }
@@ -52,7 +34,7 @@ export function mountEditor(source, signal, savedDraft) {
   source.addEventListener("scroll", syncScroll, { signal });
   source.addEventListener("selectionchange", showPosition, { signal });
   render();
-  const closeAssist = mountAssist(source, highlight, () => masked, signal);
+  const closeAssist = mountAssist(source, highlightLayer, () => masked, signal);
 
   const toggle = document.querySelector("#examples");
   const choices = document.querySelector("#choices");

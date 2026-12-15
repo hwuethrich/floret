@@ -2,6 +2,8 @@ defmodule PipetteWeb.GuideLive.FlowerComponent do
   @moduledoc "A self-contained lesson with a live Pipette SVG and matching code."
   use PipetteWeb, :live_component
 
+  import PipetteWeb.GuideComponents
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, count: 8)}
 
@@ -12,34 +14,40 @@ defmodule PipetteWeb.GuideLive.FlowerComponent do
   @impl true
   def render(assigns) do
     ~H"""
-    <section id={@id} class="flower-demo" aria-label="Try changing the petal count">
-      <pre><code>import Pipette
+    <section id={@id} aria-label="Try changing the petal count">
+      <.demo id="example-flower">
+        <:code>
+          <pre><code>import Pipette
 
     petal(34, 12)
     |> repeat(<mark>{@count}</mark>)
     |> in_fan()
     |> colored([:coral, :gold])</code></pre>
-      <div class="flower-picture" role="img" aria-label={"Flower with #{@count} petals"}>
-        {Phoenix.HTML.raw(flower(@count))}
-      </div>
-      <div class="flower-controls">
-        <span>Petals</span>
-        <button
-          type="button"
-          phx-target={@myself}
-          phx-click="less"
-          disabled={@count == 3}
-          aria-label="Fewer petals"
-        >−</button>
-        <output aria-live="polite">{@count}</output>
-        <button
-          type="button"
-          phx-target={@myself}
-          phx-click="more"
-          disabled={@count == 24}
-          aria-label="More petals"
-        >+</button>
-      </div>
+        </:code>
+        <:preview>
+          <div class="flower-picture" role="img" aria-label={"Flower with #{@count} petals"}>
+            {Phoenix.HTML.raw(flower(@count))}
+          </div>
+        </:preview>
+        <:controls>
+          <span>Petals</span>
+          <button
+            type="button"
+            phx-target={@myself}
+            phx-click="less"
+            disabled={@count == 3}
+            aria-label="Fewer petals"
+          >−</button>
+          <output aria-live="polite">{@count}</output>
+          <button
+            type="button"
+            phx-target={@myself}
+            phx-click="more"
+            disabled={@count == 24}
+            aria-label="More petals"
+          >+</button>
+        </:controls>
+      </.demo>
     </section>
     """
   end

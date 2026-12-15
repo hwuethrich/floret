@@ -54,7 +54,7 @@ Pictures are immutable values. `repeat/2` returns a list, layouts accept enumera
 
 Choose **Examples**, pick a sketch, then press **Run**. **Restore my sketch** brings back your previous draft.
 
-Open the [Guide](http://localhost:4000/?page=guide) to try the [interactive flower](docs/guide.png) and explore eight chapters. Each chapter has a shareable URL. Use **Playground** or browser history to return to the editor with your sketch and preview intact.
+The [Guide](http://localhost:4000/?page=guide) pairs copyable Elixir code with previews. Change the [flower’s petal count](docs/guide.png), compare [three layouts](http://localhost:4000/?page=guide&topic=layout) or pause a [traveling wave](http://localhost:4000/?page=guide&topic=motion). Each chapter has a shareable URL. Use **Playground** or browser history to return to the editor with your sketch and preview intact.
 
 | Sketch | Try changing |
 | --- | --- |

@@ -150,7 +150,7 @@ textarea {
 textarea::selection { background: #9476ff42; }
 .editor:focus-within { border-color: #c6bcf5; }
 .keyword, .pipe { color: #8052ce; }
-.module { color: #ab3c71; }
+.module, .atom { color: #ab3c71; }
 .function { color: #295cb9; }
 .number { color: #bd5816; }
 .string { color: #087a64; }
@@ -271,13 +271,4 @@ code { color: #593aba; font: 14px var(--mono); }
   #highlight { opacity: 0; }
   textarea { color: CanvasText; }
   #functions [aria-selected=true] { outline: 2px solid Highlight; outline-offset: -2px; }
-}
-
-.sample {
-  padding: 16px;
-  overflow: auto;
-  border-radius: 10px;
-  color: #4c339c;
-  background: #f5f3ff;
-  font: 14px/1.65 var(--mono);
 }

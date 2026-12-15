@@ -4,7 +4,7 @@ defmodule PipetteWeb.CoreComponents do
 
   attr(:name, :atom,
     required: true,
-    values: [:book, :back, :examples, :chevron, :run, :reset, :preview, :expand]
+    values: [:book, :back, :copy, :examples, :chevron, :run, :reset, :preview, :expand]
   )
 
   def icon(assigns) do
@@ -12,6 +12,7 @@ defmodule PipetteWeb.CoreComponents do
     <svg class={"icon-#{@name}"} viewBox="0 0 24 24" aria-hidden="true">
       <path :if={@name == :book} d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15" />
       <path :if={@name == :back} d="M20 12H4m7-7-7 7 7 7" />
+      <path :if={@name == :copy} d="M8 8h12v13H8zM15 5V3H3v13h2" />
       <path :if={@name == :chevron} d="m6 9 6 6 6-6" />
       <path :if={@name == :examples} d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
       <path

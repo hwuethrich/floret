@@ -1,0 +1,120 @@
+defmodule PipetteWeb.GuideLive.Examples do
+  @moduledoc """
+  Short, standalone sketches for the guide. Compile each snippet into a
+  function so the preview runs the exact Elixir the reader sees. Only the
+  literals below become code. Chapter URLs and events select existing keys.
+  """
+
+  @layouts [
+    {:grid, "Grid", "in_grid(columns: 6, gap: 3)"},
+    {:ring, "Ring", "in_ring(radius: 32)"},
+    {:spiral, "Spiral", "in_spiral(spacing: 6)"}
+  ]
+
+  @dots (for {key, _, layout} <- @layouts do
+           {key,
+            """
+            first = colored(circle(3), :gold)
+            dots = repeat(circle(3), 23)
+
+            [first | dots]
+            |> #{layout}
+            |> colored([:turquoise, :orchid])
+            """}
+         end)
+
+  @sketches [
+    discs: """
+    to_art([1, 2, 3])
+    |> colored([:turquoise, :orchid, :gold])
+    """,
+    bars: """
+    heights = [12, 30, 18, 42, 26, 16]
+
+    heights
+    |> to_art(
+      as: &rect(7, &1),
+      align: :bottom,
+      gap: 3
+    )
+    |> colored([:coral, :gold])
+    """,
+    shapes: """
+    [
+      circle(10), square(20), star(5, 11),
+      heart(22), polygon(6, 11), ring(10, 3)
+    ]
+    |> in_grid(columns: 3, gap: 8)
+    |> colored([:coral, :gold, :turquoise])
+    """,
+    layers: """
+    disc = circle(24) |> colored(:slateblue)
+    badge = star(5, 16) |> colored(:gold)
+
+    group([disc, badge])
+    """,
+    rays: """
+    rect(4, 14)
+    |> move(up: 22)
+    |> repeat(16)
+    |> in_fan()
+    |> colored([:gold, :coral])
+    """,
+    palette: """
+    petal(32, 10)
+    |> repeat(15)
+    |> in_fan()
+    |> colored([:gold, :coral, :deeppink])
+    """,
+    gradient: """
+    petal(32, 10)
+    |> repeat(15)
+    |> in_fan()
+    |> colored(
+      from: :gold,
+      to: :deeppink,
+      angle: 45
+    )
+    |> glowing(2)
+    """,
+    bounce: """
+    circle(4)
+    |> repeat(9)
+    |> in_row(gap: 3)
+    |> colored([:turquoise, :orchid])
+    |> bounce(height: 24, every: 2)
+    |> one_by_one()
+    |> show(margin: 6)
+    """,
+    canvas: """
+    star(6, 24)
+    |> colored(:gold)
+    |> move(right: 26)
+    |> show(
+      size: {140, 90},
+      background: "#5132b4"
+    )
+    """,
+    snapshot: """
+    circle(6)
+    |> colored(:coral)
+    |> orbit(radius: 24, every: 4)
+    |> at(1)
+    |> on(ring(24, 1))
+    |> save("orbit.svg")
+    """
+  ]
+
+  def layouts, do: Enum.map(@layouts, fn {key, label, _} -> {key, label} end)
+  def keys, do: Keyword.keys(@sketches ++ @dots)
+
+  for {id, body} <- @sketches ++ @dots do
+    source = "import Pipette\n\n" <> String.trim_trailing(body)
+    sketch = Code.string_to_quoted!(source, file: "guide/#{id}.exs")
+
+    def get(unquote(id)) do
+      value = unquote(sketch)
+      {unquote(source), value}
+    end
+  end
+end

@@ -1,0 +1,40 @@
+<p>
+  A motion describes how a picture changes over time. <code>every:</code> is the
+  duration of one loop in seconds. A smaller number makes it faster.
+</p>
+<h3>Turn a bounce into a wave</h3>
+<p>
+  Each dot bounces 24 units in a two-second loop. <code>one_by_one()</code>
+  spreads the start times evenly across that loop. Pause to compare neighboring dots.
+</p>
+<.example name={:bounce} alt="Nine dots taking turns bouncing to form a traveling wave" />
+<p>
+  Remove <code>one_by_one()</code> in the playground and the row bounces as one.
+  Try <code>pulse(to: 2)</code> to change size, <code>sway(by: 30)</code> to rock
+  back and forth, or <code>trail(4)</code> to leave echoes.
+</p>
+<h3>Control time with an input</h3>
+<p>
+  Add <code>|&gt; by(:slider, :size)</code> after <code>pulse(to: 2)</code>.
+  Hover over the playground preview and drag the slider from the original size to twice that size.
+  Use <code>by(:mouse_x)</code> to follow the pointer instead.
+</p>
+<p>
+  For a trigger, add <code>when_clicked()</code>, <code>while_hovered()</code>
+  or <code>when_pressed("x")</code>
+  after the motion. For instance, <code>star() |&gt; flash(from: 0.3) |&gt; when_clicked()</code>
+  lights up when clicked.
+  Audio starts on interaction.
+  Microphone sketches need browser permission.
+</p>
+<h3>Write a custom loop</h3>
+<p>
+  <code>animate(3, fn p, t -&gt; rotate(p, 360 * t) end)</code> rotates a picture
+  once in three seconds. Pipette samples the function before playback.
+  The fraction <code>t</code> starts at zero and approaches one, then starts over.
+  Use <code>noise(loop: t)</code> to vary a value smoothly across the seam.
+</p>
+<p>
+  For a color loop, try <code>circle() |&gt; shift_color([:gold, :coral])</code>.
+  Add <code>|&gt; fade(to: 0.2)</code> to cycle between full and partial opacity.
+</p>
