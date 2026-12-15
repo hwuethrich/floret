@@ -68,8 +68,7 @@ defmodule Pipette.Evaluator do
     %{
       "ok" => true,
       "reel" => Pipette.Asobi.to_reel(pic),
-      "sliders" => sliders,
-      "speedSlider" => match?(%Pipette.Scene{speed: :slider}, pic)
+      "sliders" => sliders
     }
   end
 

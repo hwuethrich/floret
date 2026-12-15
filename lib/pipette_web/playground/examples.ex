@@ -6,6 +6,7 @@ defmodule PipetteWeb.Playground.Examples do
     {:basics, "Pipette",
      [
        flower: "Spinning flower",
+       controls: "Flower sliders",
        discs: "Data to discs",
        fireworks: "Fireworks",
        spiral: "Sine spiral",

@@ -1,5 +1,4 @@
 import { playback, prepareMotion } from "./examples.js";
-import { speedSlider } from "./speed.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const ease = "cubic-bezier(.2,.7,.3,1)";
@@ -8,9 +7,7 @@ const unfoldMs = 880;
 // Keep the outgoing frame just long enough to blend into the new LiveView DOM.
 function snapshot(frame) {
   const image = frame.querySelector("img, canvas");
-  const copy = image.cloneNode();
-  if (image instanceof HTMLCanvasElement) copy.getContext("2d").drawImage(image, 0, 0);
-  return copy;
+  return image instanceof HTMLCanvasElement ? image : image.cloneNode();
 }
 
 // Unfold copies of the actual shaded drop, using the sketch's dimensions.
@@ -36,7 +33,7 @@ function transition(root, previous, from) {
   const source = root.querySelector(".logo-code");
   const showLines = { clipPath: ["inset(0 0 calc(100% - max(3lh, var(--offset))) 0)", "inset(0)"] };
   for (const pre of source.children) pre.animate(showLines, { duration: 410, easing: ease });
-  root.querySelector(".step-tip, #logo-speed").animate(
+  root.querySelector(".step-tip, #logo-controls").animate(
     { opacity: [0, 1], transform: ["translateY(7px)", "translateY(0)"] },
     { duration: 380, easing: ease }
   );
@@ -81,8 +78,25 @@ export const LogoWalkthrough = {
       const from = this.current;
       this.player.restart(this.step());
       transition(this.el, this.previous, from);
+    } else if (this.current === "interactive") {
+      this.prepareFlower();
     }
     this.previous = null;
+  },
+
+  // Carry the fraction of a turn across changes to both period and geometry.
+  // A paused flower can gain petals without changing its angle.
+  prepareFlower() {
+    const canvas = this.el.querySelector("[data-reel]");
+    if (!canvas) {
+      this.turn = 0;
+      this.draw = null;
+      return;
+    }
+    const reel = JSON.parse(canvas.dataset.reel);
+    this.period = reel.scene[1].every;
+    this.draw = prepareMotion(canvas, reel);
+    this.draw(this.turn * this.period);
   },
 
   step() {
@@ -90,32 +104,31 @@ export const LogoWalkthrough = {
     const seconds = Number(this.el.dataset.seconds);
     this.current = step;
     const active = this.el.querySelector(".logo-steps [aria-pressed=true]");
-    const canvas = this.el.querySelector("[data-reel]");
-    const draw = canvas && prepareMotion(canvas);
-    const start = this.motionTime || 0;
-    const holder = this.el.querySelector("#logo-speed");
-    const slider = holder && speedSlider();
+    this.prepareFlower();
+    const holder = this.el.querySelector("#logo-controls");
+    let last = 0;
     let held = false;
     this.hold = null;
-    if (slider) {
-      holder.replaceChildren(slider.control);
+    if (holder) {
       this.hold = () => {
         held = true;
         active.style.removeProperty("--progress");
       };
       if (this.selected === step) this.hold();
-      slider.control.addEventListener("pointerdown", this.hold);
-      slider.control.addEventListener("focusin", this.hold);
-      slider.control.addEventListener("input", this.hold);
+      holder.addEventListener("pointerdown", this.hold);
+      holder.addEventListener("focusin", this.hold);
+      holder.addEventListener("input", this.hold);
     }
     let advancing = false;
 
-    // Only changes of step cross the worker boundary. Speed changes affect
-    // the flower's clock, independently of the walkthrough's countdown.
+    // Frame playback stays in the browser between step or slider changes.
     return elapsed => {
       if (advancing) return;
-      this.motionTime = draw ? start + (slider ? slider.time(elapsed) : elapsed) : 0;
-      draw?.(this.motionTime);
+      if (this.draw) {
+        this.turn = (this.turn + (elapsed - last) / this.period) % 1;
+        last = elapsed;
+        this.draw(this.turn * this.period);
+      }
       if (held) return;
       active.style.setProperty("--progress", Math.min(1, elapsed / seconds));
       if (elapsed >= seconds) {

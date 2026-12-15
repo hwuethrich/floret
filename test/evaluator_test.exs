@@ -23,12 +23,9 @@ defmodule Pipette.EvaluatorTest do
     assert message =~ "sketch.exs:1"
   end
 
-  test "playback speed is a presentation control outside the Asobi reel" do
-    sketch = "import Pipette\nstar() |> spin(every: 4)"
-    assert %{"reel" => reel, "speedSlider" => false} = evaluate(sketch)
-    assert %{"reel" => ^reel, "speedSlider" => true} = evaluate(sketch <> " |> show(speed: :slider)")
-    assert %{"ok" => false} = evaluate(sketch <> " |> show(speed: :unknown)")
-    assert %{"speedSlider" => false} = evaluate(sketch <> " |> show(speed: :slider) |> at(1)")
+  test "speed is no longer a presentation option" do
+    assert %{"ok" => false, "message" => message} = evaluate("import Pipette\nstar() |> show(speed: :slider)")
+    assert message =~ "speed"
   end
 
   test "slider values can change a sketch's geometry and timing independently" do

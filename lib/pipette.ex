@@ -310,7 +310,7 @@ defmodule Pipette do
   @doc "Play a sound with a trigger. Use a MIDI note from 0 to 127 or a sound such as `:bell` or `:kick`."
   defdelegate sounding(pic, sound), to: Input
 
-  @doc "Frame the drawing with `show(background: :navy, size: {360, 200})`. Add `speed: :slider` to adjust animation speed during playback."
+  @doc "Frame the drawing and set display options. Try `show(background: :navy, size: {360, 200})`."
   def show(value, opts \\ [])
   def show(%Picture{} = pic, opts), do: Scene.new(pic, opts)
   def show([%Picture{} | _] = pics, opts), do: Scene.new(pics, opts)

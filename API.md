@@ -72,7 +72,31 @@ Named motions take `every:` in seconds or `beats:` with optional `bpm:` (default
 
 After a motion add `when_clicked()`, `while_hovered()`, `when_pressed("x", toggle: true)`, `on_beat(:music)`, `by(:mouse_x)` or `by(:mouse_y)`. Keys apply outside the editor. Share a signal with `twist = by(:slider, :twist)` then `picture |> sway(by: 90) |> by(twist)`. Hover over the preview for sliders. `by(:key, "a")` and `by(:toggle, "a")` also produce signals.
 
-Finish with `show(speed: :slider)` to control the speed of looping animations in the playground or a standalone HTML export. The slider starts at 1× and ranges from 0.25× to 3×. At 2×, `spin(every: 12)` takes six seconds per turn. Audio and input signals keep their original timing.
+### Numeric sliders
+
+`slider(name, range, opts \\ [])` returns a number. Use it wherever you would use a literal, including calculations and comprehensions. For example, try this in the playground.
+
+```elixir
+import Pipette
+
+petals = slider(:petals, 3..16, default: 6)
+hue = slider(:hue, 0..360, default: 265)
+rpm = slider(:speed, 1..15, default: 5)
+
+drop(86)
+|> colored(hsl(hue))
+|> move(down: 51)
+|> repeat(petals)
+|> in_fan()
+|> spin(every: 60 / rpm)
+```
+
+- Use an atom or string name and an increasing range. The default is its first value. Reuse the same name and settings to share a control.
+- Use `slider(:angle, -90..90//15, default: 0)` for integer increments or `slider(:opacity, 0..1, step: 0.05, default: 0.8)` for decimals. The default must fall on a step.
+- Each adjustment reruns the last submitted sketch with the current values. This also repeats any side effects in the code. Press **Run** to apply edits and reset to defaults.
+- Plain Elixir uses the defaults. Downloaded SVG and HTML files use the selected numbers. HTML retains animations and renderer inputs like `by(:slider, :size)`. Numeric controls need the playground's Elixir runtime.
+
+### Sound and display
 
 Pipe a triggered animation into `sounding(:bell)` for a sound or pass a MIDI note from 0 to 127. Sounds include pop, kick, snare, hat, clap and bell. Try `by(:mic, :low)`, `by(:music, :pitch)` or map over `by(:music, bands: 16)`. Audio needs a user gesture in the player. Microphone input requires permission. To add a track, finish with `play("assets/song.wav", volume: 0.5)` after placing your own file in `public/assets/`, or use an audio data URI. A newly requested asset needs a connection.
 

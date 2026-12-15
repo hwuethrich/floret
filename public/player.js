@@ -1,4 +1,16 @@
-import { updateWithSpeed } from "./speed.js";
+// Asobi keeps its clock running between updates. Offset an outer loop so
+// changing its period preserves its current position in the cycle.
+function loopDelay(player, previous, period) {
+  if (previous.every === period) return previous.delay;
+  let clock;
+  player.lead(message => {
+    if (message.type === "clock") clock = message;
+  });
+  const t = clock.paused ?? (performance.timeOrigin + performance.now() - clock.origin) / 1000;
+  const phase = (t - previous.delay) / previous.every;
+  const offset = t - phase * period;
+  return ((offset % period) + period) % period;
+}
 
 export function mountPlayer(preview) {
   const stage = preview.querySelector("#stage");
@@ -7,14 +19,18 @@ export function mountPlayer(preview) {
     controls: false, keys: false, code: false, knobs: true, sound: true
   });
 
-  let speedControl;
+  let previous;
 
-  function present({ reel, file, speedSlider }) {
+  function present({ reel, file, interactive, revision }) {
     const checked = window.AsobiCheck.reel(reel);
-    speedControl?.remove();
-    speedControl = null;
-    if (speedSlider) speedControl = updateWithSpeed(player, checked, stage);
-    else if (player.update(checked) !== checked) throw new Error("Asobi could not display this reel.");
+    const [kind, word] = checked.scene;
+    const loop = interactive && kind === "word" && !word.delay;
+    if (loop && previous && previous.revision === revision && previous.is === word.is) {
+      const delay = loopDelay(player, previous, word.every);
+      if (delay) word.delay = delay;
+    }
+    if (player.update(checked) !== checked) throw new Error("Asobi could not display this reel.");
+    previous = loop ? { revision, is: word.is, every: word.every, delay: word.delay || 0 } : null;
     if (download.href) URL.revokeObjectURL(download.href);
     download.removeAttribute("href");
     download.hidden = !file;
@@ -36,7 +52,7 @@ export function mountPlayer(preview) {
       if (swatches.size === 12) break;
     }
     preview.querySelector("#swatches").replaceChildren(...swatches.values());
-    const details = describe(reel, speedSlider);
+    const details = describe(reel, interactive);
     preview.querySelector("#details").textContent = details;
     stage.setAttribute("aria-label", details);
   }
@@ -44,16 +60,14 @@ export function mountPlayer(preview) {
   return {
     present,
     destroy() {
-      speedControl?.remove();
       if (download.href) URL.revokeObjectURL(download.href);
       player.destroy();
     }
   };
 }
 
-function describe(reel, speedSlider) {
+function describe(reel, interactive) {
   let count = 0;
-  let interactive = false;
   const periods = new Set();
   function visit(node) {
     if (!node) return;
@@ -75,7 +89,7 @@ function describe(reel, speedSlider) {
   }
   visit(reel.scene);
   const loop = periods.size === 1 ? `${[...periods][0]}s loop` : periods.size ? "Animated" : "Still";
-  const motion = interactive || speedSlider ? "Interactive" : loop;
+  const motion = interactive ? "Interactive" : loop;
   if (!count) return motion;
   const noun = count === 1 ? "shape" : "shapes";
   return `${count} ${noun} · ${motion}`;

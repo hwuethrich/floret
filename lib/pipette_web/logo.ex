@@ -21,21 +21,31 @@ defmodule PipetteWeb.Logo do
   """
   @spin_seconds 12
   @spin "|> spin(every: #{@spin_seconds})\n"
+  @controls """
+  petals = slider(:petals, 3..16, default: #{@petals})
+  rpm = slider(:speed, 1..15, default: #{div(60, @spin_seconds)})
+  """
+  @interactive """
+  |> move(down: #{@distance})
+  |> repeat(petals)
+  |> in_fan()
+  |> spin(every: 60 / rpm)
+  """
   @step_seconds 4
   @steps [
     {"drop", "Draw a drop", "Start with a violet drop 86 units tall.", "", @drop <> ~s[|> colored("#935fff")]},
     {"shade", "Add a gradient", "Shift the highlight left to give the drop depth.", @drop, @gradient},
     {"fan", "Form a flower", "Move the drop off center and fan out six copies.", @drop <> @gradient, @fan},
     {"spin", "Make it spin", "Turn the flower once every #{@spin_seconds} seconds.", @drop <> @gradient <> @fan, @spin},
-    {"interactive", "Make it interactive", "Adjust the speed of the spinning flower.",
-     @drop <> @gradient <> @fan <> @spin, "|> show(speed: :slider)"}
+    {"interactive", "Make it interactive", "Adjust the petal count and turns per minute.", "", @controls}
   ]
 
   def steps, do: for({id, title, _, _, _} <- @steps, do: {id, title})
 
   for {{id, _title, tip, prefix, change}, index} <- Enum.with_index(@steps) do
     next = @steps |> Enum.at(rem(index + 1, length(@steps))) |> elem(0)
-    source = String.trim_trailing(@header <> prefix <> change)
+    suffix = if id == "interactive", do: "\n" <> @drop <> @gradient <> @interactive, else: ""
+    source = String.trim_trailing(@header <> prefix <> change <> suffix)
     lines = length(String.split(source, "\n"))
     added = change |> String.trim_trailing() |> String.split("\n") |> length()
     sketch = Code.string_to_quoted!(source, file: "logo.exs")
@@ -52,7 +62,7 @@ defmodule PipetteWeb.Logo do
         source: unquote(source),
         numbers: unquote(Enum.join(1..lines, "\n")),
         added: unquote(added),
-        offset: unquote(lines - added)
+        offset: unquote(length(String.split(@header <> prefix, "\n")) - 1)
       }
     end
   end
@@ -62,16 +72,12 @@ defmodule PipetteWeb.Logo do
   @drop_size 114
   @flower_size 206
 
-  def preview(id) do
+  def preview(id, values \\ %{}) do
     size = if id in ["drop", "shade"], do: @drop_size, else: @flower_size
 
-    case draw(id) do
-      %Pipette.Scene{} = scene ->
-        %{scene | view: Pipette.Geometry.centered(size, size), background: {0, 0, 0, 0}}
-
-      picture ->
-        Pipette.show(picture, background: :transparent, size: {size, size})
-    end
+    Pipette.Slider.collect(values, fn ->
+      id |> draw() |> Pipette.show(background: :transparent, size: {size, size})
+    end)
   end
 
   def fan_layout do

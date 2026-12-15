@@ -15,7 +15,7 @@ function recover() {
   }
 }
 
-function bindControls(run, signal) {
+function bindControls(run, signal, js) {
   const preview = document.querySelector("#preview");
   const expand = document.querySelector("#expand");
 
@@ -24,14 +24,17 @@ function bindControls(run, signal) {
   }
 
   function togglePreview() {
-    const expanded = preview.classList.toggle("expanded");
+    const expanded = !preview.classList.contains("expanded");
+    js.toggleClass(preview, "expanded");
     expand.title = expanded ? "Exit expanded preview" : "Expand preview";
     expand.setAttribute("aria-label", expand.title);
     expand.querySelector("path").setAttribute("d", expanded
       ? "M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"
       : "M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5");
-    document.querySelector("#editor").inert = expanded;
-    document.querySelector("#masthead").inert = expanded;
+    for (const el of document.querySelectorAll("#editor, #masthead")) {
+      if (expanded) js.setAttribute(el, "inert", "");
+      else js.removeAttribute(el, "inert");
+    }
   }
 
   expand.addEventListener("click", togglePreview, { signal });
@@ -54,7 +57,7 @@ export const Playground = {
 
     this.controls = new AbortController();
     const { loadExample, snapshot } = mountEditor(source, this.controls.signal, saved?.draft);
-    bindControls(run, this.controls.signal);
+    bindControls(run, this.controls.signal, this.js());
     this.player = mountPlayer(this.el.querySelector("#preview"));
     this.handleEvent("pipette:example", ({ source }) => {
       loadExample(source);

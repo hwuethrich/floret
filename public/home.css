@@ -59,7 +59,7 @@ body:has(#home-page:not([hidden])) {
   background: white;
   box-shadow: 0 4px 10px #38256105, 0 20px 55px -12px #38256119;
 }
-.logo-source { grid-area: code; position: relative; padding: 0 28px 24px; }
+.logo-source { grid-area: code; position: relative; padding: 0 28px 24px; container-type: inline-size; }
 .file-bar {
   display: flex;
   align-items: center;
@@ -79,7 +79,7 @@ body:has(#home-page:not([hidden])) {
   display: flex;
   gap: 22px;
   padding: 19px 0;
-  min-height: calc(12lh + 38px);
+  min-height: calc(14lh + 38px);
 }
 .logo-code::before {
   content: "";
@@ -91,7 +91,7 @@ body:has(#home-page:not([hidden])) {
   background: #f5f2ff;
   border-left: 3px solid #9364ff;
 }
-.logo-code, .logo-code pre, .logo-code code { font: 500 clamp(13px, 1.2vw, 15px)/1.72 var(--mono); }
+.logo-code, .logo-code pre, .logo-code code { font: 500 min(3.42cqw, 15px)/1.54 var(--mono); }
 .logo-code code { color: #302845; }
 .logo-code .logo-numbers { user-select: none; color: #aaa6bc; text-align: right; min-width: 2ch; }
 .edit-logo { font-size: 14px; color: #6740d7; margin-left: 1px; }
@@ -124,17 +124,22 @@ body:has(#home-page:not([hidden])) {
   width: min(100cqw, 100cqh);
   height: min(100cqw, 100cqh);
 }
-#logo-speed {
+#logo-controls {
   position: absolute;
-  inset: auto 0 3%;
+  inset: auto 4% 3%;
   display: flex;
-  justify-content: center;
+  gap: 10px;
 }
-#logo-speed .speed-control {
+#logo-controls .slider-control {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 13px;
+  gap: 8px;
   background: #ffffffed;
   border: 1px solid #e2daf7;
   box-shadow: 0 3px 10px #4a2c980c;
 }
+#logo-controls output { min-width: 2.3ch; }
 @media (prefers-reduced-motion: no-preference) {
   .logo-code::before { transition: top .38s ease, height .38s ease; }
   .logo-steps button span { transition: color .28s, background-color .28s; }
@@ -248,9 +253,12 @@ body:has(#home-page:not([hidden])) {
   .logo-source { padding-inline: 14px; }
   .logo-code { gap: 10px; }
   .logo-code::before { inset-inline: -14px; }
-  .logo-code, .logo-code pre, .logo-code code { font-size: clamp(11px, 3.35vw, 14px); }
+  #logo-controls { gap: 6px; inset-inline: 2%; }
+  #logo-controls .slider-control { padding-inline: 8px; font-size: 12px; gap: 4px; }
+  .logo-code, .logo-code pre, .logo-code code { font-size: 3.45cqw; }
 }
 @media (max-width: 370px) {
+  .logo-code, .logo-code pre, .logo-code code { font-size: 3.77cqw; }
   .launch-link svg, .logo-numbers { display: none; }
   .logo-steps button { padding-inline: 3px; font-size: 12px; gap: 5px; }
 }

@@ -44,14 +44,24 @@ export async function checkHome(page, url) {
   await slider.waitFor();
   assert.equal(await home.getAttribute("data-step"), "interactive");
   await slider.press("End");
-  assert.equal(await home.locator("#logo-speed span").textContent(), "3×");
+  const petals = home.getByRole("slider", { name: "Petals" });
+  const waitForFlower = (count, seconds) => page.waitForFunction(([count, seconds]) => {
+    const scene = JSON.parse(document.querySelector("#spinning-logo").dataset.reel).scene;
+    return scene[1].every === seconds && scene[2][1].length === count;
+  }, [count, seconds]);
+  await waitForFlower(6, 4);
+  assert.equal(await slider.inputValue(), "15");
   await page.waitForFunction(() => !document.querySelector(".logo-steps [aria-pressed=true]").style.getPropertyValue("--progress"));
   await pause.click();
   const frame = () => home.locator("canvas").evaluate(canvas => canvas.toDataURL());
   const paused = await frame();
   await slider.press("Home");
-  assert.equal(await slider.inputValue(), "0.25");
+  await waitForFlower(6, 60);
+  assert.equal(await slider.inputValue(), "1");
   assert.equal(await frame(), paused);
+  await petals.press("End");
+  await waitForFlower(16, 60);
+  assert.notEqual(await frame(), paused);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await play.waitFor();
 
@@ -82,8 +92,10 @@ export async function checkHome(page, url) {
   await choose("interactive");
   await play.waitFor();
   assert.equal(await frame(), angle);
-  assert.match(await code.textContent(), /\|> show\(speed: :slider\)$/);
-  assert.equal(await slider.inputValue(), "1");
+  assert.match(await code.textContent(), /petals = slider\(:petals, 3\.\.16, default: 6\)/);
+  assert.match(await code.textContent(), /\|> spin\(every: 60 \/ rpm\)$/);
+  assert.equal(await slider.inputValue(), "5");
+  assert.equal(await petals.inputValue(), "6");
 
   const logo = await code.textContent();
   await home.locator(".edit-logo").click();

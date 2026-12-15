@@ -333,30 +333,60 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   assert.match(svg, /&lt;Pipette &amp; you&gt;/);
   assert.equal(await page.evaluate(s => new DOMParser().parseFromString(s, "image/svg+xml")
     .documentElement.localName, svg), "svg");
-  await sketch('star() |> colored(:gold) |> spin() |> show(speed: :slider) |> save("star.html")');
-  await page.getByRole("slider", { name: "Speed" }).waitFor();
-  // Change rate at the same instant. The previous four seconds must not be rescaled.
-  const times = await page.evaluate(async () => {
-    const { speedSlider } = await import("./speed.js");
-    const slider = speedSlider();
-    const input = slider.control.querySelector("input");
-    const start = slider.time(4);
-    input.value = "3";
-    input.dispatchEvent(new Event("input"));
-    return [start, slider.time(4), slider.time(5)];
-  });
-  assert.deepEqual(times, [4, 4, 7]);
+  // Numbers only depend on the last submitted source. Draft edits must
+  // never be run when the user changes a slider.
+  await sketch(`
+    petals = slider(:petals, 3..16, default: 6)
+    rpm = slider(:speed, 1..15, default: 5)
+    drop(86)
+    |> move(down: 51)
+    |> repeat(petals)
+    |> in_fan()
+    |> spin(every: 60 / rpm)
+  `);
+  const draft = 'raise "unsubmitted draft"';
+  await source.fill(draft);
+  const controls = page.locator("#sketch-controls");
+  const count = controls.getByRole("slider", { name: "Petals" });
+  const speed = controls.getByRole("slider", { name: "Speed" });
+  assert.equal(await count.inputValue(), "6");
+  await page.click("#expand");
+  await page.waitForSelector(".preview.expanded");
+  await count.press("End");
+  await page.waitForFunction(() => window.reel.scene[2][1].length === 16);
+  assert.equal(await page.locator(".preview.expanded").count(), 1);
+  assert.ok(await page.locator("#editor").evaluate(el => el.inert));
+  await speed.press("End");
+  await page.waitForFunction(() => window.reel.scene[1].every === 4);
+  assert.equal(await count.inputValue(), "16");
+  assert.equal(await page.locator("#details").innerText(), "16 shapes · Interactive");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".preview.expanded", {state: "detached"});
+  await checkReady();
+  assert.equal(await source.inputValue(), draft);
+  await animates(page);
+
+  await sketch("circle(slider(:radius, 1..5, step: 0.25))");
+  await controls.getByRole("slider", { name: "Radius" }).press("ArrowRight");
+  await page.waitForFunction(() => window.reel.shapes[0][1] === 1.25);
+  await sketch(`
+    n = slider(:points, 3..9, default: 5)
+    star(n) |> colored(:gold) |> spin() |> save("star.html")
+  `);
+  await controls.getByRole("slider", { name: "Points" }).press("End");
+  await page.waitForFunction(() => document.querySelector("#sketch-controls input").getAttribute("value") === "9");
+  await checkReady();
   const html = await getFile();
   const standalone = await context.newPage();
   await standalone.setContent(html);
-  const rate = standalone.getByRole("slider", { name: "Speed" });
-  await rate.press("End");
-  assert.equal(await rate.inputValue(), "3");
+  assert.equal(await standalone.getByRole("slider").count(), 0);
+  const exported = JSON.parse(html.match(/player\.update\(AsobiCheck\.reel\((\{.*\})\)\);/)[1]);
+  compare(exported.shapes, await page.evaluate(() => window.reel.shapes));
   await hasColors(standalone, [0xffd700]);
   await animates(standalone);
   await standalone.close();
   await sketch("circle()");
-  assert.equal(await page.locator(".speed-control").count(), 0);
+  assert.equal(await controls.count(), 0);
   await context.setOffline(false);
   await checkGuideEntry(page, url);
   await context.setOffline(false);

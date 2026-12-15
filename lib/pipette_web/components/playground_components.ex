@@ -85,10 +85,13 @@ defmodule PipetteWeb.PlaygroundComponents do
     """
   end
 
+  attr :sliders, :list, required: true
+  attr :revision, :integer, required: true
+
   def preview(assigns) do
     ~H"""
-    <section id="preview" phx-update="ignore" class="preview panel" aria-labelledby="preview-title">
-      <div class="toolbar">
+    <section id="preview" class="preview panel" aria-labelledby="preview-title">
+      <div class="toolbar" id="preview-toolbar" phx-update="ignore">
         <h2 id="preview-title">
           <.icon name={:preview} /> Preview
         </h2>
@@ -96,8 +99,11 @@ defmodule PipetteWeb.PlaygroundComponents do
           <.icon name={:expand} />
         </button>
       </div>
-      <div id="stage" role="img" aria-label="Sketch preview"></div>
-      <footer>
+      <div id="player" phx-update="ignore">
+        <div id="stage" role="img" aria-label="Sketch preview"></div>
+      </div>
+      <.slider_controls id="sketch-controls" sliders={@sliders} revision={@revision} />
+      <footer id="preview-footer" phx-update="ignore">
         <span id="swatches"></span>
         <a id="download" hidden>Download</a>
         <span id="details"></span>

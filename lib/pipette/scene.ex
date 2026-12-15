@@ -5,7 +5,7 @@ defmodule Pipette.Scene do
   alias Pipette.Picture
 
   @effects [feedback: 0.5, pixelated: 0.4, glitch: 0.5, chromatic: 0.5, crt: 0.5]
-  defstruct [:picture, :view, :background, :grain, :song, :speed, screen: %{}]
+  defstruct [:picture, :view, :background, :grain, :song, screen: %{}]
   @type t :: %__MODULE__{picture: Picture.t(), view: Geometry.box()}
 
   def new(value, opts) do
@@ -17,13 +17,10 @@ defmodule Pipette.Scene do
         :background,
         :paper,
         :grain,
-        :speed,
         :margin,
         :view,
         :on | Keyword.keys(@effects)
       ])
-
-    if opts[:speed] not in [nil, :slider], do: raise(ArgumentError, "Use speed: :slider for playback control")
 
     screen =
       for {key, default} <- @effects, strength = opts[key], strength, into: %{} do
@@ -46,7 +43,6 @@ defmodule Pipette.Scene do
       view: view(pic.box, opts),
       background: Color.parse(opts[:background] || opts[:on] || "#070812"),
       grain: grain,
-      speed: opts[:speed],
       screen: screen
     }
   end

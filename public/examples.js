@@ -39,9 +39,8 @@ export const CodeExample = {
   destroyed() { clearTimeout(this.feedback); }
 };
 
-export function prepareMotion(element) {
-  const reel = window.AsobiCheck.reel(JSON.parse(element.dataset.reel));
-  const picture = window.AsobiPaint.prepare(reel);
+export function prepareMotion(element, reel = JSON.parse(element.dataset.reel)) {
+  const picture = window.AsobiPaint.prepare(window.AsobiCheck.reel(reel));
   const canvas = element.querySelector("canvas");
   const context = canvas.getContext("2d");
   return seconds => picture.draw(context, canvas.width, canvas.height, { t: seconds });

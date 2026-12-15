@@ -52,4 +52,31 @@ defmodule PipetteWeb.PlaygroundLiveTest do
     assert is_nil(running.assigns.error)
     assert_receive {:evaluated, %{"ok" => true}}, 1_000
   end
+
+  test "during a drag only the latest pending values are evaluated", %{socket: socket} do
+    source = "import Pipette\ncircle(slider(:radius, 1..20))"
+    {:noreply, running} = PlaygroundLive.handle_event("run", %{"source" => source}, socket)
+    assert_receive {:evaluated, _} = initial, 1_000
+    {:noreply, ready} = PlaygroundLive.handle_info(initial, running)
+
+    change = fn socket, n ->
+      params = %{"revision" => ready.assigns.revision, "values" => %{"radius" => n}}
+      {:noreply, changed} = PlaygroundLive.handle_event("adjust", params, socket)
+      changed
+    end
+
+    moving = ready |> change.(2) |> change.(5) |> change.(9)
+    assert_receive {:evaluated, %{"sliders" => [%{value: 2}]}} = first, 1_000
+    {:noreply, moving} = PlaygroundLive.handle_info(first, moving)
+    assert_receive {:evaluated, %{"sliders" => [%{value: 9}]}} = last, 1_000
+    {:noreply, ready} = PlaygroundLive.handle_info(last, moving)
+    assert [%{value: 9}] = ready.assigns.sliders
+
+    {:noreply, next} = PlaygroundLive.handle_event("run", %{"source" => source}, ready)
+    assert_receive {:evaluated, _} = fresh, 1_000
+    {:noreply, next} = PlaygroundLive.handle_info(fresh, next)
+    assert [%{value: 1}] = next.assigns.sliders
+    assert change.(next, 7) == next
+    refute_receive {:evaluated, _}
+  end
 end

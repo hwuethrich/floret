@@ -21,7 +21,9 @@ mix popcorn.dev
 
 Open [localhost:4000](http://localhost:4000) or the address Mix prints. The [landing page](docs/home.png) starts with `drop(86)`, shades the drop, fans out six copies and spins the flower. Each step highlights the new code. The walkthrough repeats after one full turn. If you prefer reduced motion, press **Play** to start.
 
-Select **Make it interactive** or drag the speed slider to stay on the final step. Try 2× to see the flower turn twice as fast. **Edit in playground** opens the current sketch. The final line, `|> show(speed: :slider)`, adds the same control to your sketch and any HTML file you export.
+Select **Make it interactive** or drag either slider to stay on the final step. Set **Petals** to 10 and **Speed** to 5 for a ten-petal flower that turns five times per minute. **Edit in playground** opens the sketch with both controls.
+
+To add a [numeric slider](API.md#numeric-sliders) to your own sketch, try `petals = slider(:petals, 3..16, default: 6)` and pass `petals` to `repeat/2`. Moving the slider runs the last submitted code again. Exported files use the selected numbers.
 
 **Open playground** takes you to the [editor](http://localhost:4000/?page=playground). In the default spinning flower, change `count = 4 * 2` to `count = 12` and press **Run** or **⌘/Ctrl + Enter**. Select the Pipette wordmark to return home. You can keep drawing offline once the page has loaded.
 
@@ -65,6 +67,7 @@ Try drawing [patterns with a comprehension](http://localhost:4000/?page=guide&to
 | Sketch | Try changing |
 | --- | --- |
 | [Phyllotaxis](priv/examples/showcase/phyllotaxis.exs) | Adjust `spacing` to spread out the seeds in the screenshot. |
+| [Flower sliders](priv/examples/basics/controls.exs) | Adjust the petal count, color and rotation speed. Try using the same value twice in the code. |
 | [Kaleidoscope](priv/examples/basics/slider.exs) | Hover over the preview and drag the slider to twist the pattern. |
 | [Fireworks](priv/examples/basics/fireworks.exs) | Change the exponent in `t ** 0.35` to alter how quickly the sparks expand. |
 | [Bubble sort](priv/examples/showcase/bubble_sort.exs) | Change the initial order of the bars and watch each swap. |

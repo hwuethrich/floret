@@ -4,7 +4,7 @@ defmodule Pipette.Frame do
   alias Pipette.Scene
   alias Pipette.Style
 
-  def at(%Scene{} = scene, t), do: %{scene | picture: at(scene.picture, t), song: nil, speed: nil, screen: %{}}
+  def at(%Scene{} = scene, t), do: %{scene | picture: at(scene.picture, t), song: nil, screen: %{}}
 
   def at(pics, t) when is_list(pics), do: pics |> Picture.coerce() |> at(t)
   def at(%Picture{node: {:delay, lag, pic}}, t), do: at(pic, t - lag)

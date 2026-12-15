@@ -12,6 +12,47 @@ defmodule PipetteWeb.CoreComponents do
   end
 
   attr :id, :string, required: true
+  attr :sliders, :list, required: true
+  attr :revision, :integer, required: true
+
+  def slider_controls(assigns) do
+    ~H"""
+    <div
+      :if={@sliders != []}
+      id={@id}
+      role="group"
+      aria-label="Sketch controls"
+      phx-hook="SketchControls"
+      data-revision={@revision}
+    >
+      <.slider :for={slider <- @sliders} control={slider} />
+    </div>
+    """
+  end
+
+  attr :control, :map, required: true
+
+  defp slider(assigns) do
+    assigns = assign(assigns, :label, assigns.control.name |> String.replace("_", " ") |> String.capitalize())
+
+    ~H"""
+    <label class="slider-control">
+      <span title={@control.name}>{@label}</span>
+      <input
+        type="range"
+        name={@control.name}
+        aria-label={@label}
+        min={@control.min}
+        max={@control.max}
+        step={@control.step}
+        value={@control.value}
+      />
+      <output>{@control.value}</output>
+    </label>
+    """
+  end
+
+  attr :id, :string, required: true
   attr :picture, :any, required: true
   attr :alt, :string, required: true
   attr :animated, :boolean, default: false

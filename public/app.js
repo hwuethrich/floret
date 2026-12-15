@@ -1,5 +1,6 @@
 import { CodeExample, MotionPreview } from "./examples.js";
 import { LogoWalkthrough } from "./logo.js";
+import { SketchControls } from "./sliders.js";
 
 const Navigation = {
   mounted() {
@@ -33,7 +34,7 @@ async function boot() {
     import("./out/live.js"), import("./playground.js")
   ]);
   // LocalLiveView routes this page's channels to Popcorn inside the worker.
-  const hooks = { Playground, Navigation, CodeExample, LogoWalkthrough, MotionPreview };
+  const hooks = { Playground, SketchControls, Navigation, CodeExample, LogoWalkthrough, MotionPreview };
   const live = new LiveSocket("/live", Socket, { hooks });
   const assetsUrl = new URL("./out/", import.meta.url).href;
   const engine = LLVEngine.create(live, { assetsUrl });
