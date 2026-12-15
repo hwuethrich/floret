@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pipette · Elixir playground</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="masthead">
+    <h1><img src="./mark.svg" width="36" height="36" alt="">Pipette</h1>
+    <span class="subtitle">Elixir playground</span>
+    <nav aria-label="Playground">
+      <div class="examples">
+        <button id="examples" aria-expanded="false" aria-controls="choices">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Examples
+          <svg class="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="choices" hidden>
+          <button data-example="flower">Spinning flower</button>
+          <button data-example="sun">Sunburst</button>
+          <button data-example="orbit">Orbit</button>
+          <button data-example="still">Still bloom</button>
+          <button id="restore" hidden>Restore my sketch</button>
+        </div>
+      </div>
+      <button id="guide">
+        <svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>
+        Guide
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="editor panel" aria-labelledby="file">
+      <div class="toolbar">
+        <label id="file" for="source">
+          <svg class="drop" viewBox="0 0 24 24" stroke="none">
+            <path fill="#6040b1" d="M14 1C10 4 4 12 5 17a7.4 7.4 0 0 0 14-1C20 11 13 9 14 1Z"/>
+            <path fill="#9270db" d="M14 1C12 9 8 12 10 18q2 4 7 2C11 26 5 18 7 13Z"/>
+            <path fill="#bd9ff2" d="M14 1C8 11 13 13 17 19q-5 2-7-4C9 11 12 5 14 1Z"/>
+          </svg>
+          sketch.exs
+        </label>
+        <button id="run" disabled aria-keyshortcuts="Control+Enter Meta+Enter">
+          <svg viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M3 2.5Q3 .8 4.6 1.7l9 5.4q1.4.9 0 1.8l-9 5.4Q3 15.2 3 13.5Z"/></svg>
+          Run <kbd aria-hidden="true">⌘ ↵</kbd>
+        </button>
+      </div>
+      <div class="code">
+        <pre id="numbers" aria-hidden="true"></pre>
+        <pre id="highlight" aria-hidden="true"></pre>
+        <textarea id="source" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="error">import Sketch
+
+count = 4 * 2
+
+ellipse(12, 38)
+|&gt; move(0, -45)
+|&gt; repeat(count)
+|&gt; in_fan()
+|&gt; colored(["#ff5c7d", "#44d5ff"])
+|&gt; spin(every: 8)</textarea>
+      </div>
+      <pre id="error" role="alert" hidden></pre>
+      <footer>
+        <span id="status" role="status" data-state="busy">Starting runtime…</span>
+        <span id="position">Ln 1, Col 1</span>
+        <button id="reset" disabled>
+          <svg viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.4 7M3.5 4v6h6"/></svg>
+          Reset runtime
+        </button>
+      </footer>
+    </section>
+
+    <section class="preview panel" aria-labelledby="preview-title">
+      <div class="toolbar">
+        <h2 id="preview-title">
+          <svg viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3.5"/></svg>
+          Preview
+        </h2>
+        <button id="expand" aria-label="Expand preview" title="Expand preview">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
+        </button>
+      </div>
+      <div id="stage" role="img" aria-label="Sketch preview"></div>
+      <footer>
+        <span id="swatches"></span>
+        <span id="details"></span>
+      </footer>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide-title">
+    <form method="dialog"><button aria-label="Close guide"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
+    <h2 id="guide-title">Pipette guide</h2>
+    <p>Edit the Elixir code, then click <strong>Run</strong> or press <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd>. Each run starts with fresh variables.</p>
+    <p>Try <code>count = Enum.sum([5, 7])</code> and <code>spin(every: 2)</code> for a faster flower with twelve petals.</p>
+    <h3>Build a drawing</h3>
+    <p>Start with <code>import Sketch</code>. Join these calls in order with <code>|&gt;</code> and return the drawing as your last expression.</p>
+    <dl>
+      <dt>ellipse(rx, ry)</dt><dd>Set two positive radii. The view spans −100 to 100 on both axes.</dd>
+      <dt>move(x, y)</dt><dd>Shift the petal right and down. Negative values move left and up.</dd>
+      <dt>repeat(count)</dt><dd>Make 2 to 256 copies.</dd>
+      <dt>in_fan()</dt><dd>Space the copies evenly around the center.</dd>
+      <dt>colored(palette)</dt><dd>Cycle through a list of colors in "#RRGGBB" format.</dd>
+      <dt>spin(every: n)</dt><dd>Turn clockwise once every n seconds. Omit this line for a still image.</dd>
+    </dl>
+    <h3>Local runtime</h3>
+    <p>Popcorn runs Elixir in your browser. Asobi draws the result. Only run code you trust, since a sketch can access this page’s JavaScript.</p>
+    <p>If a sketch gets stuck, <strong>Reset runtime</strong> stops the VM and loads a fresh one. Your code stays in the editor. Reloading the page discards edits.</p>
+  </dialog>
+
+  <script src="./vendor/asobi/check.js"></script>
+  <script src="./vendor/asobi/paint.js"></script>
+  <script src="./vendor/asobi/player.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "pipette",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/browser.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

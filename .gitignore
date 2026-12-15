@@ -1,1 +1,10 @@
-tmp/
+/tmp/
+/_build/
+/cover/
+/deps/
+/doc/
+/node_modules/
+/public/out/
+erl_crash.dump
+*.ez
+pipette-*.tar
