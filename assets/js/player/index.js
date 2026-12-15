@@ -44,19 +44,6 @@ export function mountPlayer(preview) {
       download.textContent = file.mime === "text/html" ? "Download HTML" : "Download SVG";
     }
     stage.classList.add("loaded");
-    const swatches = new Map();
-    for (const [r, g, b] of reel.colors) {
-      // An animated fill can have many opacity samples of the same color.
-      const rgb = `rgb(${r},${g},${b})`;
-      if (swatches.has(rgb)) continue;
-      const swatch = document.createElement("i");
-      swatch.className = "size-4 flex-none rounded-full";
-      swatch.style.backgroundColor = rgb;
-      swatch.title = "#" + [r, g, b].map(x => x.toString(16).padStart(2, "0")).join("");
-      swatches.set(rgb, swatch);
-      if (swatches.size === 12) break;
-    }
-    preview.querySelector("#swatches").replaceChildren(...swatches.values());
     const details = describe(reel, interactive);
     preview.querySelector("#details").textContent = details;
     stage.setAttribute("aria-label", details);

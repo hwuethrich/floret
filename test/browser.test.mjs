@@ -272,8 +272,7 @@ test("Floret static build", { timeout: 90000 }, async t => {
     }
     if (id === "led_wall") {
       assert.equal(await page.locator("#details").innerText(), "2040 shapes · 2s loop");
-      const colors = await page.locator("#swatches i").evaluateAll(nodes => nodes.map(n => n.title));
-      assert.equal(new Set(colors).size, 12);
+      assert.equal(await page.locator("#preview-footer #swatches").count(), 0);
     }
     if (id === "led_wall" || id === "poster") {
       const copies = await canvasCopies(page);

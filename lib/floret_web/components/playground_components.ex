@@ -217,9 +217,8 @@ defmodule FloretWeb.PlaygroundComponents do
         id="preview-footer"
         phx-update="ignore"
       >
-        <span id="swatches" class="flex items-center gap-1.5 overflow-hidden"></span>
         <a id="download" class="shrink-0 text-white underline-offset-3" hidden>Download</a>
-        <span id="details" class="shrink-0 font-mono"></span>
+        <span id="details" class="ml-auto shrink-0 font-mono"></span>
       </footer>
     </section>
     """
