@@ -415,7 +415,7 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   await sketch("circle()");
   assert.equal(await controls.count(), 0);
   await context.setOffline(false);
-  await checkGuideEntry(page, url);
+  await checkGuideEntry(page, url, checkReady);
   await context.setOffline(false);
   await checkHome(page, url);
   assert.deepEqual(sockets, []);

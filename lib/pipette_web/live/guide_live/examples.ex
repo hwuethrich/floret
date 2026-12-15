@@ -5,6 +5,11 @@ defmodule PipetteWeb.GuideLive.Examples do
   literals below become code. Chapter URLs and events select existing keys.
   """
 
+  @values [
+    {:discs, "Discs", "draw()"},
+    {:labels, "Labels", "Enum.map(&text/1)\n|> in_row(gap: 6)"},
+    {:bars, "Bars", "Enum.map(&rect(1, &1))\n|> in_row(align: :bottom, gap: 0.5)"}
+  ]
   @layouts [
     {:grid, "Grid", "in_grid(columns: 6, gap: 3)"},
     {:ring, "Ring", "in_ring(radius: 32)"},
@@ -54,19 +59,53 @@ defmodule PipetteWeb.GuideLive.Examples do
              """}
           end)
 
+  @numbers (for {key, _, drawing} <- @values do
+              {key,
+               """
+               [1, 2, 3]
+               |> #{drawing}
+               |> colored([:turquoise, :orchid, :gold])
+               """}
+            end)
+
   @sketches [
-    discs: """
-    [1, 2, 3]
+    types: """
+    [8, "8", :eight]
     |> draw()
     |> colored([:turquoise, :orchid, :gold])
+    |> show(margin: 6)
     """,
-    bars: """
-    heights = [12, 30, 18, 42, 26, 16]
+    lettering: """
+    word =
+      text("Elixir", size: 24, font: "serif")
 
-    heights
-    |> Enum.map(&rect(7, &1))
-    |> in_row(align: :bottom, gap: 3)
-    |> colored([:coral, :gold])
+    ["I", heart(18), word]
+    |> draw()
+    |> colored([:white, :coral, :gold])
+    |> show(margin: 6)
+    """,
+    tokens: """
+    defmodule Token do
+      defstruct [:number]
+    end
+
+    defimpl Pipette.Drawable, for: Token do
+      def draw(token) do
+        label =
+          text(token.number)
+          |> colored(:navy)
+
+        group([circle(14), label])
+      end
+    end
+
+    [1, 2, 3]
+    |> Enum.map(fn n ->
+      struct(Token, number: n)
+    end)
+    |> draw()
+    |> colored([:turquoise, :orchid, :gold])
+    |> show(margin: 6)
     """,
     shapes: """
     [
@@ -278,8 +317,9 @@ defmodule PipetteWeb.GuideLive.Examples do
     """
   ]
 
-  @examples @sketches ++ @dots ++ @lines ++ @skies
+  @examples @numbers ++ @sketches ++ @dots ++ @lines ++ @skies
 
+  def options(:values), do: labels(@values)
   def options(:layout), do: labels(@layouts)
   def options(:path), do: labels(@paths)
   def options(:seed), do: labels(@seeds)
@@ -291,9 +331,16 @@ defmodule PipetteWeb.GuideLive.Examples do
     source = "import Pipette\n\n" <> String.trim_trailing(body)
     sketch = Code.string_to_quoted!(source, file: "guide/#{id}.exs")
 
-    def get(unquote(id)) do
-      value = unquote(sketch)
-      {unquote(source), value}
+    if id == :tokens do
+      # Define the example modules once, under this namespace. Opening the
+      # chapter never replaces a reader's own Token or protocol implementation.
+      {picture, _} = Code.eval_quoted(sketch, [], __ENV__)
+      def get(unquote(id)), do: {unquote(source), unquote(Macro.escape(picture))}
+    else
+      def get(unquote(id)) do
+        value = unquote(sketch)
+        {unquote(source), value}
+      end
     end
   end
 end

@@ -13,7 +13,7 @@ defmodule PipetteWeb.GuideLive do
 
   @chapters [
     {"start", "Getting started"},
-    {"data", "Data to art"},
+    {"data", "Drawing values"},
     {"shapes", "Shapes and layers"},
     {"layout", "Layout and transforms"},
     {"paths", "Paths and curves"},

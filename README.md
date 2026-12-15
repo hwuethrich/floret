@@ -65,7 +65,7 @@ Pictures are immutable values. `repeat/2` returns a list, and layouts accept any
 
 Choose **Examples**, pick a sketch, then press **Run**. **Restore my sketch** brings back your previous draft.
 
-The [Guide](http://localhost:4000/?page=guide) pairs copyable Elixir code with previews. Start by changing the [flower’s petal count](docs/guide.png), then compare [three layouts](http://localhost:4000/?page=guide&topic=layout) or turn [straight lines into curves](http://localhost:4000/?page=guide&topic=paths).
+The [Guide](http://localhost:4000/?page=guide) pairs copyable Elixir code with previews. Start by changing the [flower’s petal count](docs/guide.png). In [Drawing values](http://localhost:4000/?page=guide&topic=data), try drawing the same list as discs, labels and bars, then implement `Pipette.Drawable` for numbered game tokens. You can also compare [three layouts](http://localhost:4000/?page=guide&topic=layout) or turn [straight lines into curves](http://localhost:4000/?page=guide&topic=paths).
 
 Try drawing [patterns with a comprehension](http://localhost:4000/?page=guide&topic=patterns), [mixing colored lights](http://localhost:4000/?page=guide&topic=masks) or [generating a landscape from noise](http://localhost:4000/?page=guide&topic=noise). The [motion chapter](http://localhost:4000/?page=guide&topic=motion) shows how to animate a traveling wave and trace a figure eight.
 

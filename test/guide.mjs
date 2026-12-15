@@ -35,14 +35,8 @@ export async function checkGuide(page) {
     const code = el.querySelector("pre").getBoundingClientRect();
     return el.querySelector(".example-preview").getBoundingClientRect().top > code.bottom;
   }));
-  // Capture a copy without touching the system clipboard.
-  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
-    configurable: true, value: { writeText: async code => { window.copied = code; } }
-  }));
-  await flower.getByRole("button", { name: "Copy code" }).click();
-  assert.equal(await page.evaluate(() => window.copied), await flower.locator("pre code").textContent());
-  assert.match(await page.evaluate(() => window.copied), /^import Pipette\n\npetal\(34, 12\)\n\|> repeat\(9\)/);
-  await page.evaluate(() => { delete navigator.clipboard; });
+  const copied = await copyExample(page, flower);
+  assert.match(copied, /^import Pipette\n\npetal\(34, 12\)\n\|> repeat\(9\)/);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.click('.chapters [href*="topic=motion"]');
@@ -79,6 +73,20 @@ export async function checkGuide(page) {
   await source.waitFor();
   assert.equal(await source.inputValue(), draft);
   await source.fill(original);
+}
+
+// Exercise the copy button without touching the system clipboard.
+async function copyExample(page, example) {
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+    configurable: true, value: { writeText: async code => { window.copied = code; } }
+  }));
+  await example.getByRole("button", { name: "Copy code" }).click();
+  const copied = await page.evaluate(() => {
+    delete navigator.clipboard;
+    return window.copied;
+  });
+  assert.equal(copied, await example.locator("pre code").textContent());
+  return copied;
 }
 
 async function checkComparison(example, choices) {
@@ -159,19 +167,27 @@ async function checkInputs(page) {
   assert.equal(await page.evaluate(() => window.submissions), 0);
 }
 
-export async function checkGuideEntry(page, url) {
+export async function checkGuideEntry(page, url, checkReady) {
   await page.goto(url + "?page=guide&topic=data");
   await page.waitForSelector("#chapter-title");
-  assert.equal(await page.locator("#chapter-title").innerText(), "Data to art");
+  assert.equal(await page.locator("#chapter-title").innerText(), "Drawing values");
   assert.equal(await page.locator("#source").count(), 0);
   assert.equal(await page.evaluate(() => window.submissions), 0);
   await page.context().setOffline(true);
+  await checkComparison(page.locator("#example-values"), [
+    ["Discs", "|> draw()"], ["Labels", "Enum.map(&text/1)"], ["Bars", "Enum.map(&rect(1, &1))"]
+  ]);
+  const copies = [];
+  for (const id of ["types", "lettering", "tokens"]) {
+    copies.push(await copyExample(page, page.locator("#example-" + id)));
+  }
   const topics = ["data", "shapes", "layout", "paths", "color", "patterns", "masks", "noise", "motion", "inputs", "export", "editor"];
   for (const topic of topics) {
     if (topic !== "data") await page.click(".next-chapter");
     await page.waitForSelector(`.chapters [aria-current][href*="topic=${topic}"]`);
     const previews = page.locator(".example-preview img");
-    assert.equal(await previews.count(), ["motion", "inputs", "editor"].includes(topic) ? 0 : 2);
+    const previewCounts = { data: 4, motion: 0, inputs: 0, editor: 0 };
+    assert.equal(await previews.count(), previewCounts[topic] ?? 2);
     await previews.evaluateAll(images => Promise.all(images.map(img => img.decode())));
     assert.ok(await page.locator(".guide-example").evaluateAll(examples => examples.every(el => {
       const code = el.querySelector("pre");
@@ -194,4 +210,16 @@ export async function checkGuideEntry(page, url) {
   await page.click("#back-to-playground");
   await page.waitForSelector("#stage.loaded");
   assert.equal(await page.evaluate(() => window.submissions), 1);
+
+  // Run the exact snippets in Popcorn, including a new protocol implementation.
+  const labels = [];
+  for (const source of copies) {
+    await page.locator("#source").fill(source);
+    await page.click("#run");
+    await checkReady();
+    labels.push(await page.evaluate(() =>
+      window.reel.shapes.filter(([kind]) => kind === "text").map(shape => shape[1])
+    ));
+  }
+  assert.deepEqual(labels, [["8", "eight"], ["I", "Elixir"], ["1", "2", "3"]]);
 }

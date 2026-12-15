@@ -61,7 +61,7 @@ defmodule PipetteWeb.GuideLiveTest do
   end
 
   test "comparisons accept only their own choices and each changes the drawing" do
-    for kind <- [:layout, :path, :seed] do
+    for kind <- [:values, :layout, :path, :seed] do
       options = Examples.options(kind)
       {:ok, socket} = ComparisonComponent.update(%{options: options}, %Socket{})
       assert socket.assigns.selected == hd(Keyword.keys(options))
