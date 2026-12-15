@@ -4,19 +4,19 @@ defmodule PipetteWeb.AppLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, visited: MapSet.new(), topic: "start", logo: nil)}
+    {:ok, assign(socket, visited: MapSet.new(), topic: "start", playground: %{})}
   end
 
   @impl true
   def handle_params(params, _url, socket) do
     page = Router.page(params)
     topic = if page == :guide, do: Map.get(params, "topic", "start"), else: socket.assigns.topic
-    # Returning through browser history should keep any edits to the chosen step.
-    logo = if page == :playground, do: params["logo"], else: socket.assigns.logo
+    # Keep the selected sketch on other pages so Back preserves any edits.
+    playground = if page == :playground, do: Map.take(params, ~w(logo example)), else: socket.assigns.playground
 
     socket =
       socket
-      |> assign(page: page, topic: topic, logo: logo)
+      |> assign(page: page, topic: topic, playground: playground)
       |> update(:visited, &MapSet.put(&1, page))
 
     {:noreply, socket}

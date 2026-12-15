@@ -6,7 +6,7 @@
   <nav aria-label="Pipette">
     {render_slot(@actions)}
     <.link :if={@page == :home} class="guide-link" patch={Router.guide_path()}>
-      <.icon name={:book} /> Guide
+      Guide
     </.link>
     <.link :if={@page == :home} class="launch-link" patch={Router.playground_path()}>
       Open playground <.icon name={:arrow} />

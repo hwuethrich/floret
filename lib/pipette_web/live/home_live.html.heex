@@ -1,10 +1,5 @@
 <Layouts.app page={:home}>
   <main class="landing">
-    <div class="intro">
-      <h1>Creative coding <span>in <em>Elixir.</em></span></h1>
-      <p>Build the Pipette logo one pipe at a time, right in your browser.</p>
-    </div>
-
     <section
       id="logo-walkthrough"
       aria-label="Build the Pipette logo"
@@ -17,10 +12,8 @@
       <div class="logo-demo">
         <div class="logo-source" id="logo-source" phx-hook="CodeExample">
           <div class="file-bar">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />
-            </svg>
-            logo.exs <.copy_code_button />
+            <h1>logo.exs</h1>
+            <.copy_code_button />
           </div>
           <div class="logo-code" style={"--offset: #{@step.offset}lh; --added: #{@step.added}lh"}>
             <pre aria-hidden="true" class="logo-numbers">{@step.numbers}</pre>
@@ -63,6 +56,31 @@
           title={label}
         ></button>
       </div>
+    </section>
+
+    <section class="gallery" aria-label="Example sketches">
+      <.link :for={sketch <- @gallery} patch={Router.example_path(sketch.id)}>
+        <img src={sketch.image} alt="" />
+        <span>{sketch.label} <.icon name={:arrow} /></span>
+      </.link>
+    </section>
+
+    <section class="about-pipette" aria-label="About Pipette">
+      <p>
+        Pipette is an Elixir tech demo inspired by <a
+          href="https://asobi.myura.me/"
+          target="_blank"
+          rel="noopener"
+        >Asobi</a>,
+        Hayato1031’s creative coding library for Ruby.
+        The sketches above use Asobi’s animation player.
+      </p>
+      <p>
+        <a href="https://popcorn.swmansion.com/" target="_blank" rel="noopener">Popcorn</a>
+        runs Elixir and
+        <a href="https://hexdocs.pm/phoenix_live_view/" target="_blank" rel="noopener">Phoenix LiveView</a>
+        in your browser. Once the page loads, you can keep drawing offline.
+      </p>
     </section>
   </main>
 </Layouts.app>

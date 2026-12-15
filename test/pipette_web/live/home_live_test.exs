@@ -4,8 +4,10 @@ defmodule PipetteWeb.HomeLiveTest do
   alias Phoenix.LiveView.Socket
   alias Pipette.Asobi
   alias PipetteWeb.AppLive
+  alias PipetteWeb.Gallery
   alias PipetteWeb.HomeLive
   alias PipetteWeb.Logo
+  alias PipetteWeb.PlaygroundLive
   alias PipetteWeb.Router
 
   test "the root opens the walkthrough without starting an editor" do
@@ -13,6 +15,30 @@ defmodule PipetteWeb.HomeLiveTest do
     {:noreply, home} = AppLive.handle_params(%{}, "/", socket)
     assert home.assigns.page == :home
     assert home.assigns.visited == MapSet.new([:home])
+  end
+
+  test "each gallery link opens the corresponding bundled sketch" do
+    {:ok, app} = AppLive.mount(%{}, %{}, %Socket{})
+    {:ok, editor} = PlaygroundLive.mount(%{}, %{}, %Socket{})
+
+    for sketch <- Gallery.sketches() do
+      path = Router.example_path(sketch.id)
+      params = URI.decode_query(URI.parse(path).query)
+      {:noreply, page} = AppLive.handle_params(params, path, app)
+      assert page.assigns.page == :playground
+      {:ok, opened} = PlaygroundLive.update(page.assigns.playground, editor)
+      assert opened.assigns.initial_source == String.trim_trailing(File.read!("priv/examples/showcase/#{sketch.id}.exs"))
+    end
+  end
+
+  test "unknown or unfeatured sketches cannot run through a gallery link" do
+    {:ok, editor} = PlaygroundLive.mount(%{}, %{}, %Socket{})
+
+    for id <- ["circle(42)", "led_wall", "../logo", nil] do
+      assert is_nil(Gallery.source(id))
+      {:ok, opened} = PlaygroundLive.update(%{"example" => id}, editor)
+      assert opened.assigns.initial_source == editor.assigns.initial_source
+    end
   end
 
   test "the walkthrough loops after one full rotation" do

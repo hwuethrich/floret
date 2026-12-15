@@ -15,7 +15,7 @@ const Navigation = {
   syncPage(focus) {
     const { page } = this.el.dataset;
     document.title = {
-      home: "Pipette · Creative coding in Elixir",
+      home: "Pipette",
       playground: "Pipette · Elixir playground",
       guide: "Guide · Pipette"
     }[page];

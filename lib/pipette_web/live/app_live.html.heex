@@ -17,7 +17,7 @@
       :if={MapSet.member?(@visited, :playground)}
       id="editor-view"
       view={PipetteWeb.PlaygroundLive}
-      params={%{logo: @logo}}
+      params={@playground}
     />
   </div>
   <div id="guide-page" hidden={@page != :guide} tabindex="-1">

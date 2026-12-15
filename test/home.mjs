@@ -14,10 +14,16 @@ export async function checkHome(page, url) {
   };
 
   await home.waitFor();
-  assert.equal(await page.title(), "Pipette · Creative coding in Elixir");
+  assert.equal(await page.title(), "Pipette");
   assert.equal(await source.count(), 0);
   assert.equal(await page.evaluate(() => window.submissions), 0);
   await page.context().setOffline(true);
+  const about = page.getByRole("region", { name: "About Pipette" });
+  assert.match(await about.innerText(), /tech demo inspired by Asobi/);
+  assert.match(await about.innerText(), /Popcorn runs Elixir and Phoenix LiveView in your browser/);
+  const gallery = page.getByRole("region", { name: "Example sketches" });
+  assert.equal(await gallery.getByRole("link").count(), 3);
+  await gallery.locator("img").evaluateAll(images => Promise.all(images.map(image => image.decode())));
 
   const play = home.getByRole("button", { name: "Play", exact: true });
   const pause = home.getByRole("button", { name: "Pause", exact: true });
@@ -134,4 +140,18 @@ export async function checkHome(page, url) {
   await source.waitFor();
   assert.equal(await source.inputValue(), draft);
   assert.equal(await page.evaluate(() => window.submissions), 2);
+
+  // Gallery links reuse the same offline editor and keep a recoverable draft.
+  for (const id of ["lace", "type_rings", "tunnel"]) {
+    const previous = await page.locator("#details").innerText();
+    await page.click("#masthead .wordmark");
+    await gallery.locator(`a[href="?page=playground&example=${id}"]`).click();
+    const example = page.locator(`[data-example="${id}"]`);
+    await page.waitForFunction(last => document.querySelector("#details").innerText !== last, previous);
+    assert.equal(await source.inputValue(), await example.getAttribute("data-source"));
+  }
+  assert.equal(await page.evaluate(() => window.submissions), 5);
+  await page.click("#examples");
+  await page.click("#restore");
+  assert.equal(await source.inputValue(), draft);
 }

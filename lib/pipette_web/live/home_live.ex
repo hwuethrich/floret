@@ -1,12 +1,18 @@
 defmodule PipetteWeb.HomeLive do
-  @moduledoc "An interactive walkthrough of the Pipette flower."
+  @moduledoc "The Pipette flower walkthrough and gallery of editable sketches."
   use PipetteWeb, :live_view
 
+  alias PipetteWeb.Gallery
   alias PipetteWeb.Logo
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, socket |> assign(steps: Logo.steps(), fan: Logo.fan_layout(), revision: 0) |> show_step("drop")}
+    socket =
+      socket
+      |> assign(steps: Logo.steps(), fan: Logo.fan_layout(), revision: 0, gallery: Gallery.sketches())
+      |> show_step("drop")
+
+    {:ok, socket}
   end
 
   @impl true
