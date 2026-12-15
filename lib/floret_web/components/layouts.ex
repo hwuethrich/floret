@@ -3,7 +3,7 @@ defmodule FloretWeb.Layouts do
   use FloretWeb, :html
 
   # History changes can make the browser revalidate the favicon while offline.
-  @external_resource Path.expand("../../../public/images/mark.svg", __DIR__)
+  @external_resource Path.expand("../../../assets/images/mark.svg", __DIR__)
   @mark "data:image/svg+xml;base64," <> Base.encode64(File.read!(@external_resource))
 
   def mark, do: @mark

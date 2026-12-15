@@ -8,7 +8,7 @@ defmodule Floret.MixProject do
       elixir: "~> 1.20",
       start_permanent: Mix.env() == :prod,
       consolidate_protocols: false,
-      aliases: ["popcorn.cook": &cook/1],
+      aliases: ["assets.build": ["esbuild floret"], "popcorn.cook": &cook/1],
       deps: deps()
     ]
   end
@@ -23,8 +23,7 @@ defmodule Floret.MixProject do
     ]
   end
 
-  # popcorn.dev calls this same task on each rebuild. Run esbuild after
-  # Popcorn replaces the output directory and keep both clients together.
+  # popcorn.dev uses this same task for its initial build and on every rebuild.
   defp cook(args) do
     # A dev watcher inherits the target it started with, even across changes
     # to this project. Never overwrite a working bundle with the host app.
@@ -35,7 +34,9 @@ defmodule Floret.MixProject do
     Mix.Task.run("popcorn.cook", args)
     {options, _} = OptionParser.parse!(args, strict: [out_dir: :string])
     out = Keyword.get(options, :out_dir, "public/out")
-    Mix.Task.run("esbuild", ["live", "--outfile=#{Path.join(out, "live.js")}"])
+    assets = Path.join(Path.dirname(out), "assets")
+    flags = if Mix.env() == :prod, do: ["--minify"], else: []
+    Mix.Task.run("assets.build", ["--outdir=#{assets}" | flags])
 
     index = FloretWeb.Playground.FunctionIndex.build()
 
@@ -45,8 +46,16 @@ defmodule Floret.MixProject do
       ";\n"
     ])
 
-    licenses = Path.join(out, "licenses")
+    copy_licenses(Path.join(out, "licenses"))
+  end
+
+  defp copy_licenses(licenses) do
     File.mkdir_p!(licenses)
+    File.cp!("assets/vendor/asobi/LICENSE", Path.join(licenses, "asobi-LICENSE"))
+
+    for path <- Path.wildcard("assets/vendor/*-{LICENSE,NOTICE}") do
+      File.cp!(path, Path.join(licenses, Path.basename(path)))
+    end
 
     for {app, path} <- Mix.Project.deps_paths(),
         file <- Path.wildcard(Path.join(path, "LICENSE*")),

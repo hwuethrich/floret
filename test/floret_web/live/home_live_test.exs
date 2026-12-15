@@ -64,7 +64,7 @@ defmodule FloretWeb.HomeLiveTest do
     {:ok, home} = HomeLive.mount(%{}, %{}, %Socket{})
     flower = home.assigns.flower
     reel = Asobi.to_reel(flower.scene)
-    assert File.read!("public/images/mark.svg") == Floret.to_svg(flower.scene)
+    assert File.read!("assets/images/mark.svg") == Floret.to_svg(flower.scene)
     assert [["linear" | _]] = reel["gradients"]
     assert ["word", %{"every" => 12}, ["group", [["group", petals], _center]], _] = reel["scene"]
     assert length(petals) == 8

@@ -1,4 +1,4 @@
-# <img src="public/images/mark.svg" width="36" height="36" alt="" align="center"> Floret
+# <img src="assets/images/mark.svg" width="36" height="36" alt="" align="center"> Floret
 
 **Creative coding in Elixir.** Floret is a drawing library and a browser playground. Turn a list into a picture, arrange shapes with a pipeline, and animate the result. You can download a still as SVG or share a loop as a standalone HTML file.
 
@@ -18,6 +18,8 @@ mix local.rebar --force
 mix deps.get
 mix popcorn.dev
 ```
+
+Mix builds the [frontend sources](assets/) with esbuild as part of `mix popcorn.dev`. For automatic JavaScript and CSS rebuilds, run `mix assets.build --watch` in a second terminal and refresh after edits.
 
 Open [localhost:4000](http://localhost:4000) or the address Mix prints. The flower in the header is the first frame of the [opening sketch](docs/home.png). Eight overlapping hearts surround a gold circle. Drag the `8` in `repeat(8)` to grow more petals. Tap a number to increment it or use the arrow keys. Click `heart` to try a triangle, square or drop. Hover over a color dot to see its hex code. Select the pair of dots to cycle through gradients.
 
@@ -88,16 +90,16 @@ MIX_ENV=prod mix popcorn.cook --out-dir public/out
 npm run preview -- 4002
 ```
 
-The first command builds the site. The optional second command previews it at [127.0.0.1:4002](http://127.0.0.1:4002) using Node 20+ with no npm dependencies. You can also use `python3 scripts/serve.py 4002`.
+The first command builds the site, including the JavaScript and CSS bundles. The optional second command previews it at [127.0.0.1:4002](http://127.0.0.1:4002) using Node 20+ with no npm dependencies. You can also use `python3 scripts/serve.py 4002`.
 
-Publish **all of [`public/`](public/)**, including the generated `out/otp` directory. Use HTTPS or localhost and set the response headers in [`public/_headers`](public/_headers). Opening `index.html` via `file://` won't work. There is no Phoenix server, database or WebSocket to deploy. See the [deployment checks](docs/development.md#static-hosting) for MIME types, isolation and troubleshooting.
+Publish **all of [`public/`](public/)**, including the generated `assets/` and `out/` directories. Use HTTPS or localhost and set the response headers in [`public/_headers`](public/_headers). Opening `index.html` via `file://` won't work. There is no Phoenix server, database or WebSocket to deploy. See the [deployment checks](docs/development.md#static-hosting) for MIME types, isolation and troubleshooting.
 
 ## Credits
 
 Floret was created by Hannes Wüthrich. It builds on work by the following authors and communities.
 
-- **[Hayato1031](https://github.com/Hayato1031)** created [Asobi](https://github.com/Hayato1031/asobi). Floret uses its Canvas player, scene validator and WebGL effects, adapts its color table, and translates its [showcase sketches](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase) into Elixir. [Asobi MIT license](public/vendor/asobi/LICENSE)
-- **[Software Mansion](https://github.com/software-mansion/popcorn) and contributors** built Popcorn and LocalLiveView. [Franciszek Kubis and Mateusz Front](https://github.com/software-mansion/popcorn/releases/tag/v0.2.0) developed the early Local LiveView implementation. [Apache 2.0 license](public/vendor/POPCORN-LICENSE) · [LocalLiveView notice](public/vendor/LOCAL_LIVE_VIEW-NOTICE)
+- **[Hayato1031](https://github.com/Hayato1031)** created [Asobi](https://github.com/Hayato1031/asobi). Floret uses its Canvas player, scene validator and WebGL effects, adapts its color table, and translates its [showcase sketches](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase) into Elixir. [Asobi MIT license](assets/vendor/asobi/LICENSE)
+- **[Software Mansion](https://github.com/software-mansion/popcorn) and contributors** built Popcorn and LocalLiveView. [Franciszek Kubis and Mateusz Front](https://github.com/software-mansion/popcorn/releases/tag/v0.2.0) developed the early Local LiveView implementation. [Apache 2.0 license](assets/vendor/POPCORN-LICENSE) · [LocalLiveView notice](assets/vendor/LOCAL_LIVE_VIEW-NOTICE)
 - **Chris McCord and contributors** created [Phoenix](https://github.com/phoenixframework/phoenix) and [Phoenix LiveView](https://github.com/phoenixframework/phoenix_live_view). The playground uses their components, templates and browser client. Both projects are MIT licensed.
 - The **[Elixir](https://github.com/elixir-lang/elixir) and [Erlang/OTP](https://github.com/erlang/otp) communities** provide the language, compiler and BEAM runtime behind each sketch.
 

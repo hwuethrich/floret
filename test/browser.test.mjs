@@ -119,6 +119,11 @@ test("Floret static build", { timeout: 90000 }, async t => {
   await animates(page);
   assert.equal(await page.locator("#details").innerText(), "8 shapes · 8s loop");
   assert.ok(requests.every(([method, path]) => method === "GET" && path.startsWith(url)));
+  // The source tree is absent from a deployment. Only runtime modules live outside the bundles.
+  const bundles = requests
+    .map(([, path]) => path.slice(url.length))
+    .filter(path => !path.startsWith("out/") && /\.(css|js)$/.test(path));
+  assert.deepEqual(bundles.sort(), ["assets/app.css", "assets/app.js"]);
   requests.length = 0;
 
   // The player must animate without asking the local VM for every frame.

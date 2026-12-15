@@ -37,7 +37,7 @@ defmodule FloretWeb.Gallery do
 
   # Build the download on the host so it also works offline. Only include
   # public sketches, never editor contents or the visitor's current draft.
-  @external_resource Path.expand("../../public/vendor/asobi/LICENSE", __DIR__)
+  @external_resource Path.expand("../../assets/vendor/asobi/LICENSE", __DIR__)
   files =
     for group <- Examples.groups(), example <- group.examples do
       {~c"#{group.id}/#{example.id}.exs", example.source <> "\n"}

@@ -1,5 +1,5 @@
 // Search the build's BEAM documentation locally. Never evaluate a partial sketch.
-import index from "../../out/functions.js";
+import index from "floret/functions";
 
 const modules = new Map(Object.entries(index).map(([module, functions]) => [
   module,

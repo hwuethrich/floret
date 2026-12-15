@@ -116,7 +116,7 @@ drop(86)
 
 ### Sound and display
 
-Pipe a triggered animation into `sounding(:bell)` for a sound or pass a MIDI note from 0 to 127. Sounds include pop, kick, snare, hat, clap and bell. Try `by(mic(:low))`, `by(music(:pitch))` or map over `bands(:music, 16)`. Use `mic()` or `music()` for volume and `beat(:music)` for the beat. Audio needs a user gesture in the player. Microphone input requires permission. To add a track, finish with `play("assets/song.wav", volume: 0.5)` after placing your own file in `public/assets/`, or use an audio data URI. A newly requested asset needs a connection.
+Pipe a triggered animation into `sounding(:bell)` for a sound or pass a MIDI note from 0 to 127. Sounds include pop, kick, snare, hat, clap and bell. Try `by(mic(:low))`, `by(music(:pitch))` or map over `bands(:music, 16)`. Use `mic()` or `music()` for volume and `beat(:music)` for the beat. Audio needs a user gesture in the player. Microphone input requires permission. To add a track, finish with `play("audio/song.wav", volume: 0.5)` after placing your own file in `public/audio/`, or use an audio data URI. A newly requested asset needs a connection.
 
 `show(background: :navy, size: {360, 200})` sets the page. Use `view: {x, y, width, height}` or `margin: 5` for custom framing. Options include grain and WebGL screen effects `crt:`, `chromatic:`, `glitch:`, `pixelated:` and `feedback:`. Set a screen effect to true, a strength in 0–1 or a signal. Screen effects require WebGL and fall back to plain Canvas when unavailable.
 

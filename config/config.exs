@@ -2,9 +2,15 @@ import Config
 
 config :esbuild,
   version: "0.25.0",
-  live: [
-    args: ~w(assets/live.js --bundle --format=esm --minify
-      --alias:@swmansion/popcorn=./index.mjs --external:./index.mjs)
+  floret: [
+    # Phoenix and LocalLiveView come from the same dependencies as the BEAM app.
+    env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)},
+    args: ~w(assets/js/app.js assets/css/app.css --bundle --format=esm
+      --entry-names=[name] --outdir=public/assets
+      --alias:local_live_view=./deps/local_live_view/local-live-view/assets/local_live_view/index.ts
+      --alias:@swmansion/popcorn=../out/index.mjs
+      --alias:floret/functions=../out/functions.js
+      --external:../out/*)
   ]
 
 config :popcorn,

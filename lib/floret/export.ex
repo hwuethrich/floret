@@ -6,12 +6,12 @@ defmodule Floret.Export do
   @enforce_keys [:picture, :name, :data, :mime]
   defstruct [:picture, :name, :data, :mime]
 
-  @vendor Path.expand("../../public/vendor/asobi", __DIR__)
+  @vendor Path.expand("../../assets/vendor/asobi", __DIR__)
   for file <- ~w(LICENSE check.js paint.js screen.js player.js) do
     @external_resource Path.join(@vendor, file)
   end
 
-  @knobs_path Path.expand("../../public/js/player/knobs.js", __DIR__)
+  @knobs_path Path.expand("../../assets/js/player/knobs.js", __DIR__)
   @external_resource @knobs_path
   @knobs File.read!(@knobs_path)
   @license File.read!(Path.join(@vendor, "LICENSE"))
