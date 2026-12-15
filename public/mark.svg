@@ -1,8 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" fill="#7152eb">
-  <defs><ellipse id="petal" cy="-11" rx="3.65" ry="8.5"/></defs>
-  <use href="#petal"/><use href="#petal" transform="rotate(36)"/>
-  <use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(108)"/>
-  <use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(180)"/>
-  <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(252)"/>
-  <use href="#petal" transform="rotate(288)"/><use href="#petal" transform="rotate(324)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#754af4">
+  <title>Pipette</title>
+  <defs>
+    <linearGradient id="ink" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#754af4"/>
+      <stop offset=".56" stop-color="#a141e2"/>
+      <stop offset="1" stop-color="#ff4076"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(36 24) rotate(45)">
+    <path fill="url(#ink)" fill-rule="evenodd"
+      d="M-10.5 0H10.5v17c0 5-2.5 8-7 10v.5a3.5 3.5 0 0 1-7 0V27c-4.5-2-7-5-7-10Z
+         M-5.5 3v17l11-11V3Z"/>
+    <path d="M-13 0v-13a13 13 0 0 1 26 0V0Z"/>
+    <rect x="-18" width="36" y="-4" height="8" rx="4" fill="#5a35d8"/>
+  </g>
+  <path d="M40 9.5v10m6-10 5 5-5 5" fill="none" stroke="white" stroke-width="3.25"
+    stroke-linejoin="round" stroke-linecap="round"/>
+  <path fill="#ff4076" d="M13 49C11.5 51.8 7 54 7 57.2a6 6 0 0 0 12 0C19 54 14.5 51.8 13 49Z"/>
 </svg>

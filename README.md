@@ -1,4 +1,4 @@
-# Pipette
+# <img src="public/mark.svg" width="36" height="36" alt="" align="center"> Pipette
 
 **Creative coding in Elixir.** Pipette is a drawing library and a browser playground. Turn a list into a picture, arrange shapes with a pipeline, and animate the result. You can download a still as SVG or share a loop as a standalone HTML file.
 
