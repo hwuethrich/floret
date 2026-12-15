@@ -21,7 +21,7 @@ mix popcorn.dev
 
 Open [localhost:4000](http://localhost:4000) or the address Mix prints. The [landing page](docs/home.png) starts with `drop(86)`, shades the drop, fans out six copies and spins the flower. Each step highlights the new code. The walkthrough repeats after one full turn. If you prefer reduced motion, press **Play** to start.
 
-Select **Make it interactive** or drag either slider to stay on the final step. Set **Petals** to 10 and **Speed** to 5 for a ten-petal flower that turns five times per minute. **Edit in playground** opens the sketch with both controls.
+Select the last dot or drag either slider to stay on the final step. Set **Petals** to 10 and **Speed** to 5 for a ten-petal flower that turns five times per minute. **Edit in playground** opens the sketch with both controls.
 
 To add a [numeric slider](API.md#numeric-sliders) to your own sketch, try `petals = slider(:petals, 3..16, default: 6)` and pass `petals` to `repeat/2`. Moving the slider runs the last submitted code again. Exported files use the selected numbers.
 

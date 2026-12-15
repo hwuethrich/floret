@@ -14,54 +14,54 @@
       data-seconds={@step.seconds}
       data-fan={JSON.encode!(@fan)}
     >
-      <div class="logo-source" id="logo-source" phx-hook="CodeExample">
-        <div class="file-bar">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />
-          </svg>
-          logo.exs <.copy_code_button />
+      <div class="logo-demo">
+        <div class="logo-source" id="logo-source" phx-hook="CodeExample">
+          <div class="file-bar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />
+            </svg>
+            logo.exs <.copy_code_button />
+          </div>
+          <div class="logo-code" style={"--offset: #{@step.offset}lh; --added: #{@step.added}lh"}>
+            <pre aria-hidden="true" class="logo-numbers">{@step.numbers}</pre>
+            <pre><code>{@step.source}</code></pre>
+          </div>
+          <.link class="edit-logo" patch={Router.logo_path(@step.id)}>
+            Edit in playground <.icon name={:arrow} />
+          </.link>
         </div>
-        <div class="logo-code" style={"--offset: #{@step.offset}lh; --added: #{@step.added}lh"}>
-          <pre aria-hidden="true" class="logo-numbers">{@step.numbers}</pre>
-          <pre><code>{@step.source}</code></pre>
+        <div class="logo-art">
+          <div class="logo-frame">
+            <.sketch_preview
+              id="spinning-logo"
+              picture={@scene}
+              animated={@step.id in ["spin", "interactive"]}
+              controls={false}
+              alt={
+                if @step.id in ["spin", "interactive"],
+                  do: "Violet drops spinning in a flower",
+                  else: @step.tip
+              }
+              width={800}
+              height={800}
+            />
+            <div id="logo-transition" phx-update="ignore" aria-hidden="true"></div>
+            <button id="logo-playback" type="button" phx-update="ignore">Play</button>
+          </div>
+          <p :if={@sliders == []} class="step-tip" aria-live="polite">{@step.tip}</p>
+          <.slider_controls id="logo-controls" sliders={@sliders} revision={@revision} />
         </div>
-        <.link class="edit-logo" patch={Router.logo_path(@step.id)}>
-          Edit in playground <.icon name={:arrow} />
-        </.link>
-      </div>
-      <div class="logo-art">
-        <div class="logo-frame">
-          <.sketch_preview
-            id="spinning-logo"
-            picture={@scene}
-            animated={@step.id in ["spin", "interactive"]}
-            controls={false}
-            alt={
-              if @step.id in ["spin", "interactive"],
-                do: "Violet drops spinning in a flower",
-                else: @step.tip
-            }
-            width={800}
-            height={800}
-          />
-          <div id="logo-transition" phx-update="ignore" aria-hidden="true"></div>
-          <button id="logo-playback" type="button" phx-update="ignore">Play</button>
-        </div>
-        <p :if={@sliders == []} class="step-tip" aria-live="polite">{@step.tip}</p>
-        <.slider_controls id="logo-controls" sliders={@sliders} revision={@revision} />
       </div>
       <div class="logo-steps" role="group" aria-label="Logo steps">
-        <%= for {{id, label}, n} <- Enum.with_index(@steps, 1) do %>
-          <span :if={n > 1} aria-hidden="true"></span>
-          <button
-            phx-click="step"
-            phx-value-id={id}
-            aria-pressed={to_string(@step.id == id)}
-            type="button"
-          >
-            <span>{n}</span>{label}
-          </button>
-        <% end %>
+        <button
+          :for={{id, label} <- @steps}
+          type="button"
+          phx-click="step"
+          phx-value-id={id}
+          aria-pressed={to_string(@step.id == id)}
+          aria-label={label}
+          title={label}
+        ></button>
       </div>
     </section>
   </main>

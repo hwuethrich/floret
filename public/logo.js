@@ -103,17 +103,13 @@ export const LogoWalkthrough = {
     const { step, next } = this.el.dataset;
     const seconds = Number(this.el.dataset.seconds);
     this.current = step;
-    const active = this.el.querySelector(".logo-steps [aria-pressed=true]");
     this.prepareFlower();
     const holder = this.el.querySelector("#logo-controls");
     let last = 0;
     let held = false;
     this.hold = null;
     if (holder) {
-      this.hold = () => {
-        held = true;
-        active.style.removeProperty("--progress");
-      };
+      this.hold = () => { held = true; };
       if (this.selected === step) this.hold();
       holder.addEventListener("pointerdown", this.hold);
       holder.addEventListener("focusin", this.hold);
@@ -129,9 +125,7 @@ export const LogoWalkthrough = {
         last = elapsed;
         this.draw(this.turn * this.period);
       }
-      if (held) return;
-      active.style.setProperty("--progress", Math.min(1, elapsed / seconds));
-      if (elapsed >= seconds) {
+      if (!held && elapsed >= seconds) {
         advancing = true;
         this.pushEvent("step", { id: next });
       }

@@ -51,7 +51,7 @@ export async function checkHome(page, url) {
   }, [count, seconds]);
   await waitForFlower(6, 4);
   assert.equal(await slider.inputValue(), "15");
-  await page.waitForFunction(() => !document.querySelector(".logo-steps [aria-pressed=true]").style.getPropertyValue("--progress"));
+  assert.equal(await steps.getByRole("button", { name: "Make it interactive", pressed: true }).count(), 1);
   await pause.click();
   const frame = () => home.locator("canvas").evaluate(canvas => canvas.toDataURL());
   const paused = await frame();
@@ -116,7 +116,8 @@ export async function checkHome(page, url) {
   await page.setViewportSize({ width: 375, height: 812 });
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   assert.ok(await slider.evaluate(input => input.getBoundingClientRect().right < innerWidth));
-  await choose("shade");
+  await steps.getByRole("button", { name: "Add a gradient" }).press("Enter");
+  await home.locator('[phx-value-id="shade"][aria-pressed="true"]').waitFor();
   const shade = await code.textContent();
   await home.locator(".edit-logo").click();
   await page.locator("#details").filter({ hasText: "1 shape · Still" }).waitFor();
