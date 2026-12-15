@@ -163,6 +163,26 @@ defmodule Pipette.Shapes do
     )
   end
 
+  def drop(height) do
+    # Two quarter-circle curves form the rounded base of the Pipette mark.
+    unit = positive!(height, "Height") / 86
+    point = fn x, y -> {x * unit, y * unit} end
+    tip = point.(8, -43)
+
+    draw_path(
+      [
+        {:move, tip},
+        {:curve, point.(-12, -27), point.(-28, -3), point.(-28, 15)},
+        {:curve, point.(-28, 30.464), point.(-15.464, 43), point.(0, 43)},
+        {:curve, point.(15.464, 43), point.(28, 30.464), point.(28, 15)},
+        {:curve, point.(28, -5), point.(3.2, -15), tip},
+        :close
+      ],
+      centered(56 * unit, height),
+      true
+    )
+  end
+
   def petal(length, width) do
     positive!(length, "Length")
     x = positive!(width, "Width") * 2 / 3

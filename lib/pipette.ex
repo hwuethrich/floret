@@ -63,6 +63,9 @@ defmodule Pipette do
   @doc "Draw a heart with the given width."
   defdelegate heart(size \\ 20), to: Shapes
 
+  @doc "Draw an upright drop of the given height with a curved tip and a round base."
+  defdelegate drop(height \\ 20), to: Shapes
+
   @doc "Draw a petal extending upward from the origin. Try `petal() |> repeat(8) |> in_fan()`."
   defdelegate petal(length \\ 20, width \\ 10), to: Shapes
 
@@ -175,7 +178,11 @@ defmodule Pipette do
   @doc "Make a color from hue in degrees and saturation and lightness in percent."
   defdelegate hsl(hue, saturation \\ 70, lightness \\ 50), to: Color
 
-  @doc "Apply a color or cycling palette. For a gradient try `colored(from: :gold, to: :coral, angle: 90)`."
+  @doc """
+  Apply a color or cycling palette. Try `colored(from: :gold, to: :coral, angle: 90)`
+  for a gradient, or `colored([:gold, :coral, :red], around: {0, 0, 20})`
+  for a radial gradient with a center and radius.
+  """
   defdelegate colored(pic, colors, opts \\ []), to: Style
 
   @doc "Remove the fill and draw an outline. Try `outlined(:cyan, width: 2)`."

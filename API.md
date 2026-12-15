@@ -25,6 +25,7 @@ Implement `Pipette.ToArt.to_art/2` for a custom struct. See [Planetary orbits](p
 | `square(20)`, `rect(30, 20)`, `triangle(20)` | Side length, width and height, or equilateral side. |
 | `polygon(6, 10)`, `star(5, 10, inner: 4.5)` | Sides or points, then outer radius. |
 | `heart(20)`, `petal(20, 10)` | Heart width or upward petal length and width. |
+| `drop(20)` | Height of a centered, upright drop with a curved tip. |
 | `ring(20, 4)`, `arc(20, from: 0, to: 180)` | Outer radius and thickness, or radius and angles measured from the top. |
 | `line(20)`, `wave(100, 10, 3)` | Length, or length, height and cycles. |
 | `path([{0, 0}, {8, 4}, {10, 1}], closed: false, smooth: true)` | Open paths are stroked. Closed paths are filled. Use `center: false` to keep the original coordinates. |
@@ -41,6 +42,7 @@ Use `move(10, -5)` or `move(right: 10, up: 5)`, `rotate(30, around: :bottom)`, `
 
 - `colored(:crimson)` accepts CSS color names, "#RRGGBB", "#RRGGBBAA", RGB/RGBA tuples, `rgb(255, 80, 60, 0.8)` or `hsl(200, 70, 50)`. HSL uses degrees and percentages. Unpainted shapes default to white.
 - `colored([:cyan, :gold], all: true)` cycles the palette and overrides existing fills. `colored(from: :gold, to: :coral, angle: 90)` paints a continuous gradient. Use `around: true` for radial.
+- `colored([:white, :violet, :indigo], around: {-2, 1, 10})` places a radial highlight at x = −2, y = 1 with a radius of 10. Give a gradient up to 16 evenly spaced colors. Apply it before repeating a shape to give each copy its own highlight.
 - `outlined(:cyan, width: 2)` removes the fill. `stroke(:cyan, width: 2)` keeps it. `opacity(0.5)` fades the entire layer.
 - `glowing(4, color: :red)`, `blurred(2)`, `shadowed(right: 2, down: 2, blur: 3, opacity: 0.4)`, `clipped_by(heart())`, `kaleidoscope(6, mirror: true)` and `trail(4, gap: 0.1)` compose in pipeline order.
 - `blended(:screen)` also accepts `:multiply`, `:overlay`, `:lighten`, `:darken` or `:difference`.

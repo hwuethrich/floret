@@ -303,19 +303,29 @@ defmodule Pipette.Asobi do
     end
   end
 
-  defp wrap(:gradient, {[from, to], angle, radial}, box, child, state) do
-    colors = for i <- 0..15, do: Pipette.Color.mix(from, to, i / 15)
+  defp wrap(:gradient, {palette, angle, radial}, box, child, state) do
+    colors =
+      case palette do
+        [from, to] -> for i <- 0..15, do: Pipette.Color.mix(from, to, i / 15)
+        stops -> stops
+      end
+
     {stops, state} = Enum.map_reduce(colors, state, &color/2)
     {x, y} = Geometry.center(box)
     [_, _, w, h] = area = region(box)
 
     gradient =
-      if radial do
-        ["radial", x, y, :math.sqrt(w * w + h * h) / 2, stops]
-      else
-        {u, v} = Geometry.polar(1, angle)
-        span = (abs(u) * w + abs(v) * h) / 2
-        ["linear", x + u * span, y + v * span, x - u * span, y - v * span, stops]
+      case radial do
+        {cx, cy, radius} ->
+          ["radial", cx, cy, radius, stops]
+
+        true ->
+          ["radial", x, y, :math.sqrt(w * w + h * h) / 2, stops]
+
+        false ->
+          {u, v} = Geometry.polar(1, angle)
+          span = (abs(u) * w + abs(v) * h) / 2
+          ["linear", x + u * span, y + v * span, x - u * span, y - v * span, stops]
       end
 
     {id, state} = intern(:gradients, gradient, state)

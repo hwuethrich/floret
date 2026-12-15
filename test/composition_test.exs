@@ -18,6 +18,22 @@ defmodule Pipette.CompositionTest do
   defp reel(pic), do: Asobi.to_reel(pic)
   defp centers(pic), do: Enum.map(parts(pic), &Geometry.center(bounds(&1)))
 
+  test "drops scale from their center and support a radial highlight with explicit stops" do
+    assert bounds(drop(86)) == {-28, -43, 56, 86}
+    assert height(drop()) == 20
+    assert_raise ArgumentError, fn -> drop(-1) end
+
+    pic = 43 |> drop() |> colored([:white, :red, :blue], around: {-5, 3, 22})
+    assert width(pic) == 28
+    assert [["radial", -5, 3, 22, stops]] = reel(pic)["gradients"]
+    assert length(stops) == 3
+    svg = to_svg(pic)
+    assert svg =~ ~s(cx="-5" cy="3" r="22")
+    assert svg =~ ~s|offset="0.5" stop-color="rgba(255,0,0,1)"|
+    assert_raise ArgumentError, fn -> colored(pic, [:red, :blue], around: {0, 0, 0}) end
+    assert_raise ArgumentError, fn -> colored(pic, List.duplicate(:red, 17), around: true) end
+  end
+
   test "a list of numbers is a centered visual row with four units of space" do
     pic = to_art([1, 2, 3])
     assert width(pic) == 20

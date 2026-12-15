@@ -16,9 +16,8 @@ defmodule Pipette.Style do
     opts = Keyword.validate!(opts, [:from, :to, :angle, :around, all: false])
 
     if Enum.any?([:from, :to, :angle, :around], &Keyword.has_key?(opts, &1)) do
-      [a, b] = Enum.take(List.wrap(colors) ++ [:crimson, :navy], 2)
-      colors = Color.palette([opts[:from] || a, opts[:to] || b])
-      Picture.wrap(pic, :gradient, {colors, opts[:angle] || 0, opts[:around] || false})
+      colors = gradient_colors(List.wrap(colors), opts)
+      Picture.wrap(pic, :gradient, {colors, opts[:angle] || 0, radial(opts[:around])})
     else
       palette = colors |> List.wrap() |> Color.palette() |> List.to_tuple()
 
@@ -32,6 +31,27 @@ defmodule Pipette.Style do
       end
     end
   end
+
+  defp gradient_colors(colors, opts) do
+    cond do
+      opts[:from] || opts[:to] || length(colors) < 2 ->
+        [a, b | _] = colors ++ [:crimson, :navy]
+        Color.palette([opts[:from] || a, opts[:to] || b])
+
+      length(colors) > 16 ->
+        raise ArgumentError, "A gradient takes at most 16 colors"
+
+      true ->
+        Color.palette(colors)
+    end
+  end
+
+  defp radial(nil), do: false
+  defp radial(flag) when is_boolean(flag), do: flag
+
+  defp radial({x, y, r}) when is_number(x) and is_number(y), do: {x, y, Geometry.positive!(r, "Gradient radius")}
+
+  defp radial(_), do: raise(ArgumentError, "Use around: true or around: {x, y, radius}")
 
   def outlined(pic, color, opts), do: stroke_style(pic, color, opts, %{fill: nil})
   def stroke(pic, color, opts), do: stroke_style(pic, color, opts, %{})
