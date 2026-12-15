@@ -1,7 +1,7 @@
 <Layouts.app page={:home}>
   <main class="landing">
     <section id="flower" class="spread" aria-labelledby="flower-title">
-      <h1 id="flower-title">Grow a <em>flower.</em></h1>
+      <h1 id="flower-title">Grow our <em>logo.</em></h1>
       <div class="experiment">
         <.snippet sketch={@flower} />
       </div>
@@ -36,7 +36,7 @@
         >
           <canvas
             role="img"
-            aria-label="A flower drawn with the code beside it"
+            aria-label="The Pipette logo drawn by the editable sketch"
             width="960"
             height="960"
           ></canvas>
@@ -145,7 +145,7 @@
           <p>
             Drag the number in <a href="#flower"><code>repeat({Enum.at(@flower.values, 3)})</code></a>.
             Phoenix LiveView handles the change
-            and Elixir builds a new flower. Both run in this tab, without a round trip to a server.
+            and Elixir redraws the logo. Both run in this tab, without a round trip to a server.
           </p>
           <p>
             <a href="https://popcorn.swmansion.com/" target="_blank" rel="noopener">Popcorn</a>

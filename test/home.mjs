@@ -11,6 +11,25 @@ export async function checkHome(page, url) {
   assert.equal(await source.count(), 0);
   assert.equal(await page.evaluate(() => window.submissions), 0);
   await page.context().setOffline(true);
+  // The favicon and wordmark are the opening sketch before its first turn.
+  const mark = page.locator("#home-masthead .wordmark img");
+  assert.equal(await mark.getAttribute("src"), await page.locator("link[rel=icon]").getAttribute("href"));
+  const difference = await mark.evaluate(async image => {
+    await image.decode();
+    const reel = JSON.parse(document.querySelector("#bloom").dataset.reel);
+    const size = 128;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0, size, size);
+    const logo = ctx.getImageData(0, 0, size, size).data;
+    ctx.clearRect(0, 0, size, size);
+    window.AsobiPaint.prepare(window.AsobiCheck.reel(reel)).draw(ctx, size, size, { t: 0 });
+    const sketch = ctx.getImageData(0, 0, size, size).data;
+    // SVG masks and canvas paths antialias edges differently.
+    return logo.reduce((sum, channel, i) => sum + Math.abs(channel - sketch[i]), 0) / logo.length;
+  });
+  assert.ok(difference < 6, "The logo no longer matches the flower (mean difference " + difference + ")");
   const about = page.getByRole("region", { name: "About Pipette" });
   assert.match(await about.locator(".about-headline").innerText(), /Elixir and Phoenix LiveView\s+running in your browser/);
   assert.equal(await about.getByRole("link", { name: "Asobi", exact: true }).getAttribute("href"), "https://asobi.myura.me/");
