@@ -1,5 +1,6 @@
 defmodule Pipette.EvaluatorTest do
   use ExUnit.Case
+
   alias Pipette.Evaluator
 
   @source """

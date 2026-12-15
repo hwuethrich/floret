@@ -13,7 +13,11 @@ defimpl Pipette.ToArt, for: Pipette.Picture do
 end
 
 defimpl Pipette.ToArt, for: [Integer, Float] do
-  alias Pipette.{Shapes, Picture, Style, Geometry}
+  alias Pipette.Geometry
+  alias Pipette.Picture
+  alias Pipette.Shapes
+  alias Pipette.Style
+
   def to_art(n, _) when n == 0, do: Picture.empty()
 
   def to_art(n, opts) do
@@ -47,10 +51,11 @@ defimpl Pipette.ToArt, for: BitString do
 end
 
 defimpl Pipette.ToArt, for: [List, Range, Any] do
-  alias Pipette.{Layout, ToArt}
+  alias Pipette.Layout
+  alias Pipette.ToArt
 
   def to_art(items, opts) do
-    unless Enumerable.impl_for(items),
+    if !Enumerable.impl_for(items),
       do: raise(Protocol.UndefinedError, protocol: ToArt, value: items)
 
     items = Layout.collect(items)
@@ -76,7 +81,8 @@ defimpl Pipette.ToArt, for: [List, Range, Any] do
 end
 
 defimpl Pipette.ToArt, for: Map do
-  alias Pipette.{Layout, ToArt}
+  alias Pipette.Layout
+  alias Pipette.ToArt
 
   def to_art(map, opts) do
     cell_opts = Keyword.drop(opts, [:align, :gap])

@@ -2,9 +2,10 @@ defmodule PipetteWeb.PlaygroundLive do
   @moduledoc "The playground running in the browser's Popcorn VM."
   use PipetteWeb, :live_view
 
+  import PipetteWeb.PlaygroundComponents
+
   alias Pipette.Evaluator
   alias PipetteWeb.Playground.Examples
-  import PipetteWeb.PlaygroundComponents
 
   @impl true
   def mount(_params, _session, socket) do

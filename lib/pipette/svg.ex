@@ -3,7 +3,9 @@ defmodule Pipette.SVG do
   Render a still as SVG. Reuse the resolved paints and interned geometry
   from the Canvas compiler so both renderers inherit colors identically.
   """
-  alias Pipette.{Frame, Scene, Asobi}
+  alias Pipette.Asobi
+  alias Pipette.Frame
+  alias Pipette.Scene
 
   def render(pic, opts) do
     opts = Keyword.validate!(opts, at: 0)
@@ -46,8 +48,7 @@ defmodule Pipette.SVG do
     items |> Enum.with_index(fn child, i -> draw(child, doc, "#{id}-#{i}") end) |> Enum.join()
   end
 
-  defp draw(["move", x, y, pic], doc, id),
-    do: ~s|<g transform="translate(#{x} #{y})">#{draw(pic, doc, id)}</g>|
+  defp draw(["move", x, y, pic], doc, id), do: ~s|<g transform="translate(#{x} #{y})">#{draw(pic, doc, id)}</g>|
 
   defp draw(["place", matrix, pic], doc, id),
     do: ~s|<g transform="matrix(#{Enum.join(matrix, " ")})">#{draw(pic, doc, id)}</g>|
@@ -95,8 +96,7 @@ defmodule Pipette.SVG do
   defp shape(["circle", r], _), do: ~s(<circle r="#{r}"/>)
   defp shape(["ellipse", x, y], _), do: ~s(<ellipse rx="#{x}" ry="#{y}"/>)
 
-  defp shape(["rect", x, y, w, h], _),
-    do: ~s(<rect x="#{x}" y="#{y}" width="#{w}" height="#{h}"/>)
+  defp shape(["rect", x, y, w, h], _), do: ~s(<rect x="#{x}" y="#{y}" width="#{w}" height="#{h}"/>)
 
   defp shape(["path", data, rule], _), do: ~s(<path d="#{path(data)}" fill-rule="#{rule}"/>)
 

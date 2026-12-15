@@ -78,8 +78,7 @@ defmodule Pipette.Color do
     x = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
     y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
 
-    {0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, :math.sqrt(x * x + y * y),
-     :math.atan2(y, x), alpha}
+    {0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, :math.sqrt(x * x + y * y), :math.atan2(y, x), alpha}
   end
 
   defp linear(v) when v <= 0.04045, do: v / 12.92

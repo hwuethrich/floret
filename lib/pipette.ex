@@ -14,7 +14,16 @@ defmodule Pipette do
   A plain list of pictures layers them in order. Use to_art/2 for a row
   of values or in_grid/2, in_ring/2 and friends for other layouts.
   """
-  alias Pipette.{Color, Geometry, Input, Layout, Motion, Picture, Scene, Shapes, Style, ToArt}
+  alias Pipette.Color
+  alias Pipette.Geometry
+  alias Pipette.Input
+  alias Pipette.Layout
+  alias Pipette.Motion
+  alias Pipette.Picture
+  alias Pipette.Scene
+  alias Pipette.Shapes
+  alias Pipette.Style
+  alias Pipette.ToArt
 
   @spec to_art(term(), keyword()) :: Picture.t()
 
@@ -66,7 +75,7 @@ defmodule Pipette do
   @doc "Draw a wave with the given length, height and number of cycles."
   defdelegate wave(length \\ 100, height \\ 10, waves \\ 3), to: Shapes
 
-  @doc "Draw text in a local font. Try `text(\"Hello\", size: 24, font: \"Georgia\")`."
+  @doc ~s{Draw text in a local font. Try `text("Hello", size: 24, font: "Georgia")`.}
   defdelegate text(value, opts \\ []), to: Shapes
 
   @doc "Connect a list of `{x, y}` points. Options include `closed:`, `smooth:` and `center:`."
@@ -205,8 +214,7 @@ defmodule Pipette do
   defdelegate trail(pic, count \\ 5, opts \\ []), to: Style
 
   @doc "Convert a beat count to seconds. Try `beats(4, bpm: 90)`. The default tempo is 120 bpm."
-  def beats(count \\ 1, opts \\ []),
-    do: Motion.beats(count, Keyword.validate!(opts, bpm: 120)[:bpm])
+  def beats(count \\ 1, opts \\ []), do: Motion.beats(count, Keyword.validate!(opts, bpm: 120)[:bpm])
 
   @doc "Rotate continuously around the origin. Set seconds per turn with `every: 4` or reverse with `clockwise: false`."
   def spin(pic, opts \\ []), do: Motion.apply_word(pic, :spin, opts)
@@ -276,12 +284,10 @@ defmodule Pipette do
   def while_hovered(pic), do: Input.trigger(pic, %{turn: :hover}, [])
 
   @doc "Trigger a motion with a key outside the editor. Try `when_pressed(\"x\", toggle: true)`."
-  def when_pressed(pic, key, opts \\ []),
-    do: Input.trigger(pic, %{turn: :key, key: to_string(key)}, opts)
+  def when_pressed(pic, key, opts \\ []), do: Input.trigger(pic, %{turn: :key, key: to_string(key)}, opts)
 
   @doc "Trigger a motion on the beat of `:mic` or `:music`."
-  def on_beat(pic, from \\ :mic) when from in [:mic, :music],
-    do: Input.trigger(pic, %{turn: :beat, from: from}, [])
+  def on_beat(pic, from \\ :mic) when from in [:mic, :music], do: Input.trigger(pic, %{turn: :beat, from: from}, [])
 
   @doc "Play a sound with a trigger. Use a MIDI note from 0 to 127 or a sound such as `:bell` or `:kick`."
   defdelegate sounding(pic, sound), to: Input
@@ -311,6 +317,6 @@ defmodule Pipette do
   @doc "Return a standalone HTML string with the animation and its player."
   defdelegate to_html(pic), to: Pipette.Export, as: :html
 
-  @doc "Prepare a download. End the sketch with `save(\"art.svg\")` for a still or `save(\"loop.html\")` for an animation."
+  @doc ~s{Prepare a download. End the sketch with `save("art.svg")` for a still or `save("loop.html")` for an animation.}
   defdelegate save(pic, name), to: Pipette.Export, as: :file
 end

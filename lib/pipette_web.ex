@@ -7,7 +7,9 @@ defmodule PipetteWeb do
   def live_view do
     quote do
       use LocalLiveView
+
       import Phoenix.LiveView, only: [push_event: 3]
+
       unquote(html_helpers())
     end
   end
@@ -15,6 +17,7 @@ defmodule PipetteWeb do
   def live_component do
     quote do
       use Phoenix.LiveComponent
+
       unquote(html_helpers())
     end
   end
@@ -22,6 +25,7 @@ defmodule PipetteWeb do
   def html do
     quote do
       use Phoenix.Component
+
       unquote(html_helpers())
     end
   end
@@ -29,7 +33,9 @@ defmodule PipetteWeb do
   defp html_helpers do
     quote do
       import PipetteWeb.CoreComponents
-      alias PipetteWeb.{Layouts, Router}
+
+      alias PipetteWeb.Layouts
+      alias PipetteWeb.Router
     end
   end
 

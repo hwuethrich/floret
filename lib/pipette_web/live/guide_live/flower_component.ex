@@ -45,7 +45,8 @@ defmodule PipetteWeb.GuideLive.FlowerComponent do
   end
 
   defp flower(count) do
-    Pipette.petal(34, 12)
+    34
+    |> Pipette.petal(12)
     |> Pipette.repeat(count)
     |> Pipette.in_fan()
     |> Pipette.colored([:coral, :gold])

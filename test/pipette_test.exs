@@ -1,14 +1,16 @@
 defmodule PipetteTest do
   use ExUnit.Case, async: true
+
   import Pipette
+
   alias Pipette.Asobi
 
   defp fan(count) do
-    ellipse(12, 38) |> move(0, -45) |> repeat(count) |> in_fan()
+    12 |> ellipse(38) |> move(0, -45) |> repeat(count) |> in_fan()
   end
 
   defp flower(count) do
-    fan(count) |> colored(["#ff5c7d", "#44D5ff"])
+    count |> fan() |> colored(["#ff5c7d", "#44D5ff"])
   end
 
   test "a static fan shares the shape and cycles zero-based looks" do
@@ -37,7 +39,7 @@ defmodule PipetteTest do
   end
 
   test "the placement rotates the translated petal, clockwise in canvas coordinates" do
-    drawing = ellipse(1.5, 2) |> move(5, -8) |> repeat(4) |> in_fan() |> colored(["#abcdef"])
+    drawing = 1.5 |> ellipse(2) |> move(5, -8) |> repeat(4) |> in_fan() |> colored(["#abcdef"])
     assert ["group", [_, right, _, _]] = Asobi.to_reel(drawing)["scene"]
     assert ["place", [a, b, c, d, 0, 0], ["move", 5, -8, ["draw", 0, 0]]] = right
     assert_in_delta a, 0, 1.0e-12

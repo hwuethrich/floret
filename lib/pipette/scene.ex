@@ -1,6 +1,8 @@
 defmodule Pipette.Scene do
   @moduledoc "Presentation settings for one drawing. Settings belong to the value, never to the VM."
-  alias Pipette.{Color, Geometry, Picture}
+  alias Pipette.Color
+  alias Pipette.Geometry
+  alias Pipette.Picture
 
   @effects [feedback: 0.5, pixelated: 0.4, glitch: 0.5, chromatic: 0.5, crt: 0.5]
   defstruct [:picture, :view, :background, :grain, :song, screen: %{}]
@@ -47,10 +49,11 @@ defmodule Pipette.Scene do
 
   def play(value, src, opts) do
     scene = if is_struct(value, __MODULE__), do: value, else: new(value, [])
-    volume = Keyword.validate!(opts, volume: 1)[:volume] |> Geometry.fraction!()
+    volume = Geometry.fraction!(Keyword.validate!(opts, volume: 1)[:volume])
 
     id =
-      :erlang.phash2(src)
+      src
+      |> :erlang.phash2()
       |> Integer.to_string(16)
       |> String.downcase()
       |> String.pad_leading(12, "0")
@@ -85,10 +88,5 @@ defmodule Pipette.Scene do
     end
   end
 
-  defp paper(w, h),
-    do:
-      Geometry.centered(
-        Geometry.positive!(w, "Paper width"),
-        Geometry.positive!(h, "Paper height")
-      )
+  defp paper(w, h), do: Geometry.centered(Geometry.positive!(w, "Paper width"), Geometry.positive!(h, "Paper height"))
 end

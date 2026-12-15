@@ -18,7 +18,8 @@ history =
   end
 
 bar = fn n ->
-  rect(5, n * 4)
+  5
+  |> rect(n * 4)
   |> colored(hsl(n * 11 + 170, 85, 62))
 end
 
@@ -26,7 +27,8 @@ end
 rows = Enum.reverse(history)
 count = length(rows)
 
-animate([every: 8, fps: 30], fn t ->
+[every: 8, fps: 30]
+|> animate(fn t ->
   index = min(trunc(t * (count + 40)), count - 1)
 
   rows

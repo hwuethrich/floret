@@ -29,14 +29,16 @@ defmodule PipetteWeb.Playground.FunctionIndex do
   defp functions(module) do
     {:docs_v1, _, _, _, _, _, entries} = Code.fetch_docs(module)
 
-    for {{:function, name, _}, _, signatures, %{"en" => doc}, meta} <- entries,
-        not Map.has_key?(meta, :deprecated),
-        function = Atom.to_string(name),
-        String.match?(function, ~r/^[a-z]\w*[!?]?$/),
-        signature <- signatures do
-      {function, %{signature: signature, doc: summary(doc)}}
-    end
-    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    completions =
+      for {{:function, name, _}, _, signatures, %{"en" => doc}, meta} <- entries,
+          not Map.has_key?(meta, :deprecated),
+          function = Atom.to_string(name),
+          String.match?(function, ~r/^[a-z]\w*[!?]?$/),
+          signature <- signatures do
+        {function, %{signature: signature, doc: summary(doc)}}
+      end
+
+    Enum.group_by(completions, &elem(&1, 0), &elem(&1, 1))
   end
 
   defp summary(doc) do

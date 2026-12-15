@@ -1,7 +1,9 @@
 defmodule Pipette.Shapes do
   @moduledoc "Primitives centered at the origin, with y increasing down the canvas."
-  alias Pipette.{Geometry, Picture}
-  import Geometry, only: [centered: 2, positive!: 2, count!: 2, polar: 2]
+  import Pipette.Geometry, only: [centered: 2, positive!: 2, count!: 2, polar: 2]
+
+  alias Pipette.Geometry
+  alias Pipette.Picture
 
   def circle(r) do
     positive!(r, "Radius")
@@ -19,13 +21,12 @@ defmodule Pipette.Shapes do
     Picture.new({:shape, {:rect, box}}, box)
   end
 
-  def space(w, h),
-    do: Picture.new({:space}, centered(positive!(w, "Width"), positive!(h || w, "Height")))
+  def space(w, h), do: Picture.new({:space}, centered(positive!(w, "Width"), positive!(h || w, "Height")))
 
   def text(value, opts) do
     opts = Keyword.validate!(opts, size: 16, font: "sans-serif")
     size = positive!(opts[:size], "Font size")
-    font = List.wrap(opts[:font]) |> Enum.map(&to_string/1)
+    font = opts[:font] |> List.wrap() |> Enum.map(&to_string/1)
     string = to_string(value)
 
     if string == "" do
@@ -92,8 +93,7 @@ defmodule Pipette.Shapes do
     padded = if closed, do: [last | points] ++ [first, second], else: [first | points] ++ [last]
 
     for [{ax, ay}, {bx, by}, {cx, cy}, {dx, dy}] <- Enum.chunk_every(padded, 4, 1, :discard) do
-      {:curve, {bx + (cx - ax) / 6, by + (cy - ay) / 6}, {cx - (dx - bx) / 6, cy - (dy - by) / 6},
-       {cx, cy}}
+      {:curve, {bx + (cx - ax) / 6, by + (cy - ay) / 6}, {cx - (dx - bx) / 6, cy - (dy - by) / 6}, {cx, cy}}
     end
   end
 
@@ -122,7 +122,7 @@ defmodule Pipette.Shapes do
     else
       commands =
         Enum.flat_map([r, r - t], fn radius ->
-          [first | rest] = arc_points(radius, 0, 360) |> Enum.drop(-1)
+          [first | rest] = radius |> arc_points(0, 360) |> Enum.drop(-1)
           [{:move, first} | curves([first | rest], true)] ++ [:close]
         end)
 

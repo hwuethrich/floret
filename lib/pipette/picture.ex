@@ -5,6 +5,7 @@ defmodule Pipette.Picture do
   or mutable drawing context is involved.
   """
   alias Pipette.Geometry, as: G
+
   @enforce_keys [:node, :box, :radius]
   defstruct [:node, :box, :radius]
 
@@ -61,8 +62,7 @@ defmodule Pipette.Picture do
   def coerce(%__MODULE__{} = pic), do: pic
   def coerce(items) when is_list(items), do: group(Enum.map(items, &coerce/1))
 
-  def coerce(_),
-    do: raise(ArgumentError, "Expected a Pipette drawing. Use to_art(value) to draw data.")
+  def coerce(_), do: raise(ArgumentError, "Expected a Pipette drawing. Use to_art(value) to draw data.")
 
   def move(pic, opts) do
     {dx, dy} = opts |> Keyword.validate!([:right, :left, :down, :up]) |> G.offset()

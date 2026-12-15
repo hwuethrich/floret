@@ -17,13 +17,12 @@ outer = band.("ELIXIR IS PLAY • PIPETTE • ", 9, 78)
 middle = band.("あそび・遊び・", 13, 52)
 inner = band.("to_art • ", 8, 28)
 
-[
-  [outer, inner] |> colored(ink) |> spin(every: 12),
-  middle
-  |> colored(red)
-  |> spin(every: 12, clockwise: false),
-  heart(18)
-  |> colored(red)
-  |> pulse(to: 1.15, every: 2)
-]
-|> show(background: paper, grain: 0.08)
+show(
+  [
+    [outer, inner] |> colored(ink) |> spin(every: 12),
+    middle |> colored(red) |> spin(every: 12, clockwise: false),
+    18 |> heart() |> colored(red) |> pulse(to: 1.15, every: 2)
+  ],
+  background: paper,
+  grain: 0.08
+)

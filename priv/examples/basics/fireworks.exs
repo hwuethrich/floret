@@ -1,6 +1,6 @@
 import Pipette
 
-spark = petal(15, 1.8) |> move(up: 28)
+spark = 15 |> petal(1.8) |> move(up: 28)
 
 burst =
   group([

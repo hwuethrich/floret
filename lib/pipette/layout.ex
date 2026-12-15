@@ -1,7 +1,8 @@
 defmodule Pipette.Layout do
   @moduledoc "Arrange enumerables of pictures or values using their measured bounds."
-  alias Pipette.{Picture, ToArt}
   alias Pipette.Geometry, as: G
+  alias Pipette.Picture
+  alias Pipette.ToArt
 
   def collect(items) do
     items = Enum.take(items, 10_001)
@@ -14,11 +15,9 @@ defmodule Pipette.Layout do
 
   def repeat(pic, n), do: List.duplicate(Picture.coerce(pic), G.count!(n, 2..10_000))
 
-  def change_each(items, fun) when is_function(fun, 1),
-    do: change_each(items, fn pic, _, _ -> fun.(pic) end)
+  def change_each(items, fun) when is_function(fun, 1), do: change_each(items, fn pic, _, _ -> fun.(pic) end)
 
-  def change_each(items, fun) when is_function(fun, 2),
-    do: change_each(items, fn pic, t, _ -> fun.(pic, t) end)
+  def change_each(items, fun) when is_function(fun, 2), do: change_each(items, fn pic, t, _ -> fun.(pic, t) end)
 
   def change_each(items, fun) when is_function(fun, 3) do
     pics = parts(items)
@@ -40,7 +39,8 @@ defmodule Pipette.Layout do
     starts = offsets(Enum.map(sizes, &elem(&1, 0)), opts[:gap])
     align = alignment(opts[:align], axis)
 
-    Enum.zip_with([pics, sizes, starts], fn [pic, {size, cross}, start] ->
+    [pics, sizes, starts]
+    |> Enum.zip_with(fn [pic, {size, cross}, start] ->
       u = start + size / 2
       v = align * (max_cross - cross) / 2
       if axis == :row, do: center_at(pic, u, v), else: center_at(pic, v, u)
@@ -56,8 +56,7 @@ defmodule Pipette.Layout do
   defp alignment(:left, :column), do: -1
   defp alignment(:right, :column), do: 1
 
-  defp alignment(side, axis),
-    do: raise(ArgumentError, "Invalid alignment #{inspect(side)} for a #{axis}")
+  defp alignment(side, axis), do: raise(ArgumentError, "Invalid alignment #{inspect(side)} for a #{axis}")
 
   defp offsets(sizes, gap) do
     start = -(Enum.sum(sizes) + gap * (length(sizes) - 1)) / 2
@@ -80,10 +79,11 @@ defmodule Pipette.Layout do
       end
 
     widths = widths |> Enum.sort() |> Enum.map(&elem(&1, 1))
-    cols = Enum.zip(widths, offsets(widths, gap)) |> List.to_tuple()
+    cols = widths |> Enum.zip(offsets(widths, gap)) |> List.to_tuple()
     heights = Enum.map(rows, fn row -> largest(List.wrap(row), &G.height/1) end)
 
-    Enum.zip_with([rows, heights, offsets(heights, gap)], fn [row, h, top] ->
+    [rows, heights, offsets(heights, gap)]
+    |> Enum.zip_with(fn [row, h, top] ->
       if is_list(row) do
         row
         |> Enum.with_index(fn pic, i ->

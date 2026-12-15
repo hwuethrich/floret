@@ -4,7 +4,7 @@
 
 Pipette takes its inspiration and its animation player from [Asobi](https://github.com/Hayato1031/asobi), Hayato1031’s creative coding library for Ruby. [Popcorn and LocalLiveView](https://github.com/software-mansion/popcorn) run the Elixir editor logic and your sketches in the browser. The whole playground ships as static files.
 
-[![Pipette running Phyllotaxis. Twelve lines of Elixir arrange 400 glowing dots in a spiral.](docs/playground.png)](priv/examples/showcase/phyllotaxis.exs)
+[![Pipette running Phyllotaxis. Elixir arranges 400 glowing dots in a spiral.](docs/playground.png)](priv/examples/showcase/phyllotaxis.exs)
 
 [Run locally](#run-locally) · [Browse examples](priv/examples) · [API reference](API.md) · [Development and testing](docs/development.md) · [Credits](#credits)
 
@@ -66,7 +66,7 @@ Open the [Guide](http://localhost:4000/?page=guide) to try the [interactive flow
 ## Publish a static page
 
 ```sh
-mix popcorn.cook --out-dir public/out
+MIX_ENV=prod mix popcorn.cook --out-dir public/out
 npm run preview -- 4002
 ```
 

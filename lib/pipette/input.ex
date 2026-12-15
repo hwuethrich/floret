@@ -1,13 +1,14 @@
 defmodule Pipette.Input do
   @moduledoc "Reusable signals that drive motions or post-processing effects."
-  alias Pipette.{Geometry, Picture}
+  alias Pipette.Geometry
+  alias Pipette.Picture
+
   @enforce_keys [:source]
   defstruct [:source, :bands]
 
   def value(%__MODULE__{} = input), do: input
 
-  def value(from) when from in [:mouse_x, :mouse_y, :mic, :music],
-    do: %__MODULE__{source: %{from: from}}
+  def value(from) when from in [:mouse_x, :mouse_y, :mic, :music], do: %__MODULE__{source: %{from: from}}
 
   def value({:slider, name}), do: %__MODULE__{source: %{slider: to_string(name)}}
   def value({:key, name}), do: %__MODULE__{source: %{key: to_string(name)}}
@@ -39,8 +40,7 @@ defmodule Pipette.Input do
     Picture.wrap(Picture.coerce(pic), :react, %__MODULE__{source: source})
   end
 
-  def sounding(%Picture{node: {:react, input, child}} = pic, sound)
-      when input.source.turn != :value do
+  def sounding(%Picture{node: {:react, input, child}} = pic, sound) when input.source.turn != :value do
     sound =
       case sound do
         n when n in 0..127 -> %{note: n}
@@ -51,6 +51,5 @@ defmodule Pipette.Input do
     %{pic | node: {:react, %{input | source: Map.merge(input.source, sound)}, child}}
   end
 
-  def sounding(_, _),
-    do: raise(ArgumentError, "Use sounding after a click, hover, key or beat trigger")
+  def sounding(_, _), do: raise(ArgumentError, "Use sounding after a click, hover, key or beat trigger")
 end

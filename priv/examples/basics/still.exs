@@ -1,8 +1,9 @@
 import Pipette
 
 count = 16
+petal = ellipse(16, 41)
 
-ellipse(16, 41)
+petal
 |> move(0, -42)
 |> repeat(count)
 |> in_fan()

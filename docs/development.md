@@ -42,12 +42,14 @@ Mix tracks each example as an external resource. Compilation embeds the source a
 
 ## Build and test
 
-Run these commands from the repository root after `mix deps.get`.
+Run `mix format` to apply Styler to Elixir source, tests and examples. Phoenix's HTML formatter handles HEEx templates. Review the diff before committing, especially when Styler rewrites a pipeline in a playground example.
+
+Run these checks from the repository root after `mix deps.get`.
 
 ```sh
 mix format --check-formatted
 mix test --warnings-as-errors
-mix popcorn.cook --out-dir public/out
+MIX_ENV=prod mix popcorn.cook --out-dir public/out
 npm ci
 npm test
 ```
@@ -59,6 +61,7 @@ The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different 
 ### Build choices
 
 - [`mix.exs`](../mix.exs) defaults to `MIX_TARGET=wasm`. LocalLiveView selects its browser dispatcher at compile time. If a watcher was started with the host target, restart it with the default target.
+- Popcorn packages every compiled application in the current Mix environment, including dependencies with `runtime: false`. Use `MIX_ENV=prod` when publishing to keep development tools such as Styler out of the download.
 - The `popcorn.cook` alias packages the app, bundles the matching Phoenix and LocalLiveView clients with esbuild, then copies dependency licenses into `public/out/licenses/`. Mix downloads esbuild on first use. The browser bundle and worker use the same locked dependencies.
 - Tree shaking is disabled so sketches can call modules that aren't referenced by the playground. Protocol consolidation is disabled so sketches can define new `Pipette.ToArt` implementations. See [Planetary orbits](../priv/examples/showcase/orbits.exs) for an example that defines a struct, implements the protocol and uses `struct/2` in one evaluation.
 

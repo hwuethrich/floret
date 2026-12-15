@@ -1,11 +1,12 @@
 import Pipette
 
 # The two sets of rings are identical.
-rings =
+circles =
   for i <- 1..56 do
-    circle(6 * i) |> outlined(width: 2.4)
+    (6 * i) |> circle() |> outlined(width: 2.4)
   end
-  |> group()
+
+rings = group(circles)
 
 drift =
   rings

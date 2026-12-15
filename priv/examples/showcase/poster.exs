@@ -31,7 +31,6 @@ bands =
   end)
 
 lines = for i <- 1..9, do: ring(50 + i * 21.5, 0.25)
-word = text("あそび", size: 30) |> glowing(3)
+word = "あそび" |> text(size: 30) |> glowing(3)
 
-[opacity(lines, 0.3), glowing(bands, 1), word]
-|> show(background: "#05060c", size: {480, 270})
+show([opacity(lines, 0.3), glowing(bands, 1), word], background: "#05060c", size: {480, 270})

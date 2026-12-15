@@ -1,6 +1,7 @@
 import Pipette
 
 defmodule Planet do
+  @moduledoc false
   defstruct [:size, :distance, :color, :year]
 end
 
@@ -8,11 +9,13 @@ end
 defimpl Pipette.ToArt, for: Planet do
   def to_art(p, _opts) do
     path =
-      circle(p.distance)
+      p.distance
+      |> circle()
       |> outlined("#414b7c", width: 0.45)
 
     planet =
-      circle(p.size)
+      p.size
+      |> circle()
       |> colored(p.color)
       |> orbit(radius: p.distance, every: p.year)
       |> trail(30, gap: 0.02)
@@ -23,7 +26,8 @@ defimpl Pipette.ToArt, for: Planet do
 end
 
 sun =
-  circle(8)
+  8
+  |> circle()
   |> colored([:white, :gold], around: true)
   |> glowing(9)
 
@@ -34,14 +38,18 @@ planets = [
   {3.2, 62, :aquamarine, 8}
 ]
 
-for {size, distance, color, year} <- planets do
-  struct(Planet,
-    size: size,
-    distance: distance,
-    color: color,
-    year: year
-  )
-  |> to_art()
-end
+orbits =
+  for {size, distance, color, year} <- planets do
+    Planet
+    |> struct(
+      size: size,
+      distance: distance,
+      color: color,
+      year: year
+    )
+    |> to_art()
+  end
+
+orbits
 |> on(sun)
 |> show(background: "#080a14", grain: 0.04)

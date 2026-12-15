@@ -1,6 +1,9 @@
 defmodule Pipette.Style do
   @moduledoc "Paint, masking and compositing operations."
-  alias Pipette.{Color, Geometry, Picture, Shapes}
+  alias Pipette.Color
+  alias Pipette.Geometry
+  alias Pipette.Picture
+  alias Pipette.Shapes
 
   def colored(pic, colors, opts) do
     pic = Picture.coerce(pic)
@@ -17,7 +20,7 @@ defmodule Pipette.Style do
       colors = Color.palette([opts[:from] || a, opts[:to] || b])
       Picture.wrap(pic, :gradient, {colors, opts[:angle] || 0, opts[:around] || false})
     else
-      palette = Color.palette(List.wrap(colors)) |> List.to_tuple()
+      palette = colors |> List.wrap() |> Color.palette() |> List.to_tuple()
 
       paint = fn p, i ->
         Picture.wrap(p, :paint, {elem(palette, rem(i, tuple_size(palette))), opts[:all]})
@@ -35,7 +38,7 @@ defmodule Pipette.Style do
 
   defp stroke_style(pic, color, opts, base) do
     {color, opts} = if is_list(color), do: {:auto, color}, else: {color, opts}
-    width = Keyword.validate!(opts, width: 1)[:width] |> Geometry.positive!("Stroke width")
+    width = Geometry.positive!(Keyword.validate!(opts, width: 1)[:width], "Stroke width")
     style = Map.merge(base, %{stroke: Color.parse(color), width: width})
     pic = Picture.coerce(pic)
     Picture.new({:style, style, pic}, Geometry.grow(pic.box, width / 2), pic.radius + width / 2)
@@ -59,8 +62,7 @@ defmodule Pipette.Style do
 
   def blurred(pic, size), do: effect(pic, {:blur, Geometry.nonnegative!(size, "Blur")}, size * 3)
 
-  def blended(pic, mode)
-      when mode in [:screen, :multiply, :overlay, :lighten, :darken, :difference] do
+  def blended(pic, mode) when mode in [:screen, :multiply, :overlay, :lighten, :darken, :difference] do
     Picture.wrap(Picture.coerce(pic), :blend, mode)
   end
 
@@ -116,7 +118,7 @@ defmodule Pipette.Style do
 
   def trail(pic, n, opts) do
     Geometry.count!(n, 1..256)
-    gap = Keyword.validate!(opts, gap: 1 / 15)[:gap] |> Geometry.nonnegative!("Trail gap")
+    gap = Geometry.nonnegative!(Keyword.validate!(opts, gap: 1 / 15)[:gap], "Trail gap")
     pic = Picture.coerce(pic)
 
     echoes =

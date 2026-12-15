@@ -1,7 +1,8 @@
 import Pipette
 
 # Hover over the preview to reveal the slider.
-heart(24)
+24
+|> heart()
 |> colored(:coral)
 |> move(up: 30)
 |> sway(by: 24)

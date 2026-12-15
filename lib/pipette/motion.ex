@@ -3,8 +3,9 @@ defmodule Pipette.Motion do
   Declarative motion stays in the player. Arbitrary Elixir callbacks run
   once at evaluation time to make a finite sequence of pictures.
   """
-  alias Pipette.{Color, Picture}
+  alias Pipette.Color
   alias Pipette.Geometry, as: G
+  alias Pipette.Picture
 
   @periods %{
     spin: 4,
@@ -50,11 +51,11 @@ defmodule Pipette.Motion do
     pic = Picture.coerce(pic)
     ease = opts[:ease]
 
-    unless ease in [nil, :linear, :smooth, :snap, :bounce],
+    if ease not in [nil, :linear, :smooth, :snap, :bounce],
       do: raise(ArgumentError, "Unknown easing")
 
     seconds = period(kind, opts)
-    word = params(kind, pic, opts) |> Map.merge(%{is: kind, every: seconds})
+    word = kind |> params(pic, opts) |> Map.merge(%{is: kind, every: seconds})
     word = if ease, do: Map.put(word, :ease, ease), else: word
 
     word =
@@ -65,8 +66,7 @@ defmodule Pipette.Motion do
     |> delay(Keyword.get(opts, :delay, 0))
   end
 
-  defp params(:spin, _, opts),
-    do: if(Keyword.get(opts, :clockwise, true), do: %{}, else: %{clockwise: false})
+  defp params(:spin, _, opts), do: if(Keyword.get(opts, :clockwise, true), do: %{}, else: %{clockwise: false})
 
   defp params(:pulse, _, opts) do
     factor = opts[:to] || if(opts[:width] || opts[:height], do: 1, else: 1.2)
@@ -77,14 +77,11 @@ defmodule Pipette.Motion do
 
   defp params(:sway, _, opts), do: %{by: Keyword.get(opts, :by, 10)}
 
-  defp params(:orbit, pic, opts),
-    do: %{radius: G.nonnegative!(opts[:radius] || G.size(pic.box), "Orbit radius")}
+  defp params(:orbit, pic, opts), do: %{radius: G.nonnegative!(opts[:radius] || G.size(pic.box), "Orbit radius")}
 
-  defp params(:fade, _, opts),
-    do: %{from: G.fraction!(opts[:from] || 1), to: G.fraction!(opts[:to] || 0.2)}
+  defp params(:fade, _, opts), do: %{from: G.fraction!(opts[:from] || 1), to: G.fraction!(opts[:to] || 0.2)}
 
-  defp params(:flash, _, opts),
-    do: %{from: G.fraction!(opts[:from] || 0), to: G.fraction!(opts[:to] || 1)}
+  defp params(:flash, _, opts), do: %{from: G.fraction!(opts[:from] || 0), to: G.fraction!(opts[:to] || 1)}
 
   defp params(:bounce, _, opts), do: %{height: Keyword.get(opts, :height, 20)}
 
@@ -144,13 +141,13 @@ defmodule Pipette.Motion do
 
   def one_by_one(%Picture{node: {kind, _, _}} = pic, _) when kind in [:frames, :motion], do: pic
 
-  def one_by_one(_, _),
-    do: raise(ArgumentError, "Use one_by_one after applying a motion to a group")
+  def one_by_one(_, _), do: raise(ArgumentError, "Use one_by_one after applying a motion to a group")
 
   defp stagger(items, every, opts, fun) do
     gap = Keyword.validate!(opts, gap: every / max(1, length(items)))[:gap]
 
-    Enum.with_index(items, fn pic, i ->
+    items
+    |> Enum.with_index(fn pic, i ->
       {x, y} = G.center(pic.box)
       pic |> Picture.move(-x, -y) |> fun.() |> delay(i * gap) |> Picture.move(x, y)
     end)

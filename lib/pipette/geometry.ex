@@ -14,7 +14,7 @@ defmodule Pipette.Geometry do
   def fraction!(_), do: raise(ArgumentError, "Expected a number from 0 to 1")
 
   def count!(n, range) do
-    unless is_integer(n) and n in range,
+    if !(is_integer(n) and n in range),
       do: raise(ArgumentError, "Expected an integer count in #{inspect(range)}")
 
     n
@@ -71,8 +71,7 @@ defmodule Pipette.Geometry do
   end
 
   def offset(opts) do
-    {Keyword.get(opts, :right, 0) - Keyword.get(opts, :left, 0),
-     Keyword.get(opts, :down, 0) - Keyword.get(opts, :up, 0)}
+    {Keyword.get(opts, :right, 0) - Keyword.get(opts, :left, 0), Keyword.get(opts, :down, 0) - Keyword.get(opts, :up, 0)}
   end
 
   def transform({x, y, w, h}, {a, b, c, d, e, f}) do

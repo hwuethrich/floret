@@ -1,9 +1,10 @@
 defmodule Pipette.Frame do
   @moduledoc "Resolve the scene clock to an immutable still for inspection or export."
-  alias Pipette.{Picture, Style, Scene}
+  alias Pipette.Picture
+  alias Pipette.Scene
+  alias Pipette.Style
 
-  def at(%Scene{} = scene, t),
-    do: %{scene | picture: at(scene.picture, t), song: nil, screen: %{}}
+  def at(%Scene{} = scene, t), do: %{scene | picture: at(scene.picture, t), song: nil, screen: %{}}
 
   def at(pics, t) when is_list(pics), do: pics |> Picture.coerce() |> at(t)
   def at(%Picture{node: {:delay, lag, pic}}, t), do: at(pic, t - lag)
@@ -72,14 +73,12 @@ defmodule Pipette.Frame do
 
   def at(%Picture{node: {:group, pics}}, t), do: Picture.group(Enum.map(pics, &at(&1, t)))
 
-  def at(%Picture{node: {:tiles, pics}} = pic, t),
-    do: %{pic | node: {:tiles, Enum.map(pics, &at(&1, t))}}
+  def at(%Picture{node: {:tiles, pics}} = pic, t), do: %{pic | node: {:tiles, Enum.map(pics, &at(&1, t))}}
 
   def at(%Picture{node: {:effect, {:clip, mask}, child}} = pic, t),
     do: %{pic | node: {:effect, {:clip, at(mask, t)}, at(child, t)}}
 
-  def at(%Picture{node: {kind, param, child}} = pic, t),
-    do: %{pic | node: {kind, param, at(child, t)}}
+  def at(%Picture{node: {kind, param, child}} = pic, t), do: %{pic | node: {kind, param, at(child, t)}}
 
   def at(%Picture{} = pic, _), do: pic
 

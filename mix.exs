@@ -29,9 +29,7 @@ defmodule Pipette.MixProject do
     # A dev watcher inherits the target it started with, even across changes
     # to this project. Never overwrite a working bundle with the host app.
     if Mix.target() != :wasm do
-      Mix.raise(
-        "Pipette requires MIX_TARGET=wasm. Restart mix popcorn.dev with the default target."
-      )
+      Mix.raise("Pipette requires MIX_TARGET=wasm. Restart mix popcorn.dev with the default target.")
     end
 
     Mix.Task.run("popcorn.cook", args)
@@ -65,7 +63,8 @@ defmodule Pipette.MixProject do
        sparse: "local-live-view",
        ref: "0e6a55d1fe38599f6769dc672cbf6a963450da81",
        depth: 1},
-      {:esbuild, "~> 0.10", runtime: false}
+      {:esbuild, "~> 0.10", runtime: false},
+      {:styler, "~> 1.12", only: [:dev, :test], runtime: false}
     ]
   end
 end

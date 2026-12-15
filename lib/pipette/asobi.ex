@@ -4,7 +4,10 @@ defmodule Pipette.Asobi do
   local to one compilation, so indices are stable in first-use order and
   identical shapes, colors, looks and frame sequences share an entry.
   """
-  alias Pipette.{Geometry, Input, Picture, Scene}
+  alias Pipette.Geometry
+  alias Pipette.Input
+  alias Pipette.Picture
+  alias Pipette.Scene
 
   @tables [:colors, :shapes, :fonts, :looks, :gradients, :frames]
   @max_frames 7_200
@@ -92,8 +95,7 @@ defmodule Pipette.Asobi do
     compile_node(node, box, style, count_nodes(state, 1))
   end
 
-  defp count_nodes(state, n) when state.count + n <= 200_000,
-    do: %{state | count: state.count + n}
+  defp count_nodes(state, n) when state.count + n <= 200_000, do: %{state | count: state.count + n}
 
   defp count_nodes(_, _), do: raise(ArgumentError, "Drawing exceeds 200,000 nodes")
 
@@ -206,11 +208,9 @@ defmodule Pipette.Asobi do
 
   defp fade_ink(word, _, _), do: word
 
-  defp glyph_ink(%{node: {kind, _, pic}}, style) when kind in [:move, :place],
-    do: glyph_ink(pic, style)
+  defp glyph_ink(%{node: {kind, _, pic}}, style) when kind in [:move, :place], do: glyph_ink(pic, style)
 
-  defp glyph_ink(%{node: {:paint, paint, pic}}, style),
-    do: glyph_ink(pic, apply_ink(style, paint))
+  defp glyph_ink(%{node: {:paint, paint, pic}}, style), do: glyph_ink(pic, apply_ink(style, paint))
 
   defp glyph_ink(%{node: {:shape, {:text, string, _, _}}}, style) do
     # Color emoji may ignore the fill. Keep those and text runs on a layer.
@@ -275,8 +275,7 @@ defmodule Pipette.Asobi do
 
   defp wraps?(base, base), do: true
 
-  defp wraps?(%{node: {kind, _, pic}}, base) when kind in [:move, :place, :alpha, :blend],
-    do: wraps?(pic, base)
+  defp wraps?(%{node: {kind, _, pic}}, base) when kind in [:move, :place, :alpha, :blend], do: wraps?(pic, base)
 
   defp wraps?(_, _), do: false
 
@@ -292,8 +291,7 @@ defmodule Pipette.Asobi do
   defp wrap(:delay, s, _, child, state), do: {["later", s, child], state}
   defp wrap(:alpha, a, _, child, state), do: {["look", %{"alpha" => a}, child], state}
 
-  defp wrap(:blend, mode, _, child, state),
-    do: {["look", %{"blend" => Atom.to_string(mode)}, child], state}
+  defp wrap(:blend, mode, _, child, state), do: {["look", %{"blend" => Atom.to_string(mode)}, child], state}
 
   defp wrap(:effect, fx, box, child, state) do
     case effect(fx, state) do
@@ -383,7 +381,7 @@ defmodule Pipette.Asobi do
 
   defp word_fields(%{colors: colors} = word, state) do
     {[from, to | more], state} = Enum.map_reduce(colors, state, &color/2)
-    out = Map.drop(word, [:colors]) |> Map.merge(%{from: from, to: to}) |> fields()
+    out = word |> Map.delete(:colors) |> Map.merge(%{from: from, to: to}) |> fields()
     {if(more == [], do: out, else: Map.put(out, "more", more)), state}
   end
 

@@ -1,9 +1,11 @@
 defmodule PipetteWeb.GuideLiveTest do
   use ExUnit.Case, async: true
 
-  alias PipetteWeb.{AppLive, GuideLive, Router}
-  alias PipetteWeb.GuideLive.FlowerComponent
   alias Phoenix.LiveView.Socket
+  alias PipetteWeb.AppLive
+  alias PipetteWeb.GuideLive
+  alias PipetteWeb.GuideLive.FlowerComponent
+  alias PipetteWeb.Router
 
   test "a direct guide link loads only the guide and navigation preserves visited views" do
     {:ok, socket} = AppLive.mount(%{}, %{}, %Socket{})

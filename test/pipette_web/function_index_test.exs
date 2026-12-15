@@ -1,5 +1,6 @@
 defmodule PipetteWeb.Playground.FunctionIndexTest do
   use ExUnit.Case, async: true
+
   alias PipetteWeb.Playground.FunctionIndex
 
   test "each public Pipette signature has a completion and documentation" do

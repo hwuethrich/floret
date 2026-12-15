@@ -1,9 +1,13 @@
 defmodule Pipette.CompositionTest do
   use ExUnit.Case, async: true
+
   import Pipette
-  alias Pipette.{Asobi, Geometry}
+
+  alias Pipette.Asobi
+  alias Pipette.Geometry
 
   defmodule Sample do
+    @moduledoc false
     defstruct [:height]
   end
 
@@ -77,7 +81,7 @@ defmodule Pipette.CompositionTest do
     assert centers(in_grid(bars, 2, gap: 1)) == [{-2.0, -6.5}, {2.0, -6.5}, {-2.0, 6.5}]
     assert bounds(scale(square(10), height: 2, from: :bottom)) == {-5.0, -15.0, 10, 20}
     assert move(circle(), up: 8, left: 2) == move(circle(), -2, -8)
-    assert centers(in_ring([1, 2, 3, 4], radius: 20)) |> hd() == {0.0, -20.0}
+    assert [1, 2, 3, 4] |> in_ring(radius: 20) |> centers() |> hd() == {0.0, -20.0}
     assert_raise ArgumentError, ~r/alignment/, fn -> in_row(bars, align: :left) end
   end
 
@@ -91,12 +95,12 @@ defmodule Pipette.CompositionTest do
   end
 
   test "palettes preserve explicit fills and intern geometry without sharing state" do
-    data = [circle() |> colored(:red), circle(), circle()] |> group()
+    data = group([colored(circle(), :red), circle(), circle()])
     assert reel(colored(data, :gold))["colors"] == [[255, 0, 0, 1], [255, 215, 0, 1]]
     assert reel(colored(data, :blue, all: true))["colors"] == [[0, 0, 255, 1]]
     assert reel(data)["shapes"] == [["circle", 10]]
     assert hsl(120, 100, 50) == rgb(0, 255, 0)
-    assert reel(circle() |> colored("#0000ff80"))["colors"] == [[0, 0, 255, 128 / 255]]
+    assert circle() |> colored("#0000ff80") |> reel() |> Access.get("colors") == [[0, 0, 255, 128 / 255]]
   end
 
   test "the layout can be picked apart and reassembled without reflow" do
@@ -111,7 +115,8 @@ defmodule Pipette.CompositionTest do
 
   test "sampled transforms share a frame table and keep their payload outside the frames" do
     motion =
-      to_art([2, 3, 4])
+      [2, 3, 4]
+      |> to_art()
       |> animate([every: 2, fps: 4], fn pic, t -> rotate(pic, t * 360) end)
       |> one_by_one()
 
@@ -154,7 +159,8 @@ defmodule Pipette.CompositionTest do
 
   test "a moving glyph fades its ink with the original timing and slider range" do
     data =
-      text("あ")
+      "あ"
+      |> text()
       |> colored(rgb(5, 6, 7, 0.5))
       |> rotate(40)
       |> fade(every: 3, from: 0.5, to: 0.25, ease: :linear)
@@ -166,7 +172,7 @@ defmodule Pipette.CompositionTest do
     assert data["looks"] == [%{"fill_shift" => true}]
     assert data["colors"] == [[5, 6, 7, 0.25], [5, 6, 7, 0.125]]
 
-    locked = text("A") |> colored(:red) |> fade() |> colored(:blue, all: true) |> reel()
+    locked = "A" |> text() |> colored(:red) |> fade() |> colored(:blue, all: true) |> reel()
     assert locked["colors"] == [[0, 0, 255, 1], [0, 0, 255, 0.2]]
   end
 
@@ -175,7 +181,7 @@ defmodule Pipette.CompositionTest do
       assert ["word", %{"is" => "fade"}, _, _] = reel(fade(pic))["scene"]
     end
 
-    animated = text("A") |> fade() |> shift_color([:red, :blue]) |> reel()
+    animated = "A" |> text() |> fade() |> shift_color([:red, :blue]) |> reel()
     assert ["word", _, ["word", %{"is" => "fade"}, _, _], _] = animated["scene"]
   end
 
@@ -191,10 +197,10 @@ defmodule Pipette.CompositionTest do
     pic = animate(1, fn t -> circle(1 + t) end)
     assert reel(at(pic, 0.5))["shapes"] == [["circle", 1.5]]
     assert reel(at(pic, 1)) == reel(at(pic, 0))
-    assert width(square(10) |> pulse(to: 3) |> at(0.5)) == 30
-    assert height(rect(5, 10) |> pulse(height: 3, from: :bottom) |> at(0.5)) == 30
+    assert 10 |> square() |> pulse(to: 3) |> at(0.5) |> width() == 30
+    assert 5 |> rect(10) |> pulse(height: 3, from: :bottom) |> at(0.5) |> height() == 30
     assert [_, _, ["draw", 0, 0]] = star() |> spin() |> at(1) |> reel() |> Map.fetch!("scene")
-    assert reel(circle() |> shift_color([:red, :blue]) |> at(2))["colors"] == [[0, 0, 255, 1.0]]
+    assert circle() |> shift_color([:red, :blue]) |> at(2) |> reel() |> Access.get("colors") == [[0, 0, 255, 1.0]]
   end
 
   test "a signal can drive motion and screen effects without duplicate controls" do
@@ -228,7 +234,7 @@ defmodule Pipette.CompositionTest do
   end
 
   test "SVG escapes text and HTML escapes closing script tags" do
-    pic = text("</script><script>alert(0)</script>") |> colored(from: :red, to: :gold)
+    pic = "</script><script>alert(0)</script>" |> text() |> colored(from: :red, to: :gold)
     assert to_svg(pic) =~ "&lt;/script&gt;"
     refute to_html(pic) =~ "</script><script>alert(0)"
     assert %Pipette.Export{name: "art.svg", mime: "image/svg+xml"} = save(pic, "art.svg")

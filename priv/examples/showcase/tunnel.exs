@@ -1,14 +1,16 @@
 import Pipette
 
 dots =
-  circle(0.04)
+  0.04
+  |> circle()
   |> repeat(6)
   |> in_ring(radius: 2.5)
   |> colored(:white)
 
 # Exponential growth gives a sense of depth.
 tunnel =
-  polygon(6, 2.5)
+  6
+  |> polygon(2.5)
   |> outlined(width: 0.012)
   |> repeat(24)
   |> colored([:cyan, :magenta, :gold])
@@ -22,7 +24,8 @@ tunnel =
   |> one_by_one()
 
 rays =
-  line(600)
+  600
+  |> line()
   |> outlined(:violet, width: 0.4)
   |> repeat(72)
   |> in_fan()
