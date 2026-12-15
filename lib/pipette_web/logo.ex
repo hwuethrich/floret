@@ -27,9 +27,9 @@ defmodule PipetteWeb.Logo do
   """
   @interactive """
   |> move(down: #{@distance})
-  |> repeat(petals)
+  |> repeat(value(petals))
   |> in_fan()
-  |> spin(every: 60 / rpm)
+  |> spin(every: 60 / value(rpm))
   """
   @step_seconds 4
   @steps [

@@ -1,3 +1,5 @@
+import { configureKnobs } from "./knobs.js";
+
 // Asobi keeps its clock running between updates. Offset an outer loop so
 // changing its period preserves its current position in the cycle.
 function loopDelay(player, previous, period) {
@@ -19,9 +21,9 @@ export function mountPlayer(preview) {
     controls: false, keys: false, code: false, knobs: true, sound: true
   });
 
-  let previous;
+  let previous, lastRevision;
 
-  function present({ reel, file, interactive, revision }) {
+  function present({ reel, file, knobs, interactive, revision }) {
     const checked = window.AsobiCheck.reel(reel);
     const [kind, word] = checked.scene;
     const loop = interactive && kind === "word" && !word.delay;
@@ -30,6 +32,8 @@ export function mountPlayer(preview) {
       if (delay) word.delay = delay;
     }
     if (player.update(checked) !== checked) throw new Error("Asobi could not display this reel.");
+    configureKnobs(stage, knobs, { reset: lastRevision !== revision, playground: true });
+    lastRevision = revision;
     previous = loop ? { revision, is: word.is, every: word.every, delay: word.delay || 0 } : null;
     if (download.href) URL.revokeObjectURL(download.href);
     download.removeAttribute("href");

@@ -36,9 +36,9 @@ defmodule Pipette.EvaluatorTest do
 
     drop(86)
     |> move(down: 51)
-    |> repeat(petals)
+    |> repeat(value(petals))
     |> in_fan()
-    |> spin(every: speed)
+    |> spin(every: value(speed))
     """
 
     Evaluator.submit(source, %{"petals" => 11, "speed" => 3})
@@ -48,6 +48,25 @@ defmodule Pipette.EvaluatorTest do
     assert [%{value: 11}, %{value: 3}] = controls
     assert %{"sliders" => [%{value: 6}, %{value: 12}]} = evaluate(source)
     assert %{"sliders" => []} = evaluate(@source)
+  end
+
+  test "a slider used for geometry and motion shares one current value" do
+    source = """
+    import Pipette
+    size = slider(:size, 2..10, default: 4)
+    circle(value(size)) |> pulse() |> by(size)
+    """
+
+    Evaluator.submit(source, %{"size" => 8})
+    assert_receive {:evaluated, result}, 1_000
+    assert [%{name: "size", value: 8}] = result["sliders"]
+    assert %{"size" => %{position: 0.75, linked: true, step: 0.125}} == result["knobs"]
+    assert result["reel"]["values"] == %{"sliders" => ["size"]}
+
+    assert %{"ok" => false, "message" => message} =
+             evaluate(String.replace(source, "by(size)", "by(slider(:size))"))
+
+    assert message =~ "conflicting"
   end
 
   test "preserves syntax, compilation and runtime locations and recovers" do

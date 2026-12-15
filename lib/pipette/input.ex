@@ -2,37 +2,67 @@ defmodule Pipette.Input do
   @moduledoc "Reusable signals that drive motions or post-processing effects."
   alias Pipette.Geometry
   alias Pipette.Picture
+  alias Pipette.Slider
 
   @enforce_keys [:source]
-  defstruct [:source, :bands]
+  defstruct [:source, :bands, :slider]
 
-  def value(%__MODULE__{} = input), do: input
+  @type t :: %__MODULE__{source: map(), bands: pos_integer() | nil, slider: map() | nil}
 
-  def value(from) when from in [:mouse_x, :mouse_y, :mic, :music], do: %__MODULE__{source: %{from: from}}
+  def slider(name), do: slider(name, 0..1, step: 0.01)
 
-  def value({:slider, name}), do: %__MODULE__{source: %{slider: to_string(name)}}
-  def value({:key, name}), do: %__MODULE__{source: %{key: to_string(name)}}
-  def value({:toggle, name}), do: %__MODULE__{source: %{key: to_string(name), toggle: true}}
-  def value({:beat, from}) when from in [:mic, :music], do: %__MODULE__{source: %{beat: from}}
+  def slider(name, range, opts) do
+    spec = Slider.new(name, range, opts)
+    %__MODULE__{source: %{slider: spec.name}, slider: spec}
+  end
 
-  def value({from, what}) when from in [:mic, :music] and what in [:low, :mid, :high, :pitch],
+  def value(%__MODULE__{slider: %{} = spec}), do: Slider.read(spec)
+
+  def value(_) do
+    raise ArgumentError, "Only sliders have an Elixir value. Use by/2 for live inputs."
+  end
+
+  def mouse(:x), do: %__MODULE__{source: %{from: :mouse_x}}
+  def mouse(:y), do: %__MODULE__{source: %{from: :mouse_y}}
+  def mouse(_), do: raise(ArgumentError, "Use mouse(:x) or mouse(:y)")
+
+  def key(name), do: %__MODULE__{source: %{key: key_name(name)}}
+  def toggle(name), do: %__MODULE__{source: %{key: key_name(name), toggle: true}}
+
+  def key_name(name) when is_atom(name) and not is_nil(name), do: key_name(Atom.to_string(name))
+
+  def key_name(name) when is_binary(name) do
+    if Regex.match?(~r/\A(.|[A-Za-z][A-Za-z0-9]+)\z/su, name), do: name, else: invalid_key!()
+  end
+
+  def key_name(_), do: invalid_key!()
+  defp invalid_key!, do: raise(ArgumentError, "Use a single character or a key name such as ArrowLeft")
+
+  def audio(from, :volume) when from in [:mic, :music], do: %__MODULE__{source: %{from: from}}
+
+  def audio(from, what) when from in [:mic, :music] and what in [:low, :mid, :high, :pitch],
     do: %__MODULE__{source: %{from: from, what: what}}
 
-  def value(_), do: raise(ArgumentError, "Use a pointer, slider, key or audio signal")
+  def audio(_, _), do: raise(ArgumentError, "Choose :volume, :low, :mid, :high or :pitch")
+
+  def beat(from) when from in [:mic, :music], do: %__MODULE__{source: %{beat: from}}
+  def beat(_), do: raise(ArgumentError, "Use beat(:mic) or beat(:music)")
 
   def bands(from, n) when from in [:mic, :music] do
     Geometry.count!(n, 1..64)
     for i <- 0..(n - 1), do: %__MODULE__{source: %{from: from, band: i}, bands: n}
   end
 
-  def drive(pic, signal) do
-    input = value(signal)
+  def bands(_, _), do: raise(ArgumentError, "Use :mic or :music for frequency bands")
 
+  def drive(pic, %__MODULE__{} = input) do
     Picture.wrap(Picture.coerce(pic), :react, %{
       input
       | source: Map.put(input.source, :turn, :value)
     })
   end
+
+  def drive(_, _), do: raise(ArgumentError, "Use by/2 with an input such as mouse(:x) or slider(:size)")
 
   def trigger(pic, source, opts) do
     opts = Keyword.validate!(opts, toggle: false)

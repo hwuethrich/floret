@@ -22,7 +22,6 @@ defmodule Pipette do
   alias Pipette.Picture
   alias Pipette.Scene
   alias Pipette.Shapes
-  alias Pipette.Slider
   alias Pipette.Style
 
   @doc "Draw numbers as discs, text as labels and enumerables as rows. Try `draw([1, 2, 3])`. Implement `Pipette.Drawable` to draw a struct."
@@ -245,26 +244,46 @@ defmodule Pipette do
   @doc "Animate a picture with a function of the picture and time fraction. Set seconds or `[every: 3, fps: 30]`."
   defdelegate animate(pic, opts, fun), to: Motion
 
+  @doc "Create a slider from zero to one. Use `by(slider(:size))` to control a motion in the player."
+  @spec slider(atom() | String.t()) :: Input.t()
+  defdelegate slider(name), to: Input
+
+  @doc "Create a slider with a range. Try `slider(:petals, 3..16, default: 6)` and read its number with `value/1`."
+  @spec slider(atom() | String.t(), Range.t(), keyword()) :: Input.t()
+  defdelegate slider(name, range, opts \\ []), to: Input
+
   @doc """
-  Read a numeric playground control. Try `slider(:petals, 3..16, default: 6)` or `slider(:opacity, 0..1, step: 0.05)`.
+  Read a slider's number in Elixir. Use `repeat(value(petals))` to change the number of copies.
 
-  The default is the start of the range. Each adjustment evaluates the last
-  submitted sketch with the current values. In plain Elixir this returns the
-  default. Reusing a name with the same settings shares one control.
+  Moving a slider read with `value/1` evaluates the last submitted sketch again.
+  Outside the playground the result is the default, initially the start of the range.
   """
-  @spec slider(atom() | String.t(), Range.t(), keyword()) :: number()
-  defdelegate slider(name, range, opts \\ []), to: Slider, as: :value
+  @spec value(Input.t()) :: number()
+  defdelegate value(input), to: Input
 
-  @doc "Build a reusable input signal such as `by(:mouse_x)` or `by({:slider, :size})`."
-  defdelegate by(signal), to: Input, as: :value
+  @doc "Follow the pointer horizontally with `mouse(:x)` or vertically with `mouse(:y)`."
+  defdelegate mouse(axis), to: Input
 
-  @doc "Create a named input like `by(:slider, :size)` or drive a motion with a signal."
-  def by(source, bands: n) when source in [:mic, :music], do: Input.bands(source, n)
-  def by(source, arg) when is_atom(source), do: Input.value({source, arg})
-  def by(pic, signal), do: Input.drive(pic, signal)
+  @doc "Create a live keyboard input. Try `by(key(\"x\"))` after a motion."
+  defdelegate key(name), to: Input
 
-  @doc "Drive a motion with a named slider, key or audio feature. Try `by(:mic, :low)` in a pipeline."
-  def by(pic, source, arg), do: Input.drive(pic, {source, arg})
+  @doc "Switch a motion between its endpoints on successive presses of a key."
+  defdelegate toggle(name), to: Input
+
+  @doc "Follow microphone volume, or select `:low`, `:mid`, `:high` or `:pitch`."
+  def mic(feature \\ :volume), do: Input.audio(:mic, feature)
+
+  @doc "Follow a track's volume or select `:low`, `:mid`, `:high` or `:pitch`. Attach the track with `play/3`."
+  def music(feature \\ :volume), do: Input.audio(:music, feature)
+
+  @doc "Create an input that follows the beat of `:mic` or `:music`."
+  defdelegate beat(source \\ :mic), to: Input
+
+  @doc "Return one input per frequency band. Try `bands(:music, 16)` with `Enum.map/2`. Choose 1 to 64 bands."
+  defdelegate bands(source, count), to: Input
+
+  @doc "Drive a motion with a live input. Try `circle() |> pulse() |> by(mouse(:x))`. The player uses the input's position from zero to one."
+  defdelegate by(pic, input), to: Input, as: :drive
 
   @doc "Trigger the motion on a click. Use `toggle: true` to switch it on and off."
   def when_clicked(pic, opts \\ []), do: Input.trigger(pic, %{turn: :click}, opts)
@@ -273,7 +292,7 @@ defmodule Pipette do
   def while_hovered(pic), do: Input.trigger(pic, %{turn: :hover}, [])
 
   @doc "Trigger a motion with a key outside the editor. Try `when_pressed(\"x\", toggle: true)`."
-  def when_pressed(pic, key, opts \\ []), do: Input.trigger(pic, %{turn: :key, key: to_string(key)}, opts)
+  def when_pressed(pic, key, opts \\ []), do: Input.trigger(pic, %{turn: :key, key: Input.key_name(key)}, opts)
 
   @doc "Trigger a motion on the beat of `:mic` or `:music`."
   def on_beat(pic, from \\ :mic) when from in [:mic, :music], do: Input.trigger(pic, %{turn: :beat, from: from}, [])

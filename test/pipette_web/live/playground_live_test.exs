@@ -54,7 +54,7 @@ defmodule PipetteWeb.PlaygroundLiveTest do
   end
 
   test "during a drag only the latest pending values are evaluated", %{socket: socket} do
-    source = "import Pipette\ncircle(slider(:radius, 1..20))"
+    source = "import Pipette\ncircle(value(slider(:radius, 1..20)))"
     {:noreply, running} = PlaygroundLive.handle_event("run", %{"source" => source}, socket)
     assert_receive {:evaluated, _} = initial, 1_000
     {:noreply, ready} = PlaygroundLive.handle_info(initial, running)

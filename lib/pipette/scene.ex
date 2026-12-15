@@ -25,7 +25,8 @@ defmodule Pipette.Scene do
         case strength do
           true -> {key, default}
           n when is_number(n) -> {key, Geometry.fraction!(n)}
-          input -> {key, Pipette.Input.value(input)}
+          %Pipette.Input{} = input -> {key, input}
+          _ -> raise ArgumentError, "Use a strength from 0 to 1 or an input such as mouse(:x)"
         end
       end
 

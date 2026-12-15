@@ -15,24 +15,25 @@
 </p>
 <h3>Control time with an input</h3>
 <p>
-  Add <code>|&gt; by(:slider, :size)</code> after <code>pulse(to: 2)</code>.
+  Add <code>|&gt; by(slider(:size))</code> after <code>pulse(to: 2)</code>.
   Hover over the playground preview and drag the slider from the original size to twice that size.
-  Use <code>by(:mouse_x)</code> to follow the pointer instead.
+  Use <code>by(mouse(:x))</code> to follow the pointer instead.
 </p>
 <h3>Use a slider in a calculation</h3>
 <p>
   Open <strong>Flower sliders</strong>
   in the playground and press <strong>Run</strong>.
   <code>petals = slider(:petals, 3..16, default: 8)</code>
-  gives <code>repeat(petals)</code>
-  an integer. The speed slider gives you turns per minute. At 10 turns per minute,
-  <code>spin(every: 60 / rpm)</code> takes six seconds per turn.
+  defines a slider. <code>value(petals)</code>
+  reads its current number
+  so you can call <code>repeat(value(petals))</code>. The speed slider gives you turns per minute. At 10 turns per minute,
+  <code>spin(every: 60 / value(rpm))</code> takes six seconds per turn.
 </p>
 <p>
   Adjusting a numeric slider reruns the last sketch you submitted. Press <strong>Run</strong>
   to apply edits and reset the controls. HTML exports keep the chosen numbers and the
   animation. For a slider that stays interactive in a standalone file, use
-  <code>by(:slider, :size)</code> to select a position in a motion.
+  <code>by(slider(:size))</code> to select a position in a motion.
 </p>
 <h3>Trigger a motion</h3>
 <p>

@@ -323,9 +323,9 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     [star() |> spin() |> when_clicked() |> sounding(:bell),
      heart() |> pulse() |> while_hovered(),
      square() |> drift() |> when_pressed("x", toggle: true),
-     circle() |> bounce() |> by(:mouse_x)]
+     circle() |> bounce() |> by(mouse(:x))]
     |> in_row(gap: 4)
-    |> show(grain: true, crt: by(:slider, :crt))
+    |> show(grain: true, crt: slider(:crt))
   `);
   await sketch('text("<Pipette & you>") |> save("type.svg")');
   const getFile = () => page.locator("#download").evaluate(a => fetch(a.href).then(r => r.text()));
@@ -340,9 +340,9 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     rpm = slider(:speed, 1..15, default: 5)
     drop(86)
     |> move(down: 51)
-    |> repeat(petals)
+    |> repeat(value(petals))
     |> in_fan()
-    |> spin(every: 60 / rpm)
+    |> spin(every: 60 / value(rpm))
   `);
   const draft = 'raise "unsubmitted draft"';
   await source.fill(draft);
@@ -366,12 +366,39 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   assert.equal(await source.inputValue(), draft);
   await animates(page);
 
-  await sketch("circle(slider(:radius, 1..5, step: 0.25))");
+  // A direct input stays in the player. Reading it in Elixir links that
+  // same motion to the one visible numeric control.
+  await sketch(`
+    amount = slider(:amount, 2..10, default: 4)
+    circle(5) |> pulse() |> by(amount)
+  `);
+  const knob = page.locator("#stage input[aria-label=amount]");
+  assert.equal(await knob.inputValue(), "0.25");
+  assert.equal(await controls.count(), 0);
+  await knob.press("ArrowRight");
+  assert.equal(await knob.inputValue(), "0.375");
+  await sketch(`
+    amount = slider(:amount, 2..10, default: 4)
+    circle(value(amount)) |> pulse() |> by(amount) |> save("pulse.html")
+  `);
+  assert.equal(await page.locator("#preview").getByRole("slider").count(), 1);
+  await controls.getByRole("slider", { name: "Amount" }).press("End");
+  await page.waitForFunction(() => window.reel.shapes[0][1] === 10);
+  assert.equal(await knob.inputValue(), "1");
+  const pulsePage = await context.newPage();
+  await pulsePage.setContent(await getFile());
+  const exportedKnob = pulsePage.getByRole("slider", { name: "amount" });
+  assert.equal(await exportedKnob.inputValue(), "1");
+  await exportedKnob.press("Home");
+  assert.equal(await exportedKnob.inputValue(), "0");
+  await pulsePage.close();
+
+  await sketch("circle(value(slider(:radius, 1..5, step: 0.25)))");
   await controls.getByRole("slider", { name: "Radius" }).press("ArrowRight");
   await page.waitForFunction(() => window.reel.shapes[0][1] === 1.25);
   await sketch(`
     n = slider(:points, 3..9, default: 5)
-    star(n) |> colored(:gold) |> spin() |> save("star.html")
+    star(value(n)) |> colored(:gold) |> spin() |> save("star.html")
   `);
   await controls.getByRole("slider", { name: "Points" }).press("End");
   await page.waitForFunction(() => document.querySelector("#sketch-controls input").getAttribute("value") === "9");

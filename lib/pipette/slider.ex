@@ -2,7 +2,7 @@ defmodule Pipette.Slider do
   @moduledoc false
 
   # Each evaluation runs in a fresh task. Keep the bindings local to the task
-  # so slider/3 can return an ordinary number, even inside another function.
+  # so value/1 can return an ordinary number, even inside another function.
   def collect(values, fun) do
     previous = Process.put(__MODULE__, %{values: values, controls: %{}, order: []})
 
@@ -15,7 +15,7 @@ defmodule Pipette.Slider do
     end
   end
 
-  def value(name, %Range{first: first, last: last, step: stride}, opts) when first < last and stride > 0 do
+  def new(name, %Range{first: first, last: last, step: stride}, opts) when first < last and stride > 0 do
     opts = Keyword.validate!(opts, default: first, step: stride)
     step = opts[:step]
 
@@ -27,11 +27,40 @@ defmodule Pipette.Slider do
 
     case number(spec, spec.default) do
       nil -> raise ArgumentError, "Slider #{spec.name} needs a default on a step inside its range"
-      default -> bind(%{spec | default: default}, Process.get(__MODULE__))
+      default -> %{spec | default: default}
     end
   end
 
-  def value(_, _, _), do: raise(ArgumentError, "Use an increasing slider range, such as 3..16")
+  def new(_, _, _), do: raise(ArgumentError, "Use an increasing slider range, such as 3..16")
+
+  def read(spec), do: bind(spec, Process.get(__MODULE__))
+
+  # Asobi expects normalized positions. A slider also read by Elixir has a
+  # single visible control, with the player's input following that control.
+  def knobs(specs, controls) do
+    controls = Map.new(controls, &{&1.name, &1})
+
+    for {name, spec} <- specs, into: %{} do
+      control = controls[name]
+      if control, do: check!(spec, control)
+      value = if control, do: control.value, else: spec.default
+      span = spec.max - spec.min
+      {name, %{position: (value - spec.min) / span, step: spec.step / span, linked: control != nil}}
+    end
+  end
+
+  def current_controls do
+    case Process.get(__MODULE__) do
+      nil -> []
+      state -> Map.values(state.controls)
+    end
+  end
+
+  def check!(spec, other) do
+    if Map.delete(other, :value) != spec do
+      raise ArgumentError, "Slider #{spec.name} has conflicting ranges, steps or defaults"
+    end
+  end
 
   defp label(name) when is_atom(name) and not is_nil(name), do: name |> Atom.to_string() |> label()
 
@@ -56,10 +85,7 @@ defmodule Pipette.Slider do
         value
 
       {:ok, control} ->
-        if Map.delete(control, :value) != spec do
-          raise ArgumentError, "Slider #{name} has conflicting ranges, steps or defaults"
-        end
-
+        check!(spec, control)
         control.value
     end
   end

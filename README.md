@@ -25,7 +25,7 @@ Select the last dot or drag either slider to stay on the final step. Set **Petal
 
 Below the flower, select [Folding lace](http://localhost:4000/?page=playground&example=lace), [Type rings](http://localhost:4000/?page=playground&example=type_rings) or [Neon tunnel](http://localhost:4000/?page=playground&example=tunnel) to run the sketch and edit its code. Use **Examples → Restore my sketch** to return to your draft.
 
-To add a [numeric slider](API.md#numeric-sliders) to your own sketch, try `petals = slider(:petals, 3..16, default: 6)` and pass `petals` to `repeat/2`. Moving the slider runs the last submitted code again. Exported files use the selected numbers.
+To add a [numeric slider](API.md#numeric-sliders) to your own sketch, try `petals = slider(:petals, 3..16, default: 6)` and use `repeat(value(petals))`. Moving the slider runs the last submitted code again. Exported files use the selected numbers. For a live motion that stays interactive in an HTML export, try `circle(20) |> pulse() |> by(slider(:size))` or `by(mouse(:x))`.
 
 **Open playground** takes you to the [editor](http://localhost:4000/?page=playground). In the default spinning flower, change `count = 4 * 2` to `count = 12` and press **Run** or **⌘/Ctrl + Enter**. Select the Pipette wordmark to return home. You can keep drawing offline once the page has loaded.
 

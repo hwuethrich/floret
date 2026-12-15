@@ -11,6 +11,8 @@ defmodule Pipette.Export do
     @external_resource Path.join(@vendor, file)
   end
 
+  @external_resource Path.expand("../../public/knobs.js", __DIR__)
+  @knobs File.read!(Path.expand("../../public/knobs.js", __DIR__))
   @license File.read!(Path.join(@vendor, "LICENSE"))
   @scripts Enum.map_join(~w(check paint screen player), "\n", fn name ->
              File.read!(Path.join(@vendor, name <> ".js"))
@@ -28,7 +30,8 @@ defmodule Pipette.Export do
   end
 
   def html(pic) do
-    reel = Pipette.Asobi.to_reel(pic)
+    {reel, specs} = Pipette.Asobi.compile(pic)
+    knobs = Pipette.Slider.knobs(specs, Pipette.Slider.current_controls())
 
     if reel["song"] && not String.starts_with?(reel["song"]["src"], "data:"),
       do: raise(ArgumentError, "Embed the audio as a data URI for a portable HTML file")
@@ -45,9 +48,12 @@ defmodule Pipette.Export do
     <script>/* #{@license} */
     #{@scripts}
     </script>
-    <script>
-    const player = AsobiPlayer.mount(document.querySelector("#stage"), {controls:false, knobs:true, code:false});
+    <script type="module">
+    #{@knobs}
+    const stage = document.querySelector("#stage");
+    const player = AsobiPlayer.mount(stage, {controls:false, knobs:true, code:false});
     player.update(AsobiCheck.reel(#{json}));
+    configureKnobs(stage, #{knobs |> JSON.encode!() |> String.replace("<", "\\u003c")}, {reset: true, playground: false});
     </script>
     """
   end

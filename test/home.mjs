@@ -99,7 +99,7 @@ export async function checkHome(page, url) {
   await play.waitFor();
   assert.equal(await frame(), angle);
   assert.match(await code.textContent(), /petals = slider\(:petals, 3\.\.16, default: 6\)/);
-  assert.match(await code.textContent(), /\|> spin\(every: 60 \/ rpm\)$/);
+  assert.match(await code.textContent(), /\|> spin\(every: 60 \/ value\(rpm\)\)$/);
   assert.equal(await slider.inputValue(), "5");
   assert.equal(await petals.inputValue(), "6");
 

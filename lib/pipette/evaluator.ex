@@ -65,9 +65,12 @@ defmodule Pipette.Evaluator do
   end
 
   defp render(pic, sliders) do
+    {reel, specs} = Pipette.Asobi.compile(pic)
+
     %{
       "ok" => true,
-      "reel" => Pipette.Asobi.to_reel(pic),
+      "reel" => reel,
+      "knobs" => Pipette.Slider.knobs(specs, sliders),
       "sliders" => sliders
     }
   end

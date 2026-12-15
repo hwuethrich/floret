@@ -8,28 +8,33 @@ defmodule Pipette.Asobi do
   alias Pipette.Input
   alias Pipette.Picture
   alias Pipette.Scene
+  alias Pipette.Slider
 
   @tables [:colors, :shapes, :fonts, :looks, :gradients, :frames]
   @max_frames 7_200
   @default_style %{fill: :auto, stroke: nil, ink: {255, 255, 255, 1}, width: 1, locked: false}
 
   @spec to_reel(Picture.t() | [Picture.t()] | Scene.t()) :: map()
-  def to_reel(%Scene{} = scene) do
-    reel = compile(scene, true)
+  def to_reel(value), do: value |> compile() |> elem(0)
+
+  @doc "Compile a validated player payload and its slider settings separately."
+  def compile(%Scene{} = scene) do
+    {reel, _} = result = compile(scene, true)
 
     # Different shapes or colors can share a single opacity program. Keep
     # that representation if specializing it would exceed Asobi's budget.
     if Enum.sum_by(Map.get(reel, "frames", []), &length/1) > @max_frames,
       do: compile(scene, false),
-      else: reel
+      else: result
   end
 
-  def to_reel(value), do: value |> Scene.new([]) |> to_reel()
+  def compile(value), do: value |> Scene.new([]) |> compile()
 
   defp compile(scene, bake_opacity?) do
     state = %{
       tables: Map.new(@tables, &{&1, %{}}),
       values: %{},
+      sliders: %{},
       count: 0,
       bake_opacity?: bake_opacity?
     }
@@ -64,12 +69,15 @@ defmodule Pipette.Asobi do
         {Atom.to_string(key), entries |> Enum.sort_by(&elem(&1, 1)) |> Enum.map(&elem(&1, 0))}
       end
 
-    reel
-    |> Map.merge(tables)
-    |> put("values", state.values)
-    |> put("screen", Map.new(screen))
-    |> put("grain", scene.grain)
-    |> put("song", scene.song)
+    reel =
+      reel
+      |> Map.merge(tables)
+      |> put("values", state.values)
+      |> put("screen", Map.new(screen))
+      |> put("grain", scene.grain)
+      |> put("song", scene.song)
+
+    {reel, state.sliders}
   end
 
   defp put(map, _, nil), do: map
@@ -406,7 +414,7 @@ defmodule Pipette.Asobi do
   defp with_peak(%{colors: [_, _]} = word), do: Map.put(word, :peak, word.every / 2)
   defp with_peak(word), do: word
 
-  defp input(%Input{source: source, bands: bands}, state) do
+  defp input(%Input{source: source, bands: bands, slider: slider}, state) do
     key = if source[:toggle], do: source[:key]
     values = state.values |> register("sliders", source[:slider]) |> register("toggles", key)
 
@@ -414,7 +422,15 @@ defmodule Pipette.Asobi do
       do: raise(ArgumentError, "Use one band count per drawing")
 
     values = if bands, do: Map.put(values, "bands", bands), else: values
-    {fields(source), %{state | values: values}}
+    sliders = register_slider(state.sliders, slider)
+    {fields(source), %{state | values: values, sliders: sliders}}
+  end
+
+  defp register_slider(sliders, nil), do: sliders
+
+  defp register_slider(sliders, spec) do
+    if other = sliders[spec.name], do: Slider.check!(spec, other)
+    Map.put(sliders, spec.name, spec)
   end
 
   defp register(values, _, nil), do: values

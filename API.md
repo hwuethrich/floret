@@ -74,11 +74,24 @@ Named motions take `every:` in seconds or `beats:` with optional `bpm:` (default
 
 ## Input, sound and display
 
-After a motion add `when_clicked()`, `while_hovered()`, `when_pressed("x", toggle: true)`, `on_beat(:music)`, `by(:mouse_x)` or `by(:mouse_y)`. Keys apply outside the editor. Share a signal with `twist = by(:slider, :twist)` then `picture |> sway(by: 90) |> by(twist)`. Hover over the preview for sliders. `by(:key, "a")` and `by(:toggle, "a")` also produce signals.
+`mouse(:x)`, `mouse(:y)`, `key("a")`, `toggle("space")` and `slider(:twist)` each describe an input. Use `by/2` after a motion to control its position live, or pass an input to a screen effect. Here one slider controls two things.
+
+```elixir
+import Pipette
+
+twist = slider(:twist)
+
+star(6, 30)
+|> sway(by: 90)
+|> by(twist)
+|> show(chromatic: twist)
+```
+
+Hover over the preview to see the player slider. The player uses its position from zero to one. These motions run directly in the browser, including in exported HTML. To start a motion on an event, use `when_clicked()`, `while_hovered()`, `when_pressed("x", toggle: true)` or `on_beat(:music)`. Keys apply outside the editor.
 
 ### Numeric sliders
 
-`slider(name, range, opts \\ [])` returns a number. Use it wherever you would use a literal, including calculations and comprehensions. For example, try this in the playground.
+Use `value/1` when you need a number in Elixir. Only sliders have a numeric value during evaluation. The pointer, keyboard and audio inputs update during playback.
 
 ```elixir
 import Pipette
@@ -88,21 +101,22 @@ hue = slider(:hue, 0..360, default: 265)
 rpm = slider(:speed, 1..15, default: 5)
 
 drop(86)
-|> colored(hsl(hue))
+|> colored(hsl(value(hue)))
 |> move(down: 51)
-|> repeat(petals)
+|> repeat(value(petals))
 |> in_fan()
-|> spin(every: 60 / rpm)
+|> spin(every: 60 / value(rpm))
 ```
 
-- Use an atom or string name and an increasing range. The default is its first value. Reuse the same name and settings to share a control.
+- Use an atom or string name and an increasing range. The default is its first value. With just a name, `slider(:twist)` runs from 0 to 1 in steps of 0.01.
+- Reuse a slider for both `value/1` and `by/2` to share one control. For example, a slider at 6 in the range 2 to 10 gives Elixir the number 6 and the player a position of 0.5.
 - Use `slider(:angle, -90..90//15, default: 0)` for integer increments or `slider(:opacity, 0..1, step: 0.05, default: 0.8)` for decimals. The default must fall on a step.
 - Each adjustment reruns the last submitted sketch with the current values. This also repeats any side effects in the code. Press **Run** to apply edits and reset to defaults.
-- Plain Elixir uses the defaults. Downloaded SVG and HTML files use the selected numbers. HTML retains animations and renderer inputs like `by(:slider, :size)`. Numeric controls need the playground's Elixir runtime.
+- Plain Elixir uses the defaults. Downloaded SVG and HTML files use the selected numbers. HTML retains animations and renderer inputs like `by(slider(:size))`. Numeric controls need the playground's Elixir runtime.
 
 ### Sound and display
 
-Pipe a triggered animation into `sounding(:bell)` for a sound or pass a MIDI note from 0 to 127. Sounds include pop, kick, snare, hat, clap and bell. Try `by(:mic, :low)`, `by(:music, :pitch)` or map over `by(:music, bands: 16)`. Audio needs a user gesture in the player. Microphone input requires permission. To add a track, finish with `play("assets/song.wav", volume: 0.5)` after placing your own file in `public/assets/`, or use an audio data URI. A newly requested asset needs a connection.
+Pipe a triggered animation into `sounding(:bell)` for a sound or pass a MIDI note from 0 to 127. Sounds include pop, kick, snare, hat, clap and bell. Try `by(mic(:low))`, `by(music(:pitch))` or map over `bands(:music, 16)`. Use `mic()` or `music()` for volume and `beat(:music)` for the beat. Audio needs a user gesture in the player. Microphone input requires permission. To add a track, finish with `play("assets/song.wav", volume: 0.5)` after placing your own file in `public/assets/`, or use an audio data URI. A newly requested asset needs a connection.
 
 `show(background: :navy, size: {360, 200})` sets the page. Use `view: {x, y, width, height}` or `margin: 5` for custom framing. Options include grain and WebGL screen effects `crt:`, `chromatic:`, `glitch:`, `pixelated:` and `feedback:`. Set a screen effect to true, a strength in 0–1 or a signal. Screen effects require WebGL and fall back to plain Canvas when unavailable.
 
@@ -111,3 +125,22 @@ Pipe a triggered animation into `sounding(:bell)` for a sound or pass a MIDI not
 End with `save("drawing.svg")` or `save("animation.html")` and click the download link. SVG is a still, with interactions at rest and no screen effects or grain. HTML includes the player and reel, omits the editor and VM, and requires embedded audio for portability. `to_svg(pic, at: 1)` and `to_html(pic)` return strings. In native Elixir, `file = save(pic, "art.svg")` prepares a value for `File.write!(file.name, file.data)`.
 
 Layout collections are limited to 10,000 items. Repeat accepts 2–10,000 copies. Sampled tracks support up to 3,600 frames each and the checker allows 7,200 total unique frames. Expensive callbacks can still exhaust the VM or exceed the five-second timeout. Use named motions for long loops.
+
+## Updating older sketches
+
+| Earlier code | Current code |
+| --- | --- |
+| `to_art(data)` | `draw(data)` |
+| `to_art(data, as: &square/1, gap: 3)` | `data \|> Enum.map(&square/1) \|> in_row(gap: 3)` |
+| `to_art(-5)` | `circle(5) \|> outlined()` |
+| `show([1, 2, 3])` | `[1, 2, 3] \|> draw() \|> show()` |
+| `parts(pic)` or `parts(data)` | `Enum.to_list(pic)` or `Enum.map(data, &draw/1)` |
+| `on(front, back)` or `under(back, front)` | `group([back, front])` |
+| `beside(a, b)` or `above(a, b)` | `in_row([a, b])` or `in_column([a, b])` |
+| `in_grid(items, 4, gap: 2)` | `in_grid(items, columns: 4, gap: 2)` |
+| `in_ring(items, 30)`, `in_fan(items, 180)`, `in_spiral(items, 6)` | Name the option with `radius: 30`, `over: 180` or `spacing: 6`. |
+| `show(pic, on: :navy, paper: [360, 200])` | `show(pic, background: :navy, size: {360, 200})` |
+| `by(:mouse_x)` or `by(:slider, :size)` after a motion | `by(mouse(:x))` or `by(slider(:size))` |
+| `repeat(pic, slider(:count, 1..10))` | `count = slider(:count, 1..10)` then `repeat(pic, value(count))` |
+
+For custom structs, change the protocol from `Pipette.ToArt` to `Pipette.Drawable` and implement `draw(value)`. To turn a nested list into a grid, flatten one level with `Enum.concat/1` and choose the column count with `in_grid/2`.

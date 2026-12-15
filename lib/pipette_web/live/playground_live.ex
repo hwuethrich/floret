@@ -102,7 +102,7 @@ defmodule PipetteWeb.PlaygroundLive do
   defp render_result(socket, result) do
     payload =
       result
-      |> Map.take(["reel", "file"])
+      |> Map.take(["reel", "file", "knobs"])
       |> Map.put("revision", socket.assigns.revision)
       |> Map.put("interactive", result["sliders"] != [])
 

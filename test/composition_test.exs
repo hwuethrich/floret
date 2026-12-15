@@ -238,7 +238,7 @@ defmodule Pipette.CompositionTest do
       |> colored(rgb(5, 6, 7, 0.5))
       |> rotate(40)
       |> fade(every: 3, from: 0.5, to: 0.25, ease: :linear)
-      |> by(by(:slider, :fade))
+      |> by(slider(:fade))
       |> reel()
 
     assert ["react", _, ["word", word, ["place", _, ["draw", 0, 0]], _]] = data["scene"]
@@ -278,7 +278,7 @@ defmodule Pipette.CompositionTest do
   end
 
   test "a signal can drive motion and screen effects without duplicate controls" do
-    slider = by(:slider, :power)
+    slider = slider(:power)
 
     pic =
       circle()
@@ -294,8 +294,35 @@ defmodule Pipette.CompositionTest do
     assert data["screen"]["crt"] == %{"turn" => "value", "slider" => "power"}
   end
 
+  test "input constructors work for both motion and screen effects" do
+    for {signal, expected} <- [
+          {mouse(:x), %{"from" => "mouse_x"}},
+          {mouse(:y), %{"from" => "mouse_y"}},
+          {key("x"), %{"key" => "x"}},
+          {toggle(:space), %{"key" => "space", "toggle" => true}},
+          {mic(), %{"from" => "mic"}},
+          {mic(:low), %{"from" => "mic", "what" => "low"}},
+          {music(), %{"from" => "music"}},
+          {music(:pitch), %{"from" => "music", "what" => "pitch"}},
+          {beat(), %{"beat" => "mic"}},
+          {beat(:music), %{"beat" => "music"}}
+        ] do
+      data = circle() |> pulse() |> by(signal) |> show(crt: signal) |> reel()
+      expected = Map.put(expected, "turn", "value")
+      assert ["react", ^expected, _] = data["scene"]
+      assert data["screen"]["crt"] == expected
+    end
+
+    assert_raise ArgumentError, fn -> mouse(:z) end
+    assert_raise ArgumentError, fn -> key("") end
+    assert_raise ArgumentError, fn -> mic(:noise) end
+    assert_raise ArgumentError, fn -> bands(:music, 65) end
+    assert_raise ArgumentError, fn -> by(spin(circle()), :mouse_x) end
+    assert_raise ArgumentError, fn -> show(circle(), crt: :mouse_y) end
+  end
+
   test "music bands, beat triggers and keyboard switches produce declarative signals" do
-    bars = for signal <- by(:music, bands: 8), do: by(pulse(rect()), signal)
+    bars = for signal <- bands(:music, 8), do: by(pulse(rect()), signal)
     song = bars |> in_row() |> play("assets/song.wav", volume: 0.4) |> reel()
     assert song["values"] == %{"bands" => 8}
     assert song["song"]["volume"] == 0.4
