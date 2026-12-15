@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -25 50 50">
   <title>Pipette</title>
   <defs>
-    <g id="drop" transform="translate(-12 1)">
-      <path fill="#5224bd" d="M14 1C9 5 5 11 5 15.5a7 7 0 0 0 14 0C19 10.5 12.8 8 14 1Z"/>
-      <path fill="#7942ec" d="M14 1C9 5 5 11 5 15.5a7 7 0 0 0 12 4.9C10 20 7 14 14 1Z"/>
-      <path fill="#bd97ff" d="M14 1C7.4 11 8.8 18 17.6 19.7 16 13 9.7 12 14 1Z"/>
-      <path fill="#9563ff" d="M14 1C9 5 5 11 5 15.5a7 7 0 0 0 7 7c-7-4-4.5-13 2-21.5Z"/>
-    </g>
+    <radialGradient id="violet" gradientUnits="userSpaceOnUse" cx="-2.4" cy="14" r="11">
+      <stop stop-color="#d1b6ff"/>
+      <stop offset=".5" stop-color="#935fff"/>
+      <stop offset="1" stop-color="#5424c2"/>
+    </radialGradient>
+    <path id="drop" fill="url(#violet)" d="M2 2C-3 6 -7 12 -7 16.5a7 7 0 0 0 14 0C7 11.5 .8 9 2 2Z"/>
   </defs>
   <use href="#drop"/>
   <use href="#drop" transform="rotate(60)"/>
