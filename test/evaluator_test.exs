@@ -23,6 +23,14 @@ defmodule Pipette.EvaluatorTest do
     assert message =~ "sketch.exs:1"
   end
 
+  test "playback speed is a presentation control outside the Asobi reel" do
+    sketch = "import Pipette\nstar() |> spin(every: 4)"
+    assert %{"reel" => reel, "speedSlider" => false} = evaluate(sketch)
+    assert %{"reel" => ^reel, "speedSlider" => true} = evaluate(sketch <> " |> show(speed: :slider)")
+    assert %{"ok" => false} = evaluate(sketch <> " |> show(speed: :unknown)")
+    assert %{"speedSlider" => false} = evaluate(sketch <> " |> show(speed: :slider) |> at(1)")
+  end
+
   test "preserves syntax, compilation and runtime locations and recovers" do
     pid = Process.whereis(Evaluator)
 

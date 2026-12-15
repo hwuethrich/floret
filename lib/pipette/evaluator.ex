@@ -46,14 +46,10 @@ defmodule Pipette.Evaluator do
 
     case value do
       %Pipette.Export{picture: pic, name: name, mime: mime, data: data} ->
-        %{
-          "ok" => true,
-          "reel" => Pipette.Asobi.to_reel(pic),
-          "file" => %{"name" => name, "mime" => mime, "data" => data}
-        }
+        Map.put(render(pic), "file", %{"name" => name, "mime" => mime, "data" => data})
 
       pic ->
-        %{"ok" => true, "reel" => Pipette.Asobi.to_reel(pic)}
+        render(pic)
     end
   rescue
     error ->
@@ -65,6 +61,14 @@ defmodule Pipette.Evaluator do
         Exception.format_banner(kind, reason),
         Enum.find_value(__STACKTRACE__, &sketch_line/1)
       )
+  end
+
+  defp render(pic) do
+    %{
+      "ok" => true,
+      "reel" => Pipette.Asobi.to_reel(pic),
+      "speedSlider" => match?(%Pipette.Scene{speed: :slider}, pic)
+    }
   end
 
   defp failure(message, line) do

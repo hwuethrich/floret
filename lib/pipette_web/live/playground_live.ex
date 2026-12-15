@@ -54,7 +54,7 @@ defmodule PipetteWeb.PlaygroundLive do
     socket =
       socket
       |> assign(state: :ready, error: nil)
-      |> push_event("pipette:render", Map.take(result, ["reel", "file"]))
+      |> push_event("pipette:render", Map.take(result, ["reel", "file", "speedSlider"]))
 
     {:noreply, socket}
   end

@@ -72,6 +72,8 @@ Named motions take `every:` in seconds or `beats:` with optional `bpm:` (default
 
 After a motion add `when_clicked()`, `while_hovered()`, `when_pressed("x", toggle: true)`, `on_beat(:music)`, `by(:mouse_x)` or `by(:mouse_y)`. Keys apply outside the editor. Share a signal with `twist = by(:slider, :twist)` then `picture |> sway(by: 90) |> by(twist)`. Hover over the preview for sliders. `by(:key, "a")` and `by(:toggle, "a")` also produce signals.
 
+Finish with `show(speed: :slider)` to control the speed of looping animations in the playground or a standalone HTML export. The slider starts at 1× and ranges from 0.25× to 3×. At 2×, `spin(every: 12)` takes six seconds per turn. Audio and input signals keep their original timing.
+
 Pipe a triggered animation into `sounding(:bell)` for a sound or pass a MIDI note from 0 to 127. Sounds include pop, kick, snare, hat, clap and bell. Try `by(:mic, :low)`, `by(:music, :pitch)` or map over `by(:music, bands: 16)`. Audio needs a user gesture in the player. Microphone input requires permission. To add a track, finish with `play("assets/song.wav", volume: 0.5)` after placing your own file in `public/assets/`, or use an audio data URI. A newly requested asset needs a connection.
 
 `show(background: :navy, size: {360, 200})` sets the page. Use `view: {x, y, width, height}` or `margin: 5` for custom framing. Options include grain and WebGL screen effects `crt:`, `chromatic:`, `glitch:`, `pixelated:` and `feedback:`. Set a screen effect to true, a strength in 0–1 or a signal. Screen effects require WebGL and fall back to plain Canvas when unavailable.

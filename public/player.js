@@ -1,3 +1,5 @@
+import { updateWithSpeed } from "./speed.js";
+
 export function mountPlayer(preview) {
   const stage = preview.querySelector("#stage");
   const download = preview.querySelector("#download");
@@ -5,9 +7,14 @@ export function mountPlayer(preview) {
     controls: false, keys: false, code: false, knobs: true, sound: true
   });
 
-  function present({ reel, file }) {
+  let speedControl;
+
+  function present({ reel, file, speedSlider }) {
     const checked = window.AsobiCheck.reel(reel);
-    if (player.update(checked) !== checked) throw new Error("Asobi could not display this reel.");
+    speedControl?.remove();
+    speedControl = null;
+    if (speedSlider) speedControl = updateWithSpeed(player, checked, stage);
+    else if (player.update(checked) !== checked) throw new Error("Asobi could not display this reel.");
     if (download.href) URL.revokeObjectURL(download.href);
     download.removeAttribute("href");
     download.hidden = !file;
@@ -29,7 +36,7 @@ export function mountPlayer(preview) {
       if (swatches.size === 12) break;
     }
     preview.querySelector("#swatches").replaceChildren(...swatches.values());
-    const details = describe(reel);
+    const details = describe(reel, speedSlider);
     preview.querySelector("#details").textContent = details;
     stage.setAttribute("aria-label", details);
   }
@@ -37,13 +44,14 @@ export function mountPlayer(preview) {
   return {
     present,
     destroy() {
+      speedControl?.remove();
       if (download.href) URL.revokeObjectURL(download.href);
       player.destroy();
     }
   };
 }
 
-function describe(reel) {
+function describe(reel, speedSlider) {
   let count = 0;
   let interactive = false;
   const periods = new Set();
@@ -67,7 +75,7 @@ function describe(reel) {
   }
   visit(reel.scene);
   const loop = periods.size === 1 ? `${[...periods][0]}s loop` : periods.size ? "Animated" : "Still";
-  const motion = interactive ? "Interactive" : loop;
+  const motion = interactive || speedSlider ? "Interactive" : loop;
   if (!count) return motion;
   const noun = count === 1 ? "shape" : "shapes";
   return `${count} ${noun} · ${motion}`;

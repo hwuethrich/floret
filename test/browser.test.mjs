@@ -333,13 +333,19 @@ test("Pipette static build", { timeout: 90000 }, async t => {
   assert.match(svg, /&lt;Pipette &amp; you&gt;/);
   assert.equal(await page.evaluate(s => new DOMParser().parseFromString(s, "image/svg+xml")
     .documentElement.localName, svg), "svg");
-  await sketch('star() |> colored(:gold) |> spin() |> save("star.html")');
+  await sketch('star() |> colored(:gold) |> spin() |> show(speed: :slider) |> save("star.html")');
+  await page.getByRole("slider", { name: "Speed" }).waitFor();
   const html = await getFile();
   const standalone = await context.newPage();
   await standalone.setContent(html);
+  const rate = standalone.getByRole("slider", { name: "Speed" });
+  await rate.press("End");
+  assert.equal(await rate.inputValue(), "3");
   await hasColors(standalone, [0xffd700]);
   await animates(standalone);
   await standalone.close();
+  await sketch("circle()");
+  assert.equal(await page.locator(".speed-control").count(), 0);
   await context.setOffline(false);
   await checkGuideEntry(page, url);
   await context.setOffline(false);

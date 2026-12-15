@@ -12,6 +12,13 @@ defmodule Pipette.Export do
   end
 
   @license File.read!(Path.join(@vendor, "LICENSE"))
+  @speed_js Path.expand("../../public/speed.js", __DIR__)
+  @speed_css Path.expand("../../public/speed.css", __DIR__)
+  @external_resource @speed_js
+  @external_resource @speed_css
+  @slider File.read!(@speed_js)
+  @styles File.read!(@speed_css)
+
   @scripts Enum.map_join(~w(check paint screen player), "\n", fn name ->
              File.read!(Path.join(@vendor, name <> ".js"))
            end)
@@ -34,20 +41,26 @@ defmodule Pipette.Export do
       do: raise(ArgumentError, "Embed the audio as a data URI for a portable HTML file")
 
     json = reel |> JSON.encode!() |> String.replace("<", "\\u003c")
+    slider? = match?(%Pipette.Scene{speed: :slider}, pic)
 
     """
     <!doctype html>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pipette</title>
-    <style>body{margin:0}#stage{height:100dvh}</style>
+    <style>body{margin:0;height:100dvh;display:flex;flex-direction:column}#stage{flex:1;min-height:0}
+    #{if slider?, do: @styles}
+    </style>
     <div id="stage"></div>
     <script>/* #{@license} */
     #{@scripts}
     </script>
-    <script>
-    const player = AsobiPlayer.mount(document.querySelector("#stage"), {controls:false, knobs:true, code:false});
-    player.update(AsobiCheck.reel(#{json}));
+    <script type="module">
+    #{if slider?, do: @slider}
+    const stage = document.querySelector("#stage");
+    const player = AsobiPlayer.mount(stage, {controls:false, knobs:true, code:false});
+    const reel = AsobiCheck.reel(#{json});
+    #{if slider?, do: "updateWithSpeed(player, reel, stage)", else: "player.update(reel)"};
     </script>
     """
   end
