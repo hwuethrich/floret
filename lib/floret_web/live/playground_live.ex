@@ -94,6 +94,27 @@ defmodule FloretWeb.PlaygroundLive do
     {:noreply, assign(socket, state: :error, error: message)}
   end
 
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <Layouts.app page={:playground}>
+      <:actions><.examples groups={@groups} /></:actions>
+      <main
+        id="playground"
+        phx-hook="Playground"
+        class={[
+          "flex min-h-[530px] flex-col gap-3 [--bar:54px]",
+          "md:grid md:h-[calc(100dvh-var(--spacing-header)-var(--margin))] md:grid-cols-2 md:gap-[clamp(16px,1.6vw,28px)] md:[--bar:70px]",
+          "lg:grid-cols-[minmax(0,.93fr)_minmax(0,1.07fr)]"
+        ]}
+      >
+        <.editor initial_source={@initial_source} state={@state} error={@error} />
+        <.preview sliders={@sliders} revision={@revision} />
+      </main>
+    </Layouts.app>
+    """
+  end
+
   defp evaluate(socket, values) do
     Evaluator.submit(socket.assigns.sketch, values)
     assign(socket, state: :busy, error: nil, pending: nil)
