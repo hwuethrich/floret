@@ -50,7 +50,8 @@ Use `move(10, -5)` or `move(right: 10, up: 5)`, `rotate(30, around: :bottom)`, `
 ```elixir
 import Pipette
 
-petal(30, 12)
+30
+|> petal(12)
 |> repeat(12)
 |> in_fan()
 |> colored([:purple, :cyan])
@@ -68,7 +69,7 @@ Named motions take `every:` in seconds or `beats:` with optional `bpm:` (default
 
 ## Input, sound and display
 
-After a motion add `when_clicked()`, `while_hovered()`, `when_pressed("x", toggle: true)`, `on_beat(:music)`, `by(:mouse_x)` or `by(:mouse_y)`. Keys apply outside the editor. Share a signal with `twist = by(:slider, :twist)` then `sway(by: 90) |> by(twist)`. Hover over the preview for sliders. `by(:key, "a")` and `by(:toggle, "a")` also produce signals.
+After a motion add `when_clicked()`, `while_hovered()`, `when_pressed("x", toggle: true)`, `on_beat(:music)`, `by(:mouse_x)` or `by(:mouse_y)`. Keys apply outside the editor. Share a signal with `twist = by(:slider, :twist)` then `picture |> sway(by: 90) |> by(twist)`. Hover over the preview for sliders. `by(:key, "a")` and `by(:toggle, "a")` also produce signals.
 
 Pipe a triggered animation into `sounding(:bell)` for a sound or pass a MIDI note from 0 to 127. Sounds include pop, kick, snare, hat, clap and bell. Try `by(:mic, :low)`, `by(:music, :pitch)` or map over `by(:music, bands: 16)`. Audio needs a user gesture in the player. Microphone input requires permission. To add a track, finish with `play("assets/song.wav", volume: 0.5)` after placing your own file in `public/assets/`, or use an audio data URI. A newly requested asset needs a connection.
 

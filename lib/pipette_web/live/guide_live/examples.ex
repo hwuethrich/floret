@@ -33,7 +33,8 @@ defmodule PipetteWeb.GuideLive.Examples do
                {20, -8}, {40, 16}
              ]
 
-             path(points, smooth: #{smooth})
+             points
+             |> path(smooth: #{smooth})
              |> stroke(:turquoise, width: 3)
              |> show(margin: 5)
              """}
@@ -42,7 +43,8 @@ defmodule PipetteWeb.GuideLive.Examples do
   @skies (for {key, _, seed} <- @seeds do
             {key,
              """
-             star(4, 3)
+             4
+             |> star(3)
              |> repeat(28)
              |> scattered(
                over: {100, 60},
@@ -55,7 +57,8 @@ defmodule PipetteWeb.GuideLive.Examples do
 
   @sketches [
     discs: """
-    to_art([1, 2, 3])
+    [1, 2, 3]
+    |> to_art()
     |> colored([:turquoise, :orchid, :gold])
     """,
     bars: """
@@ -78,13 +81,21 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> colored([:coral, :gold, :turquoise])
     """,
     layers: """
-    disc = circle(24) |> colored(:slateblue)
-    badge = star(5, 16) |> colored(:gold)
+    disc =
+      24
+      |> circle()
+      |> colored(:slateblue)
+
+    badge =
+      5
+      |> star(16)
+      |> colored(:gold)
 
     group([disc, badge])
     """,
     rays: """
-    rect(4, 14)
+    4
+    |> rect(14)
     |> move(up: 22)
     |> repeat(16)
     |> in_fan()
@@ -96,17 +107,20 @@ defmodule PipetteWeb.GuideLive.Examples do
       {24, 15}, {2, 42}, {8, 23}, {0, 23}
     ]
 
-    path(corners, closed: true)
+    corners
+    |> path(closed: true)
     |> colored(:gold)
     """,
     palette: """
-    petal(32, 10)
+    32
+    |> petal(10)
     |> repeat(15)
     |> in_fan()
     |> colored([:gold, :coral, :deeppink])
     """,
     gradient: """
-    petal(32, 10)
+    32
+    |> petal(10)
     |> repeat(15)
     |> in_fan()
     |> colored(
@@ -121,15 +135,19 @@ defmodule PipetteWeb.GuideLive.Examples do
       for i <- 1..10 do
         hue = 175 + 14 * i
 
-        ring(4 * i, 2)
+        (4 * i)
+        |> ring(2)
         |> move(right: 1.5 * i)
         |> colored(hsl(hue, 85, 65))
       end
 
-    group(rings) |> show(margin: 3)
+    rings
+    |> group()
+    |> show(margin: 3)
     """,
     wheel: """
-    circle(4)
+    4
+    |> circle()
     |> repeat(24)
     |> change_each(fn dot, t ->
       dot
@@ -141,7 +159,8 @@ defmodule PipetteWeb.GuideLive.Examples do
     stripes: """
     inks = [:gold, :coral, :deeppink]
 
-    rect(72, 5)
+    72
+    |> rect(5)
     |> repeat(12)
     |> in_column(gap: 1)
     |> colored(inks)
@@ -149,7 +168,8 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> clipped_by(heart(54))
     """,
     lights: """
-    circle(18)
+    18
+    |> circle()
     |> move(up: 11)
     |> repeat(3)
     |> in_fan()
@@ -165,7 +185,8 @@ defmodule PipetteWeb.GuideLive.Examples do
 
     base = [{60, 24}, {0, 24}]
 
-    path(ridge ++ base, closed: true)
+    (ridge ++ base)
+    |> path(closed: true)
     |> colored(
       from: :cyan,
       to: :slateblue,
@@ -174,7 +195,8 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> show(margin: 2)
     """,
     bounce: """
-    circle(4)
+    4
+    |> circle()
     |> repeat(9)
     |> in_row(gap: 3)
     |> colored([:turquoise, :orchid])
@@ -183,7 +205,8 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> show(margin: 6)
     """,
     eight: """
-    circle(4)
+    4
+    |> circle()
     |> colored(:gold)
     |> animate(4, fn dot, t ->
       a = 2 * :math.pi() * t
@@ -195,7 +218,8 @@ defmodule PipetteWeb.GuideLive.Examples do
     |> show(margin: 4)
     """,
     canvas: """
-    star(6, 24)
+    6
+    |> star(24)
     |> colored(:gold)
     |> move(right: 26)
     |> show(
@@ -204,7 +228,8 @@ defmodule PipetteWeb.GuideLive.Examples do
     )
     """,
     snapshot: """
-    circle(6)
+    6
+    |> circle()
     |> colored(:coral)
     |> orbit(radius: 24, every: 4)
     |> at(1)

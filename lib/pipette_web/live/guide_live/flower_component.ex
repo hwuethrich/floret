@@ -19,7 +19,8 @@ defmodule PipetteWeb.GuideLive.FlowerComponent do
         <:code>
           <pre><code>import Pipette
 
-    petal(34, 12)
+    34
+    |> petal(12)
     |> repeat(<mark>{@count}</mark>)
     |> in_fan()
     |> colored([:coral, :gold])</code></pre>

@@ -41,7 +41,7 @@ export async function checkGuide(page) {
   }));
   await flower.getByRole("button", { name: "Copy code" }).click();
   assert.equal(await page.evaluate(() => window.copied), await flower.locator("pre code").textContent());
-  assert.match(await page.evaluate(() => window.copied), /^import Pipette\n\npetal.*\n\|> repeat\(9\)/);
+  assert.match(await page.evaluate(() => window.copied), /^import Pipette\n\n34\n\|> petal\(12\)\n\|> repeat\(9\)/);
   await page.evaluate(() => { delete navigator.clipboard; });
 
   await page.emulateMedia({ reducedMotion: "reduce" });
