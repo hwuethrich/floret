@@ -102,6 +102,8 @@ export async function checkHome(page, url) {
   assert.equal(await tooltip(center), '"#FFD700"');
   assert.ok(await stops.first().evaluate(el => el.offsetWidth > 0 && el.offsetWidth === el.offsetHeight));
   await page.mouse.move(0, 0);
+  await petals.press("Tab");
+  assert.equal(await tooltip(center), '"#FFD700"');
   await home.getByRole("slider", { name: "Distance" }).press("Shift+Tab");
   assert.equal(await tooltip(gradient, "::before"), '"#E6E6FA → #8A2BE2"');
   assert.match(flower, /triangle\(72\)/);

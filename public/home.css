@@ -151,8 +151,8 @@ html:has(#home-page:not([hidden])) {
   box-shadow: inset 0 0 0 1px #30214036;
 }
 .ink-dot:hover::after,
-.palette:not(:has(.ink-dot:hover)) .ink-dot:focus-visible::after,
-.gradient-choice:focus-visible:not(:has(.ink-dot:hover))::before {
+.snippet:not(:has(.ink-dot:hover)) .ink-dot:focus-visible::after,
+.snippet:not(:has(.ink-dot:hover)) .gradient-choice:focus-visible::before {
   content: attr(data-hex);
   position: absolute;
   z-index: 1;
