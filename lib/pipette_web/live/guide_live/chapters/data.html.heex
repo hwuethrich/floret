@@ -73,11 +73,10 @@
   The five tentacles follow the same rhythm, but <code>one_by_one()</code>
   starts each one a little later. Pause to see the ripple.
 </p>
-<p>
-  Use <code>struct/2</code>
-  when you define and use a struct in the same sketch.
-  Try changing all three periods to <code>3</code>
-  in the playground to make
-  them swim in sync. Then add <code>struct(Jelly, color: :violet, period: 5)</code>
-  to the list for a fourth swimmer.
+<p phx-no-curly-interpolation>
+  The first <code>%Jelly{}</code>
+  uses the defaults from <code>defstruct</code>.
+  The other two set their own colors and periods. Try setting all three periods to <code>3</code>
+  in the playground to make them swim in sync. Then add
+  <code>%Jelly{color: :violet, period: 5}</code> to the list for a fourth swimmer.
 </p>

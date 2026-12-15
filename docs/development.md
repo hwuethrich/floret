@@ -71,7 +71,7 @@ The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different 
 - [`mix.exs`](../mix.exs) defaults to `MIX_TARGET=wasm`. LocalLiveView selects its browser dispatcher at compile time. If a watcher was started with the host target, restart it with the default target.
 - Popcorn packages every compiled application in the current Mix environment, including dependencies with `runtime: false`. Use `MIX_ENV=prod` when publishing to keep development tools such as Styler out of the download.
 - The `popcorn.cook` alias packages the app, bundles the matching Phoenix and LocalLiveView clients with esbuild, then copies dependency licenses into `public/out/licenses/`. Mix downloads esbuild on first use. The browser bundle and worker use the same locked dependencies.
-- Tree shaking is disabled so sketches can call modules that aren't referenced by the playground. Protocol consolidation is disabled so sketches can define new `Pipette.Drawable` implementations. See [Planetary orbits](../priv/examples/showcase/orbits.exs) for an example that defines a struct, implements the protocol and uses `struct/2` in one evaluation.
+- Tree shaking is disabled so sketches can call modules that aren't referenced by the playground. Protocol consolidation is disabled so sketches can define new `Pipette.Drawable` implementations. To run [Planetary orbits](../priv/examples/showcase/orbits.exs) locally in `iex -S mix`, use `File.read!("priv/examples/showcase/orbits.exs") |> Pipette.Script.eval()`. This gives `%Planet{}` the same compilation order as in the editor. A single `Code.eval_string/3` call would try to expand the literal before `Planet` exists.
 
 ## Static hosting
 

@@ -86,11 +86,11 @@ defmodule PipetteWeb.GuideLive.Examples do
     """,
     jellyfish: """
     defmodule Jelly do
-      defstruct [:color, :period]
+      defstruct color: :cyan, period: 3
     end
 
     defimpl Pipette.Drawable, for: Jelly do
-      def draw(%{color: ink, period: t}) do
+      def draw(%Jelly{color: ink, period: t}) do
         mask = move(rect(30, 18), up: 6)
         bell =
           circle(15)
@@ -118,9 +118,9 @@ defmodule PipetteWeb.GuideLive.Examples do
     end
 
     [
-      struct(Jelly, color: :cyan, period: 3),
-      struct(Jelly, color: :hotpink, period: 2),
-      struct(Jelly, color: :gold, period: 4)
+      %Jelly{},
+      %Jelly{color: :hotpink, period: 2},
+      %Jelly{color: :gold, period: 4}
     ]
     |> draw()
     |> glowing(2)
@@ -348,14 +348,15 @@ defmodule PipetteWeb.GuideLive.Examples do
 
   for {id, body} <- @examples do
     source = "import Pipette\n\n" <> String.trim_trailing(body)
-    sketch = Code.string_to_quoted!(source, file: "guide/#{id}.exs")
 
     if id == :jellyfish do
       # Define the example modules once, under this namespace. Opening the
       # chapter never replaces a reader's own Jelly or protocol implementation.
-      {picture, _} = Code.eval_quoted(sketch, [], __ENV__)
+      picture = Pipette.Script.eval(source, __ENV__)
       def get(unquote(id)), do: {unquote(source), unquote(Macro.escape(picture))}
     else
+      sketch = Code.string_to_quoted!(source, file: "guide/#{id}.exs")
+
       def get(unquote(id)) do
         value = unquote(sketch)
         {unquote(source), value}

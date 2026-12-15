@@ -59,7 +59,7 @@ Each star spins around its own center. Remove `one_by_one()` to rotate the entir
 
 Pictures are immutable values. `repeat/2` returns a list, and layouts accept any enumerable. You can also pass a picture directly to `Enum.map/2` or `Enum.with_index/2` to transform its parts. Pipe the resulting list into `group()` to keep the parts in place or into a layout to rearrange them.
 
-[Spiral galaxy](priv/examples/showcase/galaxy.exs) uses each star’s index to control how far it twists. [LED wall](priv/examples/showcase/led_wall.exs) uses a `for` comprehension to draw a grid. To draw your own structs, implement [`Pipette.Drawable`](lib/pipette/drawable.ex) as in [Planetary orbits](priv/examples/showcase/orbits.exs).
+[Spiral galaxy](priv/examples/showcase/galaxy.exs) uses each star’s index to control how far it twists. [LED wall](priv/examples/showcase/led_wall.exs) uses a `for` comprehension to draw a grid. [Planetary orbits](priv/examples/showcase/orbits.exs) defines a `Planet` struct, implements [`Pipette.Drawable`](lib/pipette/drawable.ex) and draws a list of `%Planet{}` values in the same sketch.
 
 ### Try a sketch
 

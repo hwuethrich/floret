@@ -29,23 +29,13 @@ sun =
   |> glowing(9)
 
 planets = [
-  {1.6, 18, :skyblue, 2},
-  {2.6, 32, :tomato, 4},
-  {2.0, 46, :orchid, 8},
-  {3.2, 62, :aquamarine, 8}
+  %Planet{size: 1.6, distance: 18, color: :skyblue, year: 2},
+  %Planet{size: 2.6, distance: 32, color: :tomato, year: 4},
+  %Planet{size: 2.0, distance: 46, color: :orchid, year: 8},
+  %Planet{size: 3.2, distance: 62, color: :aquamarine, year: 8}
 ]
 
-orbits =
-  for {size, distance, color, year} <- planets do
-    Planet
-    |> struct(
-      size: size,
-      distance: distance,
-      color: color,
-      year: year
-    )
-    |> draw()
-  end
+orbits = Enum.map(planets, &draw/1)
 
 [sun | orbits]
 |> group()

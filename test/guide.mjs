@@ -188,6 +188,8 @@ export async function checkGuideEntry(page, url, checkReady) {
   for (const id of ["types", "lettering", "jellyfish"]) {
     copies.push(await copyExample(page, page.locator("#example-" + id)));
   }
+  assert.ok(copies[2].includes("%Jelly{}"));
+  assert.ok(copies[2].includes("%Jelly{color: :gold, period: 4}"));
   const topics = ["data", "shapes", "layout", "paths", "color", "patterns", "masks", "noise", "motion", "inputs", "export", "editor"];
   for (const topic of topics) {
     if (topic !== "data") await page.click(".next-chapter");

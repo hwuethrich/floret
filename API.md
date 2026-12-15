@@ -19,7 +19,7 @@ Use `import Pipette` in the editor. Return a picture, a list of pictures layered
 
 Use a comprehension to create different shapes from scratch. For example, `for r <- 1..8, do: circle(r)` builds eight discs. [LED wall](priv/examples/showcase/led_wall.exs) uses two generators to set a delay for each row and column. [Spiral galaxy](priv/examples/showcase/galaxy.exs) uses `i / count` to compute each star’s position in the sequence after layout.
 
-Implement `Pipette.Drawable.draw/1` for a custom struct. See [Planetary orbits](priv/examples/showcase/orbits.exs) for a complete example.
+Define your struct in a top-level `defmodule`, then implement `Pipette.Drawable.draw/1` for it. In the same sketch you can use `%Jelly{}` for the defaults or `%Jelly{color: :gold, period: 4}` to override them. Elixir checks the field names as it compiles the sketch. See [Planetary orbits](priv/examples/showcase/orbits.exs) for a complete example.
 
 ## Shapes
 
