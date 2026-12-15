@@ -152,6 +152,33 @@ defmodule Pipette.CompositionTest do
     end
   end
 
+  test "a moving glyph fades its ink with the original timing and slider range" do
+    data =
+      text("あ")
+      |> colored(rgb(5, 6, 7, 0.5))
+      |> rotate(40)
+      |> fade(every: 3, from: 0.5, to: 0.25, ease: :linear)
+      |> by(by(:slider, :fade))
+      |> reel()
+
+    assert ["react", _, ["word", word, ["place", _, ["draw", 0, 0]], _]] = data["scene"]
+    assert %{"is" => "shift_color", "every" => 3, "ease" => "linear", "peak" => 1.5} = word
+    assert data["looks"] == [%{"fill_shift" => true}]
+    assert data["colors"] == [[5, 6, 7, 0.25], [5, 6, 7, 0.125]]
+
+    locked = text("A") |> colored(:red) |> fade() |> colored(:blue, all: true) |> reel()
+    assert locked["colors"] == [[0, 0, 255, 1], [0, 0, 255, 0.2]]
+  end
+
+  test "fades keep layers for text runs, emoji, strokes and animated ink" do
+    for pic <- [text("AV"), text("🪁"), stroke(text("A")), group([text("A"), text("B")])] do
+      assert ["word", %{"is" => "fade"}, _, _] = reel(fade(pic))["scene"]
+    end
+
+    animated = text("A") |> fade() |> shift_color([:red, :blue]) |> reel()
+    assert ["word", _, ["word", %{"is" => "fade"}, _, _], _] = animated["scene"]
+  end
+
   test "many colors can still share one opacity track within the renderer's frame limit" do
     light = animate(circle(), [every: 100, fps: 25], fn dot, t -> opacity(dot, 1 - t) end)
     wall = light |> repeat(3) |> colored([:red, :green, :blue]) |> reel()

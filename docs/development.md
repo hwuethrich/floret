@@ -22,6 +22,8 @@ The guide uses `?page=guide` and chapter links such as `?page=guide&topic=motion
 
 The LED wall shares one sampled opacity curve across 2,040 dots. The compiler puts each sample in the fill color of a single shape, so the player can draw it directly. Groups and shapes with strokes still use a layer to fade overlapping pixels together.
 
+Kinetic Poster uses `fade/2` on individual characters. For a plain glyph with a solid fill, the compiler interpolates between two opacities of the same ink. This keeps the timing of each letter and avoids copying a canvas per letter. Text runs and color emoji keep their original compositing.
+
 The [playground hook](../public/playground.js) connects the [editor](../public/editor.js) and player. The editor text and canvas survive LiveView patches. [`Pipette.Export`](../lib/pipette/export.ex) prepares a portable file in memory. HTML includes the Asobi scripts and their license. [SVG](../lib/pipette/svg.ex) renders a still.
 
 ## Editor completions

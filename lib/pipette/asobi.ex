@@ -120,9 +120,8 @@ defmodule Pipette.Asobi do
     end
   end
 
-  defp compile_node({:paint, {color, lock}, pic}, _, style, state) do
-    style = if style.locked, do: style, else: %{style | ink: color, locked: lock}
-    encode(pic, style, state)
+  defp compile_node({:paint, paint, pic}, _, style, state) do
+    encode(pic, apply_ink(style, paint), state)
   end
 
   defp compile_node({:style, attrs, pic}, _, style, state) do
@@ -151,6 +150,7 @@ defmodule Pipette.Asobi do
     {anchor, word} = Map.pop(word, :anchor, :origin)
     {x, y} = Geometry.anchor(pic.box, anchor)
     {driven, style} = Map.pop(style, :driven, false)
+    word = fade_ink(word, pic, style)
     word = if driven, do: with_peak(word), else: word
     {word, state} = word_fields(word, state)
     style = if word["is"] == "shift_color", do: %{style | ink: :shift, locked: true}, else: style
@@ -187,6 +187,37 @@ defmodule Pipette.Asobi do
       {child, state} -> wrap(kind, param, box, child, state)
     end
   end
+
+  defp apply_ink(%{locked: true} = style, _), do: style
+  defp apply_ink(style, {color, lock}), do: %{style | ink: color, locked: lock}
+
+  # Asobi uses a layer to fade text. For a single plain glyph a two-color
+  # shift follows the same easing curve and draws directly in the target.
+  defp fade_ink(%{is: :fade} = word, pic, %{fill: :auto, stroke: nil} = style) do
+    case glyph_ink(pic, style) do
+      {r, g, b, a} ->
+        colors = [{r, g, b, a * word.from}, {r, g, b, a * word.to}]
+        word |> Map.drop([:from, :to]) |> Map.merge(%{is: :shift_color, colors: colors})
+
+      _ ->
+        word
+    end
+  end
+
+  defp fade_ink(word, _, _), do: word
+
+  defp glyph_ink(%{node: {kind, _, pic}}, style) when kind in [:move, :place],
+    do: glyph_ink(pic, style)
+
+  defp glyph_ink(%{node: {:paint, paint, pic}}, style),
+    do: glyph_ink(pic, apply_ink(style, paint))
+
+  defp glyph_ink(%{node: {:shape, {:text, string, _, _}}}, style) do
+    # Color emoji may ignore the fill. Keep those and text runs on a layer.
+    if Regex.match?(~r/\A[\p{L}\p{N}\p{P}\p{Zs}]\z/u, string), do: style.ink
+  end
+
+  defp glyph_ink(_, _), do: nil
 
   # A look around an unbound hole needs an offscreen layer on each draw.
   # For a single solid fill the same opacity can live in its RGBA color.

@@ -41,7 +41,7 @@ async function animates(page) {
 }
 
 // Count copies on the stage and its offscreen layers during one real frame.
-// This catches per-LED compositing without relying on the machine's speed.
+// This catches per-dot or per-letter compositing independently of frame rate.
 async function canvasCopies(page) {
   return page.evaluate(() => {
     const picture = window.AsobiPaint.prepare(window.AsobiCheck.reel(window.reel));
@@ -263,10 +263,12 @@ test("Pipette static build", { timeout: 90000 }, async t => {
     }
     if (id === "led_wall") {
       assert.equal(await page.locator("#details").innerText(), "2040 shapes · 2s loop");
-      const copies = await canvasCopies(page);
-      assert.ok(copies < 20, `LED wall used ${copies} canvas copies in one frame`);
       const colors = await page.locator("#swatches i").evaluateAll(nodes => nodes.map(n => n.title));
       assert.equal(new Set(colors).size, 12);
+    }
+    if (id === "led_wall" || id === "poster") {
+      const copies = await canvasCopies(page);
+      assert.ok(copies < 20, `${id} used ${copies} canvas copies in one frame`);
     }
     if (id === "bubble_sort") {
       assert.equal(await page.locator("#details").innerText(), "28 shapes · 8s loop");
