@@ -37,19 +37,13 @@ const Navigation = {
 
 // Static hosts serve a directory index at playground/. Keep both LiveView
 // routes at the same level so their relative links resolve identically.
-function normalizeLocation() {
+function normalizePlaygroundPath() {
   const url = new URL(location.href);
-  const root = new URL("../", import.meta.url).pathname;
-  const playground = root + "playground";
-  const page = url.searchParams.get("page");
+  const playground = new URL("../playground", import.meta.url).pathname;
   if (url.pathname === playground + "/" || url.pathname === playground + "/index.html") {
     url.pathname = playground;
-  } else if (page === "playground" || page === "home") {
-    // Preserve previously shared example and demo links.
-    url.pathname = page === "playground" ? playground : root;
-    url.searchParams.delete("page");
+    history.replaceState(history.state, "", url);
   }
-  if (url.href !== location.href) history.replaceState(history.state, "", url);
 }
 
 // GitHub Pages needs one navigation through the worker to isolate the document.
@@ -77,7 +71,7 @@ async function isolatePage() {
 async function boot() {
   if (!window.crossOriginIsolated) return isolatePage();
   if (typeof SharedArrayBuffer === "undefined") throw new Error("This browser needs SharedArrayBuffer support.");
-  normalizeLocation();
+  normalizePlaygroundPath();
   // LocalLiveView routes this page's channels to Popcorn inside the worker.
   const hooks = { Playground, SketchControls, Navigation, Bloom, Garden, Snippet, MotionPreview };
   const live = new LiveSocket("/live", Socket, { hooks });

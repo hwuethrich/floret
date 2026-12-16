@@ -48,7 +48,7 @@ test("GitHub Pages boots Popcorn with no host headers under a project path", { t
   assert.deepEqual(navigations, [false, true, true]);
   assert.equal(await page.locator("#masthead a[aria-label='API docs']").evaluate(a => a.href), url + "doc/index.html");
 
-  await page.goto(url + "index.html?page=playground&example=afterglow");
+  await page.goto(url + "playground/index.html?example=afterglow");
   await page.waitForSelector("#stage.loaded");
   assert.equal(page.url(), url + "playground?example=afterglow");
   assert.equal(await page.inputValue("#examples"), "afterglow");

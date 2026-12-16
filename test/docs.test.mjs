@@ -67,7 +67,7 @@ async function checkPlaygroundLinks(page, url) {
     for (const { href, code } of examples) {
       const target = new URL(href);
       assert.equal(target.origin + target.pathname, url + "playground/index.html");
-      assert.equal(target.searchParams.has("page"), false);
+      assert.deepEqual([...target.searchParams.keys()], ["doc"]);
       const source = /^import Floret$/m.test(code) ? code : "import Floret\n\n" + code;
       assert.equal(index[target.searchParams.get("doc")], source);
     }

@@ -93,7 +93,7 @@ test("Learn keeps the draft open and serves five interactive ExDoc chapters", { 
     for (const { href, code } of links) {
       const target = new URL(href);
       assert.equal(target.origin + target.pathname, url + "playground/index.html");
-      assert.equal(target.searchParams.has("page"), false);
+      assert.deepEqual([...target.searchParams.keys()], ["doc"]);
       assert.equal(index[target.searchParams.get("doc")], code);
       examples.push(code);
     }
