@@ -34,8 +34,8 @@ defmodule FloretWeb.HomeLive do
     ~H"""
     <Layouts.app page={:home}>
       <main>
-        <.flower flower={@flower} />
-        <.draw_list numbers={@numbers} />
+        <.flower flower={@flower} on_change="change" />
+        <.draw_list numbers={@numbers} on_change="change" on_rearrange="list" />
         <.garden garden={@garden} />
         <.gallery gallery={@gallery} />
         <.about petals={Enum.at(@flower.values, 3)} />
@@ -55,6 +55,7 @@ defmodule FloretWeb.HomeLive do
   end
 
   attr :flower, :map, required: true
+  attr :on_change, :string, required: true
 
   defp flower(assigns) do
     ~H"""
@@ -73,7 +74,7 @@ defmodule FloretWeb.HomeLive do
         Hello, <em class="text-berry">Floret.</em>
       </h1>
       <div class="row-start-3 min-w-0 max-tablet:w-[min(100%,424px)] tablet:row-start-2">
-        <.snippet sketch={@flower} />
+        <.snippet sketch={@flower} on_change={@on_change} />
       </div>
       <div class="relative row-start-2 self-center max-tablet:w-[min(82%,330px,36svh)] tablet:col-start-2 tablet:row-span-2 tablet:row-start-1">
         <svg
@@ -123,6 +124,8 @@ defmodule FloretWeb.HomeLive do
   end
 
   attr :numbers, :map, required: true
+  attr :on_change, :string, required: true
+  attr :on_rearrange, :string, required: true
 
   defp draw_list(assigns) do
     ~H"""
@@ -148,8 +151,8 @@ defmodule FloretWeb.HomeLive do
             2 -> "Each number sets the height of a bar."
           end}
         </p>
-        <.list_controls demo={@numbers} />
-        <.snippet sketch={@numbers} />
+        <.list_controls demo={@numbers} on_change={@on_change} on_rearrange={@on_rearrange} />
+        <.snippet sketch={@numbers} on_change={@on_change} />
       </div>
       <div class="relative row-start-2 self-center max-tablet:grid max-tablet:h-36 max-tablet:w-[min(100%,450px)] max-tablet:items-center tablet:col-start-1 tablet:row-span-2 tablet:row-start-1">
         <.sketch_preview

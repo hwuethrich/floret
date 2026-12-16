@@ -7,7 +7,7 @@ export const Snippet = {
   mounted() {
     CodeExample.mounted.call(this);
     const el = this.el;
-    const change = (target, value) => this.pushEvent("change", {
+    const change = (target, value) => this.pushEvent(el.dataset.onChange, {
       demo: el.dataset.demo, index: Number(target.dataset.index), value
     });
     const limits = target => ({

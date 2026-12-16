@@ -41,6 +41,7 @@ defmodule FloretWeb.HomeComponents do
   end
 
   attr :sketch, :map, required: true
+  attr :on_change, :string, required: true
 
   def snippet(assigns) do
     ~H"""
@@ -53,6 +54,7 @@ defmodule FloretWeb.HomeComponents do
       ]}
       data-demo={@sketch.name}
       data-source={@sketch.source}
+      data-on-change={@on_change}
     >
       <pre><code class={[
         "block font-medium text-[#344339]",
@@ -197,6 +199,8 @@ defmodule FloretWeb.HomeComponents do
   defp list_action_class, do: "w-7.5 justify-center p-0 hover:bg-[#ffe4a7] xs:w-9"
 
   attr :demo, :map, required: true
+  attr :on_change, :string, required: true
+  attr :on_rearrange, :string, required: true
 
   def list_controls(assigns) do
     ~H"""
@@ -212,12 +216,12 @@ defmodule FloretWeb.HomeComponents do
         :for={{label, index} <- Enum.with_index(~w(Discs Hearts Bars))}
         class="px-1.75 py-0 aria-pressed:bg-forest aria-pressed:text-white aria-[pressed=false]:hover:bg-[#ffe4a7] desktop:px-2.75"
         type="button"
-        phx-click={JS.push("change", value: %{demo: "numbers", index: 0, value: index})}
+        phx-click={JS.push(@on_change, value: %{demo: @demo.name, index: 0, value: index})}
         aria-pressed={to_string(hd(@demo.values) == index)}
       >{label}</button>
       <button
         type="button"
-        phx-click="list"
+        phx-click={@on_rearrange}
         class={[list_action_class(), "ml-1 desktop:ml-2.5"]}
         phx-value-action="remove"
         aria-label="Remove number"
@@ -225,7 +229,7 @@ defmodule FloretWeb.HomeComponents do
       ><.icon name="tabler-minus" /></button>
       <button
         type="button"
-        phx-click="list"
+        phx-click={@on_rearrange}
         class={list_action_class()}
         phx-value-action="add"
         aria-label="Add number"
@@ -233,7 +237,7 @@ defmodule FloretWeb.HomeComponents do
       ><.icon name="tabler-plus" /></button>
       <button
         type="button"
-        phx-click="list"
+        phx-click={@on_rearrange}
         class={list_action_class()}
         phx-value-action="shuffle"
         title="Shuffle"
