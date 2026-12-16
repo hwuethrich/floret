@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL("../public/", import.meta.url));
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript",
   ".svg": "image/svg+xml", ".wasm": "application/wasm", ".json": "application/json", ".css": "text/css",
-  ".mp3": "audio/mpeg"
+  ".mp3": "audio/mpeg", ".ico": "image/x-icon"
 };
 
 export async function preview(port = 0, { prefix = "/", isolation = true } = {}) {

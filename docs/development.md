@@ -12,7 +12,7 @@ The drawing API and evaluator live in [`lib/floret/`](../lib/floret). The browse
 - [`Layouts`](../lib/floret_web/components/layouts.ex) provides the shared header and navigation in `app/1` and the LocalLiveView mount points in `local_page/1`. [Core components](../lib/floret_web/components/core_components.ex) provide the icons. [Playground components](../lib/floret_web/components/playground_components.ex) render the examples menu, editor and preview.
 - [`GuideLive`](../lib/floret_web/live/guide_live.ex) selects a [chapter](../lib/floret_web/live/guide_live/chapters/) from the URL. Each chapter is a stateless component with its own `render/1`. The [flower LiveComponent](../lib/floret_web/live/guide_live/flower_component.ex) owns its petal count. The [comparison LiveComponent](../lib/floret_web/live/guide_live/comparison_component.ex) handles layout, path and seed choices. Each instance accepts only the examples in its own options list.
 
-The header and favicon use [`assets/images/mark.svg`](../assets/images/mark.svg), a still of the opening flower. To refresh the mark after changing the default sketch, run `File.write!("assets/images/mark.svg", Floret.to_svg(FloretWeb.HomeLive.Sketch.flower().scene))` in `iex -S mix`.
+The header and favicon use [`assets/images/mark.svg`](../assets/images/mark.svg), a still of the opening flower. To refresh the mark after changing the default sketch, run `File.write!("assets/images/mark.svg", Floret.to_svg(FloretWeb.HomeLive.Sketch.flower().scene))` in `iex -S mix`. Export the same mark to [`public/favicon.ico`](../public/favicon.ico) at 16, 32 and 64 pixels for browsers that request it during the ExDoc redirect.
 
 The root opens the interactive homepage. Use `?page=playground` for the editor or `?page=playground&example=garden` to edit the wildflowers. Bookmarks to the original drop walkthrough still work. The guide uses `?page=guide` and chapter links such as `?page=guide&topic=motion`. Phoenix patch links update browser history and keep the current worker running. These URLs all resolve to the same static HTML entry point. No Phoenix endpoint or server-side routes are required.
 
@@ -45,7 +45,7 @@ The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup
 
 [`mix floret.build`](../lib/mix/tasks/floret.build.ex) builds the full site. It packages the Popcorn runtime, runs `assets.build` or (in production) `assets.deploy`, writes the editor index and copies third-party notices. `mix popcorn.dev` invokes this task through the `popcorn.cook` alias on startup and on every Elixir rebuild. Run the full build after changing the logo, Asobi sources or [slider adapter](../assets/js/player/knobs.js) because Elixir also embeds those files.
 
-To stage a build elsewhere, use `MIX_ENV=prod mix floret.build --out-dir dist/out`. Popcorn replaces `dist/out/`, and both compilers write to `dist/assets/`. Copy `public/index.html`, `public/isolation.js` and `public/_headers` into `dist/` before serving it.
+To stage a build elsewhere, use `MIX_ENV=prod mix floret.build --out-dir dist/out`. Popcorn replaces `dist/out/`, and both compilers write to `dist/assets/`. Copy `public/index.html`, `public/favicon.ico`, `public/isolation.js` and `public/_headers` into `dist/` before serving it.
 
 ## From a sketch to a canvas
 
