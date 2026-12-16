@@ -84,9 +84,11 @@ petal(30, 10)
 """
 ````
 
-The [Markdown adapter](markdown.exs) extends [ExDoc’s Markdown processor](https://ex-doc.hexdocs.pm/ExDoc.Markdown.html). Each `floret` block runs as trusted Elixir on the build machine with fresh bindings and `import Floret`. Its last expression must produce a picture, a list of pictures, a scene or a prepared export. A leading comment describes the picture for screen readers. A broken example fails the build. Only build documentation from trusted sources. Use an ordinary `elixir` fence for file writes, external media, keyboard input or examples returning other values. Those blocks are highlighted without evaluation.
+The [Markdown adapter](markdown.exs) extends [ExDoc’s Markdown processor](https://ex-doc.hexdocs.pm/ExDoc.Markdown.html). Each `floret` block runs as trusted Elixir on the build machine with fresh bindings and `import Floret`. Its last expression must produce a picture, a list of pictures, a scene or a prepared export. A leading comment describes the picture for screen readers. A broken example fails the build. Only build documentation from trusted sources. Use an ordinary `elixir` fence for file writes, external media or examples returning other values. Those blocks are highlighted without evaluation.
 
 Every visual example includes an SVG still. For motion, the adapter embeds a precomputed scene that the [docs bundle](../assets/js/docs.js) plays with Asobi. The lightweight previews support `by(slider(...))` and `by(mouse(...))`. A slider read with `value/1` uses its default during generation. The browser never evaluates Elixir in the reference.
+
+Keyboard previews generate one button per key in the compiled scene. The guide and reference share [keyboard handling](../assets/js/player/keyboard.js). Shortcuts work while the picture or a key button has focus. The player uses a fraction for `key/1` and `toggle/1`, and elapsed seconds for `when_pressed/3`. Triggered loops stop off screen.
 
 Click, hover and music examples use the playground’s Asobi player. Use `play("assets/groove.mp3")` to attach the bundled track. Both builds copy the files in [`assets/audio/`](../assets/audio/) to their own `assets/` directory. The reference loads the track when you choose **Play loop** and stops it when you scroll away or hide the tab.
 
@@ -121,7 +123,7 @@ npm test
 npm run test:docs
 ```
 
-The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, sliders, pointer input, synthesized sounds, track playback and mobile layout.
+The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, sliders, pointer and keyboard input, synthesized sounds, track playback and mobile layout.
 
 The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different Chromium executable. It starts a [loopback preview server](../scripts/preview.mjs), checks the default flower against a reference reel, verifies canvas pixels and runs each example offline. It also checks keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections.
 

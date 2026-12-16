@@ -2,6 +2,7 @@ import "../css/docs.css";
 import "../vendor/asobi/check.js";
 import "../vendor/asobi/paint.js";
 import "../vendor/asobi/player.js";
+import { bindKeys } from "./player/keyboard.js";
 import { listen } from "./player/microphone.js";
 import { bindPointer, playback, preparePreview } from "./player/preview.js";
 
@@ -18,6 +19,29 @@ function slider(spec, positions, redraw) {
   };
   label.append(name, range);
   return label;
+}
+
+function keyboard(element, canvas, reacts, redraw) {
+  const controls = document.createElement("div");
+  controls.className = "floret-keys";
+  const shortcuts = new Set();
+  for (const { key, toggle } of reacts) {
+    if (!key) continue;
+    const label = key.length === 1 ? key.toUpperCase() : key;
+    if (shortcuts.has(label)) continue;
+    shortcuts.add(label);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.dataset.key = key;
+    button.setAttribute("aria-keyshortcuts", label);
+    if (toggle) button.setAttribute("aria-pressed", "false");
+    controls.append(button);
+  }
+  canvas.tabIndex = 0;
+  canvas.setAttribute("aria-keyshortcuts", [...shortcuts].join(" "));
+  element.append(controls);
+  return bindKeys(element, reacts, redraw);
 }
 
 // A preview never resumes audio on its own, even after a tab or scroll change.
@@ -115,12 +139,18 @@ function mount(element) {
   }
   const positions = new Map();
   const pointer = { mouse_x: 0.5, mouse_y: 0.5 };
+  const keys = reacts.some(r => r.key) && keyboard(element, canvas, reacts, paint);
   let time = 0;
   function paint(seconds = time) {
     time = seconds;
-    draw(time, signal => signal.slider ? positions.get(signal.slider) : pointer[signal.from]);
+    draw(time, signal => {
+      if (signal.key) return keys.read(signal.key);
+      if (signal.slider) return positions.get(signal.slider);
+      return pointer[signal.from];
+    });
   }
   if (reacts.some(r => r.from in pointer)) {
+    canvas.classList.add("pointer-canvas");
     canvas.tabIndex = 0;
     bindPointer(canvas, pointer, paint);
   }

@@ -3,6 +3,65 @@ import { test } from "node:test";
 import { chromium } from "playwright-core";
 import { preview } from "../scripts/preview.mjs";
 
+async function checkKeyboard(page, example) {
+  const canvas = id => example(id).locator("canvas");
+  const button = (id, name) => example(id).getByRole("button", { name, exact: true });
+  const snapshot = id => canvas(id).evaluate(el => el.toDataURL());
+  const matches = (id, before, same) => page.waitForFunction(({ id, before, same }) =>
+    (document.getElementById(id).querySelector("canvas").toDataURL() === before) === same,
+    { id, before, same });
+
+  const stars = "key/1";
+  await example(stars).scrollIntoViewIfNeeded();
+  const still = await snapshot(stars);
+  await canvas(stars).click();
+  await page.keyboard.press("s");
+  await matches(stars, still, false);
+  await matches(stars, still, true);
+  await button(stars, "A").click();
+  await matches(stars, still, false);
+
+  const heart = "toggle/1";
+  await example(heart).scrollIntoViewIfNeeded();
+  const heartColor = rgb => page.waitForFunction(rgb => {
+    const canvas = document.querySelector('[id="toggle/1"] canvas');
+    const { data } = canvas.getContext("2d").getImageData(canvas.width / 2, canvas.height / 2, 1, 1);
+    return (data[0] << 16 | data[1] << 8 | data[2]) === rgb;
+  }, rgb);
+  const toggle = button(heart, "S");
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+  await toggle.click();
+  await heartColor(0xffd700);
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  await toggle.dispatchEvent("keydown", { key: "s", repeat: true });
+  await toggle.dispatchEvent("keydown", { key: "s", ctrlKey: true });
+  const search = page.locator("input.search-input");
+  await search.press("s");
+  assert.equal(await search.inputValue(), "s");
+  await search.press("Escape");
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  await toggle.press("s");
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+  await heartColor(0xda70d6);
+
+  const fans = "when_pressed/3";
+  await example(fans).scrollIntoViewIfNeeded();
+  const resting = await snapshot(fans);
+  const once = button(fans, "Z");
+  const loop = button(fans, "X");
+  await once.click();
+  await matches(fans, resting, false);
+  await once.press("x");
+  await example(fans).locator("[data-active]").waitFor({ state: "detached" });
+  assert.equal(await loop.getAttribute("aria-pressed"), "true");
+  await matches(fans, resting, false);
+  await loop.click();
+  await matches(fans, resting, true);
+  await loop.press("x");
+  await example(stars).scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('[id="when_pressed/3"] [aria-pressed="false"]'));
+}
+
 async function checkMicrophone(page, mic) {
   // Supply a real MediaStream from an oscillator. No microphone or speakers.
   await page.evaluate(() => {
@@ -136,6 +195,8 @@ test("ExDoc serves executable examples as a static reference under /doc/", { tim
     await canvas.press("ArrowDown");
     assert.notEqual(await frame(pointer), right);
   }
+
+  await checkKeyboard(page, example);
 
   // Percussion and pitched notes are synthesized locally, even offline.
   const sound = () => page.evaluate(() => window.AsobiPlayer._internals.sound());

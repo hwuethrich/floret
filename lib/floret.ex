@@ -49,7 +49,7 @@ defmodule Floret do
                %{
                  title: "Inputs and sound",
                  description:
-                   "Move the pointer, drag a slider or tap a drum here. Choose Play loop to hear a track or Use microphone to respond to your voice. Try the keyboard examples in the playground."
+                   "Move the pointer, drag a slider or tap a drum. For keyboard examples, focus the picture and press the indicated keys, or tap the buttons below it."
                },
                "Canvas and export"
              ]
@@ -1279,14 +1279,26 @@ defmodule Floret do
   @doc """
   Create a live keyboard input. Try `by(key("x"))` after a motion.
 
-  Click the preview first so the editor no longer has focus.
-  See `toggle/1` to keep a change after the key press.
+  Focus the picture and press **A**, **S** or **D**, or tap the buttons
+  below it. Each press sends one star straight to its largest size.
+  The input falls from one to zero over half a second, even if you
+  hold the key down.
 
-  ```elixir
-  star(5, 24)
-  |> pulse(to: 1.5)
-  |> by(key("a"))
+  ```floret
+  # Play three stars with A, S and D
+  ["a", "s", "d"]
+  |> Enum.map(fn letter ->
+    star(5, 10)
+    |> pulse(to: 1.8)
+    |> by(key(letter))
+  end)
+  |> in_row(gap: 4)
+  |> colored([:coral, :gold, :plum])
+  |> show(margin: 4)
   ```
+
+  In the playground, click the preview to leave the editor before
+  pressing a key. See `toggle/1` to keep a change after a press.
   """
   defdelegate key(name), to: Input
 
@@ -1294,10 +1306,19 @@ defmodule Floret do
   @doc """
   Switch a motion between its endpoints on successive presses of a key.
 
-  ```elixir
-  heart(24)
+  Focus the heart and press **S**, or tap **S** below it. The heart
+  grows and turns gold. Press again to return to the smaller orchid
+  heart. Both motions share one switch.
+
+  ```floret
+  # One switch for color and size
+  switch = toggle("s")
+
+  heart(28)
   |> shift_color([:orchid, :gold])
-  |> by(toggle("s"))
+  |> by(switch)
+  |> pulse(to: 1.6)
+  |> by(switch)
   ```
   """
   defdelegate toggle(name), to: Input
@@ -1472,10 +1493,27 @@ defmodule Floret do
   @doc """
   Trigger a motion with a key outside the editor. Try `when_pressed("x", toggle: true)`.
 
-  ```elixir
-  drop(28)
-  |> sway(by: 30)
-  |> when_pressed("x", toggle: true)
+  Focus the picture or tap the buttons. **Z** starts one turn on the
+  left. **X** keeps the right windmill turning until you press it again,
+  then it finishes its current turn. Compare with `toggle/1`, which
+  switches between two positions.
+
+  ```floret
+  # Turn once with Z or loop with X
+  fan =
+    triangle(14)
+    |> move(up: 12)
+    |> repeat(4)
+    |> in_fan()
+    |> colored([:gold, :coral])
+    |> spin(every: 1.5)
+
+  [
+    when_pressed(fan, "z"),
+    when_pressed(fan, "x", toggle: true)
+  ]
+  |> in_row(gap: 6)
+  |> show(margin: 4)
   ```
   """
   def when_pressed(pic, key, opts \\ []), do: Input.trigger(pic, %{turn: :key, key: Input.key_name(key)}, opts)

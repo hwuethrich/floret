@@ -92,6 +92,8 @@ Each visual example shows Elixir code beside the drawing it produces. Try [draw/
 
 Move a [star with the pointer](http://127.0.0.1:4000/doc/Floret.html#mouse/1), tap the [drum pads and melody bars](http://127.0.0.1:4000/doc/Floret.html#sounding/2), or choose **Play loop** on the [spectrum](http://127.0.0.1:4000/doc/Floret.html#bands/2). The four-second sample ships with both the reference and the playground, so the same code works in either one.
 
+Focus a keyboard preview and press the indicated keys, or tap the buttons below the picture. Try [pulsing three stars](http://127.0.0.1:4000/doc/Floret.html#key/1), [switching a heart’s size and color](http://127.0.0.1:4000/doc/Floret.html#toggle/1) and [spinning two windmills](http://127.0.0.1:4000/doc/Floret.html#when_pressed/3).
+
 In the [microphone example](http://127.0.0.1:4000/doc/Floret.html#mic/1), choose **Use microphone** and hum to grow the turquoise flower. Say “sss” to grow the coral one. The preview analyzes sound locally and stops listening when you leave the example.
 
 ## Publish a static page
