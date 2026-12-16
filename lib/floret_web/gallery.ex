@@ -43,7 +43,7 @@ defmodule FloretWeb.Gallery do
 
   credits = """
   Open a sketch in the Floret playground by pasting its Elixir code and pressing Run.
-  Start with basics/hello_floret.exs. Disco garden uses the built-in music loop.
+  Start with basics/hello_floret.exs. Disco garden and Afterglow use the playground's built-in music.
   Hannes Wüthrich created Floret as a tribute to Hayato1031’s asobi.
   Fireworks adapts hanabi.rb from https://github.com/Hayato1031/asobi. See ASOBI-LICENSE.
   """

@@ -62,8 +62,11 @@ Picture.prototype.compile = function (n, R) {
       if (o.is === "shift_color") r.C = [o.from, o.to, ...o.more || []].map((k) => ends(p, p.reel.colors[k]));
       return r;
   }
-  return { k: LOOK, n: p.compile(n[2], R), alpha: o.alpha || 1, sheet: o.sheet, blend: o.blend, box: o.region && corners(o.region), // a look
+  r = { k: LOOK, n: p.compile(n[2], R), alpha: o.alpha || 1, sheet: o.sheet, blend: o.blend, box: o.region && corners(o.region), // a look
     fx: (o.effects || []).map((x) => (x[0] === "clip" || x[0] === "tile" ? [x[0], p.compile(x[1], R)] : x)) };
+  // Floret: trails of a single shape can use the same direct alpha as a fade.
+  r.simple = r.alpha < 1 && !r.sheet && !r.blend && !r.fx.length && simple(p, r.n);
+  return r;
 };
 
 // A shared part, made when first used (nothing where it uses itself).
@@ -346,6 +349,7 @@ function walk(p, n, a, b, c, d, e, f, t) {
   if (k === MOVE) return walk(p, n.n, a * n.a + c * n.b, b * n.a + d * n.b, a * n.c + c * n.d, b * n.c + d * n.d,
     a * n.e + c * n.f + e, b * n.e + d * n.f + f, t);
   if (k === GROUP) { for (q = n.list, i = q.length; i-- && !p.got; ) walk(p, q[t ? q.length - 1 - i : i], a, b, c, d, e, f, t); return; }
+  if (k === LOOK && n.simple) return alpha(p, n, n.alpha, a, b, c, d, e, f, t);
   if (k === LOOK) return look(p, n, a, b, c, d, e, f, t);
   if (k === WORD) return word(p, n, a, b, c, d, e, f, t);
   if (k === LATER) { s = p.lag; p.lag = s + n.s; walk(p, n.n, a, b, c, d, e, f, t); p.lag = s; return; }

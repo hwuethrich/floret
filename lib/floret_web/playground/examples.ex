@@ -9,7 +9,8 @@ defmodule FloretWeb.Playground.Examples do
        inchworm: "Inchworm",
        color_theory: "Color theory",
        boing: "Boing!",
-       fireflies: "Fireflies"
+       fireflies: "Fireflies",
+       comet_tails: "Comet tails"
      ]},
     {:patterns, "Generative art",
      [
@@ -17,7 +18,8 @@ defmodule FloretWeb.Playground.Examples do
        truchet_tiles: "Truchet tiles",
        alpine_dusk: "Alpine dusk",
        paper_butterfly: "Paper butterfly",
-       string_art: "String art"
+       string_art: "String art",
+       chladni_plates: "Chladni plates"
      ]},
     {:interactive, "Play with it",
      [
@@ -25,7 +27,8 @@ defmodule FloretWeb.Playground.Examples do
        kaleidoscope: "Kaleidoscope",
        lights_out: "Lights out",
        pocket_drums: "Pocket drums",
-       sing_to_me: "Sing to me"
+       sing_to_me: "Sing to me",
+       glass_harp: "Glass harp"
      ]},
     {:advanced, "Going further",
      [
@@ -33,7 +36,8 @@ defmodule FloretWeb.Playground.Examples do
        fireworks: "Fireworks",
        cellular_automata: "Cellular automata",
        off_air: "Off air",
-       disco_garden: "Disco garden"
+       disco_garden: "Disco garden",
+       afterglow: "Afterglow"
      ]}
   ]
 

@@ -11,7 +11,7 @@ defmodule FloretWeb.PlaygroundLiveTest do
   test "each example has a unique menu entry and matches its Elixir source", %{socket: socket} do
     examples = for section <- socket.assigns.groups, entry <- section.examples, do: entry
     ids = Enum.map(examples, & &1.id)
-    assert Enum.map(socket.assigns.groups, &length(&1.examples)) == [5, 5, 5, 5]
+    assert Enum.map(socket.assigns.groups, &length(&1.examples)) == [6, 6, 6, 6]
     assert Enum.uniq(ids) == ids
     assert socket.assigns.initial_source == hd(examples).source
 

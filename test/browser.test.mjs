@@ -103,7 +103,9 @@ test("Floret static build", { timeout: 90000 }, async t => {
   context.on("response", response => {
     if (response.status() >= 400) errors.push(response.status() + " " + response.url());
   });
-  context.on("request", request => requests.push([request.method(), request.url()]));
+  context.on("request", request => {
+    if (!request.url().startsWith("blob:")) requests.push([request.method(), request.url()]);
+  });
   // Observe the actual form submissions and LiveView pushes, including after
   // a reset. Neither the evaluator nor the renderer is mocked.
   await page.addInitScript(() => {
@@ -271,7 +273,7 @@ ellipse(12, 38)
   const examples = await groups.locator("[data-example]").evaluateAll(
     buttons => buttons.map(b => b.dataset.example)
   );
-  assert.equal(new Set(examples).size, 20);
+  assert.equal(new Set(examples).size, 24);
   assert.ok(await page.locator("#choices").evaluate(menu => {
     const rect = menu.getBoundingClientRect();
     return rect.left >= 0 && rect.right <= innerWidth && menu.scrollWidth <= menu.clientWidth;
@@ -291,8 +293,8 @@ ellipse(12, 38)
   assert.ok(requests.every(([method, path]) => method === "GET" && path.startsWith(url)));
   requests.length = 0;
   await context.setOffline(true);
-  const animations = ["hello_floret", "inchworm", "boing", "fireflies", "sunflower", "paper_butterfly",
-    "kaleidoscope", "orrery", "fireworks", "disco_garden"];
+  const animations = ["hello_floret", "inchworm", "boing", "fireflies", "comet_tails", "sunflower",
+    "paper_butterfly", "kaleidoscope", "orrery", "fireworks", "disco_garden", "afterglow"];
   for (const id of examples) {
     await page.click("#examples");
     await page.click(`[data-example="${id}"]`);
@@ -303,11 +305,18 @@ ellipse(12, 38)
     if (id === "fireworks") {
       assert.equal(await page.evaluate(() => window.reel.frames.length), 1);
     }
-    if (["sunflower", "cellular_automata", "paper_butterfly", "fireworks"].includes(id)) {
+    if (["comet_tails", "sunflower", "chladni_plates", "cellular_automata", "paper_butterfly",
+      "fireworks", "afterglow"].includes(id)) {
       const copies = await canvasCopies(page);
       assert.ok(copies < 20, `${id} used ${copies} canvas copies in one frame`);
     }
     if (id === "truchet_tiles") assert.equal(await page.getAttribute("#download", "download"), "tiles.svg");
+    if (id === "chladni_plates") {
+      const count = await page.textContent("#details");
+      await page.getByRole("slider", { name: "Mode" }).press("Home");
+      await page.waitForFunction(before => document.querySelector("#details").textContent !== before, count);
+      await checkReady();
+    }
     if (id === "kaleidoscope") assert.equal(await page.locator("#preview input[type=range]").count(), 3);
     if (id === "whos_there") {
       const canvas = page.locator("#stage canvas").first();
@@ -335,10 +344,35 @@ ellipse(12, 38)
         ["kick", "snare"]);
     }
     if (id === "sing_to_me") await checkSinging(page);
-    if (id === "disco_garden") {
+    if (id === "glass_harp") {
+      const canvas = page.locator("#stage canvas").first();
+      const { width, height } = await canvas.boundingBox();
+      const scale = Math.min(width / 242.2, height / 198);
+      // Tap the lowest bead and brush across the next string.
+      await canvas.click({ position: { x: width / 2 - 101 * scale, y: height / 2 - 73 * scale } });
+      await page.waitForFunction(() => AsobiPlayer._internals.sound().played.at(-1)?.note === 60);
+      await canvas.hover({ position: { x: width / 2 - 81 * scale, y: height / 2 } });
+      await page.waitForFunction(() => AsobiPlayer._internals.sound().played.at(-1)?.note === 62);
+    }
+    if (id === "disco_garden" || id === "afterglow") {
       assert.equal(await page.evaluate(() => AsobiPlayer._internals.sound().song.playing), false);
       await page.locator("#stage canvas").first().click();
       await page.waitForFunction(() => window.AsobiPlayer._internals.sound().song?.time > 0);
+      await page.waitForFunction(() => AsobiPlayer._internals.sound().music.volume > 0);
+      if (id === "afterglow") {
+        assert.equal(await page.evaluate(() => window.reel.song.src), "assets/afterglow.mp3");
+        assert.equal(await page.evaluate(() => window.reel.values.bands), 64);
+        const echoes = page.locator("#stage input[aria-label=echoes]");
+        await echoes.press("End");
+        const before = await page.evaluate(() => {
+          window.previousReel = window.reel;
+          return AsobiPlayer._internals.sound().song.time;
+        });
+        await page.getByRole("slider", { name: "Lobes" }).press("End");
+        await page.waitForFunction(() => window.previousReel !== window.reel);
+        assert.ok(await page.evaluate(() => AsobiPlayer._internals.sound().song.time) > before);
+        assert.equal(await echoes.inputValue(), "1");
+      }
       await page.getByRole("button", { name: "Stop music", exact: true }).click();
       assert.equal(await page.evaluate(() => AsobiPlayer._internals.sound().song.playing), false);
     }
