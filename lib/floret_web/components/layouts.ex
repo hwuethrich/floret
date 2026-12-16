@@ -8,58 +8,29 @@ defmodule FloretWeb.Layouts do
 
   def mark, do: @mark
 
-  defp page_link_class do
-    "flex items-center gap-1.25 rounded-control border border-[#e0e0e9] bg-white p-2 font-medium text-inherit no-underline shadow-[0_2px_4px_#21204208] hover:border-blush-dark hover:text-berry md:gap-2 md:px-3.75 md:py-2.5"
-  end
-
   attr(:page, :atom, required: true, values: [:home, :playground])
-  slot(:actions)
   slot(:inner_block, required: true)
 
   def app(assigns) do
     ~H"""
     <header
       id={masthead_id(@page)}
-      class={[
-        "flex items-center",
-        if(@page == :home, do: "h-19 tablet:h-[clamp(84px,10vh,112px)]", else: "h-17 md:h-header")
-      ]}
+      class="flex h-19 items-center tablet:h-header"
       phx-update="ignore"
     >
       <.link
         patch={Router.home_path()}
-        class={[
-          "wordmark flex items-center gap-1.5 font-serif text-[22px] leading-none font-bold tracking-[-1.3px] text-forest no-underline md:gap-2 md:text-[30px]",
-          @page == :home && "max-xs:gap-1 max-xs:text-[23px] xs:max-tablet:text-[25px]"
-        ]}
+        class="wordmark flex items-center gap-1.5 font-serif text-[23px] leading-none font-bold tracking-[-1.3px] text-forest no-underline max-xs:gap-1 xs:text-[25px] tablet:gap-2 tablet:text-[30px]"
         aria-label="Floret home"
       >
-        <img
-          class={["max-md:size-7.5", @page == :home && "max-tablet:size-7.25"]}
-          src={mark()}
-          width="36"
-          height="36"
-          alt=""
-        /><span class="max-[360px]:hidden">Floret</span>
+        <img class="max-tablet:size-7.25" src={mark()} width="36" height="36" alt="" />
+        <span class="max-[360px]:hidden">Floret</span>
       </.link>
-      <span
-        :if={@page != :home}
-        class="ml-4.75 border-l border-[#d8d7e1] pl-4.75 text-[15px] text-muted max-md:hidden"
-      >Elixir playground</span>
       <nav
-        class={[
-          "relative ml-auto flex items-center text-[#454454]",
-          if(@page == :home,
-            do:
-              "gap-2.25 text-[12px] xs:text-[13px] sm:gap-3.75 tablet:gap-[clamp(18px,2.6vw,34px)] tablet:text-[14px]",
-            else: "gap-3.5 text-[14px] max-sm:gap-2 max-xs:text-[13px]"
-          )
-        ]}
+        class="ml-auto flex items-center gap-2.25 text-[12px] text-[#454454] xs:text-[13px] sm:gap-3.75 tablet:gap-[clamp(18px,2.6vw,34px)] tablet:text-[14px]"
         aria-label="Floret"
       >
-        {render_slot(@actions)}
         <a
-          :if={@page == :home}
           href={Router.learn_path()}
           target="_blank"
           rel="noopener"
@@ -97,16 +68,6 @@ defmodule FloretWeb.Layouts do
         >
           Open playground <.icon class="max-tablet:hidden" name="tabler-arrow-right" />
         </.link>
-        <a
-          :if={@page == :playground}
-          href={Router.learn_path()}
-          target="_blank"
-          rel="noopener"
-          title="Open Learn in a new tab"
-          class={page_link_class()}
-        >
-          <.icon name="tabler-book" class="max-xs:hidden" /> Learn
-        </a>
       </nav>
     </header>
     {render_slot(@inner_block)}

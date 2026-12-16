@@ -5,6 +5,15 @@ export function mountEditor(source, signal, savedDraft) {
   const numbers = document.querySelector("#numbers");
   const highlightLayer = document.querySelector("#highlight");
   const position = document.querySelector("#position");
+  const picker = source.form.querySelector("#examples");
+  const restore = picker.querySelector("#restore");
+
+  const files = new Map();
+  for (const option of picker.querySelectorAll("[data-source]")) {
+    files.set(option.dataset.source, option.value);
+  }
+  let loaded = source.defaultValue;
+  let draft = savedDraft;
   let masked;
 
   function syncScroll() {
@@ -20,6 +29,9 @@ export function mountEditor(source, signal, savedDraft) {
 
   function render() {
     const code = source.value;
+    picker.value = files.get(code) ?? "";
+    restore.hidden = draft == null;
+    restore.disabled = draft == null;
     const lines = code.split("\n").length;
     numbers.textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
 
@@ -36,53 +48,25 @@ export function mountEditor(source, signal, savedDraft) {
   render();
   const closeAssist = mountAssist(source, highlightLayer, () => masked, signal);
 
-  const toggle = document.querySelector("#examples");
-  const choices = document.querySelector("#choices");
-  const restore = document.querySelector("#restore");
-  const buttons = choices.querySelectorAll("[data-example]");
-  const examples = new Set(Array.from(buttons, button => button.dataset.source));
-  examples.add(source.defaultValue);
-  let draft = savedDraft;
-
-  function setOpen(open) {
-    choices.hidden = !open;
-    toggle.setAttribute("aria-expanded", String(open));
-  }
-
-  toggle.addEventListener("click", () => setOpen(choices.hidden), { signal });
-  document.addEventListener("click", event => {
-    if (!event.target.closest(".examples")) setOpen(false);
-  }, { signal });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !choices.hidden) {
-      setOpen(false);
-      toggle.focus();
-    }
-  }, { signal });
-
   function loadExample(code) {
     closeAssist();
     if (code === undefined) {
       source.value = draft;
       draft = undefined;
     } else {
-      if (!examples.has(source.value)) draft = source.value;
-      examples.add(code);
+      // Home demos and docs snippets can be unedited without a catalogue entry.
+      if (source.value !== loaded && !files.has(source.value)) draft = source.value;
       source.value = code;
     }
-    restore.hidden = draft == null;
-    setOpen(false);
-    source.focus();
+    loaded = code;
     source.setSelectionRange(0, 0);
     source.scrollTo(0, 0);
     render();
   }
 
-  choices.addEventListener("click", event => {
-    const button = event.target.closest("button");
-    if (button) loadExample(button.dataset.source);
+  picker.addEventListener("change", () => {
+    loadExample(picker.selectedOptions[0].dataset.source);
   }, { signal });
 
-  restore.hidden = draft == null;
   return { loadExample, snapshot: () => ({ source: source.value, draft }) };
 }

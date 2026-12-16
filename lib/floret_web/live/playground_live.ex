@@ -97,7 +97,6 @@ defmodule FloretWeb.PlaygroundLive do
   def render(assigns) do
     ~H"""
     <Layouts.app page={:playground}>
-      <:actions><.examples groups={@groups} /></:actions>
       <main
         id="playground"
         phx-hook="Playground"
@@ -107,7 +106,7 @@ defmodule FloretWeb.PlaygroundLive do
           "lg:grid-cols-[minmax(0,.93fr)_minmax(0,1.07fr)]"
         ]}
       >
-        <.editor initial_source={@initial_source} state={@state} error={@error} />
+        <.editor groups={@groups} initial_source={@initial_source} state={@state} error={@error} />
         <.preview sliders={@sliders} revision={@revision} />
       </main>
     </Layouts.app>

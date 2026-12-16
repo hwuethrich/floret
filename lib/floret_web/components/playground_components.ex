@@ -4,47 +4,38 @@ defmodule FloretWeb.PlaygroundComponents do
 
   attr :groups, :list, required: true
 
-  def examples(assigns) do
+  defp example_picker(assigns) do
     ~H"""
-    <div class="examples">
-      <button
+    <div id="file" class="relative -ml-2 flex min-w-0 items-center" phx-update="ignore">
+      <.icon
+        name="tabler-droplet-filled"
+        class="pointer-events-none absolute left-2 size-5 text-[#6040b1] @max-[325px]:hidden md:size-5.5"
+      />
+      <select
         id="examples"
-        class="max-md:gap-1.25 max-md:p-2"
-        aria-expanded="false"
-        aria-controls="choices"
-      >
-        <.icon name="tabler-layout-grid" class="max-sm:hidden" /> Examples
-        <.icon name="tabler-chevron-down" class="size-4" />
-      </button>
-      <div
-        id="choices"
-        hidden
+        title="Choose an example"
+        aria-label="Examples"
         class={[
-          "absolute top-[calc(100%+6px)] right-0 z-2 grid max-h-[75dvh] w-[min(396px,100vw-2*var(--margin))] grid-cols-2 gap-y-1.5 overflow-y-auto rounded-[13px] border border-[#e0e0e9] bg-white p-1.5 shadow-[0_8px_24px_#28244917]",
-          "[&_button]:w-full [&_button:hover]:bg-blush [&_button:hover]:text-berry max-md:[&_button]:min-h-10 max-md:[&_button]:gap-1.25 max-md:[&_button]:p-2"
+          "field-sizing-content h-9 min-w-0 cursor-pointer appearance-none rounded-control border border-solid border-rule bg-white pr-7 pl-2 font-mono text-[13px] font-semibold text-ellipsis text-inherit @min-[325px]:pl-9 @min-[350px]:text-[15px] md:h-10",
+          "hover:border-blush-dark hover:bg-paper focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
         ]}
       >
-        <button id="restore" class="col-span-full text-berry" hidden>Restore my sketch</button>
-        <section
-          :for={group <- @groups}
-          class="border-rule nth-of-type-[even]:border-l nth-of-type-[even]:pl-1.5 nth-of-type-[n+3]:border-t"
-          aria-labelledby={"#{group.id}-title"}
-        >
-          <h2
-            id={"#{group.id}-title"}
-            class="flex items-center p-2.5 text-[12px] font-semibold text-berry-dark"
-          >
-            {group.title}
-          </h2>
-          <button
+        <option value="" hidden disabled>sketch.exs</option>
+        <option id="restore" value="restore" hidden disabled>Restore my sketch</option>
+        <optgroup :for={group <- @groups} label={group.title}>
+          <option
             :for={example <- group.examples}
-            data-example={example.id}
+            value={example.id}
             data-source={example.source}
           >
-            {example.label}
-          </button>
-        </section>
-      </div>
+            {example.id}.exs
+          </option>
+        </optgroup>
+      </select>
+      <.icon
+        name="tabler-chevron-down"
+        class="pointer-events-none absolute right-2 size-4 text-muted"
+      />
     </div>
     """
   end
@@ -53,6 +44,7 @@ defmodule FloretWeb.PlaygroundComponents do
   defp toolbar_class, do: "flex h-(--bar) shrink-0 items-center justify-between pr-2.5 pl-3.75 md:pl-5.5"
   defp footer_class, do: "flex h-11 shrink-0 items-center justify-between gap-4.5 px-3.75 text-[13px] md:px-5.5"
 
+  attr :groups, :list, required: true
   attr :initial_source, :string, required: true
   attr :state, :atom, required: true, values: [:ready, :busy, :error]
   attr :error, :string, default: nil
@@ -66,28 +58,22 @@ defmodule FloretWeb.PlaygroundComponents do
         panel_class(),
         "h-[375px] border border-[#e1e1ea] bg-white focus-within:border-blush-dark sm:h-[400px] md:h-auto max-md:has-[#error:not([hidden])]:h-[510px]"
       ]}
-      aria-labelledby="file"
+      aria-label="Sketch editor"
     >
-      <div class={[toolbar_class(), "border-b border-rule md:pr-4"]}>
-        <label
-          class="flex items-center gap-2.25 font-mono text-[15px] font-semibold"
-          id="file"
-          for="source"
-        >
-          <.icon name="tabler-droplet-filled" class="size-6 text-[#6040b1]" /> sketch.exs
-        </label>
+      <div class={[toolbar_class(), "@container gap-2 border-b border-rule md:pr-4"]}>
+        <.example_picker groups={@groups} />
         <button
           id="run"
           class={[
-            "h-8.75 bg-berry px-3.25 py-0 text-[15px] font-semibold text-white shadow-[inset_0_1px_0_#ffffff2b,0_2px_4px_#4a2aa321] md:h-10 md:pr-2.75 md:pl-4",
+            "h-8.75 shrink-0 bg-berry px-3.25 py-0 text-[15px] font-semibold text-white shadow-[inset_0_1px_0_#ffffff2b,0_2px_4px_#4a2aa321] md:h-10 md:pr-2.75 md:pl-4",
             "enabled:hover:bg-berry-dark enabled:active:translate-y-px"
           ]}
           type="submit"
           disabled={@state == :busy}
           aria-keyshortcuts="Control+Enter Meta+Enter"
         >
-          <.icon name="tabler-player-play-filled" class="size-4.5" /> Run
-          <kbd class="ml-1.5 bg-[#ffffff29] max-sm:hidden" aria-hidden="true">⌘ ↵</kbd>
+          <.icon name="tabler-player-play-filled" class="size-4.5 @max-[290px]:hidden" /> Run
+          <kbd class="ml-1.5 bg-[#ffffff29] @max-[410px]:hidden" aria-hidden="true">⌘ ↵</kbd>
         </button>
       </div>
       <div
@@ -112,6 +98,7 @@ defmodule FloretWeb.PlaygroundComponents do
             "selection:bg-focus/20 forced-colors:text-[CanvasText]"
           ]}
           name="source"
+          aria-label="Elixir code"
           wrap="off"
           spellcheck="false"
           autocomplete="off"

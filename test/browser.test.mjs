@@ -117,7 +117,9 @@ test("Floret static build", { timeout: 90000 }, async t => {
       window.reel = event.detail.reel;
     });
   });
-  const source = page.locator("#source");
+  const source = page.getByRole("textbox", { name: "Elixir code" });
+  const picker = page.getByRole("combobox", { name: "Examples" });
+  const filename = () => picker.evaluate(select => select.selectedOptions[0].label);
   const run = page.locator("#run");
   const reset = page.locator("#reset");
   const wait = () => page.locator('#editor:not(.phx-submit-loading) #status:not([data-state="busy"])').waitFor();
@@ -135,6 +137,9 @@ test("Floret static build", { timeout: 90000 }, async t => {
   assert.equal(await page.locator("#editor").getAttribute("phx-submit"), "run");
   assert.equal(await page.evaluate(() => window.submissions), 1);
   assert.match(await source.inputValue(), /heart\(72\)/);
+  assert.equal(await filename(), "hello_floret.exs");
+  assert.equal(await page.locator("#editor #examples").count(), 1);
+  assert.equal(await page.locator("#masthead #examples").count(), 0);
   // Keep the independent reference reel separate from the changing catalogue.
   const original = `import Floret
 count = 4 * 2
@@ -266,28 +271,35 @@ ellipse(12, 38)
   await page.keyboard.press("Escape");
   await context.setOffline(true);
   requests.length = 0;
-  await page.click("#examples");
-  const groups = page.locator("#choices section");
-  assert.deepEqual(await groups.locator("h2").allInnerTexts(),
+  assert.equal(await filename(), "sketch.exs");
+  const groups = picker.locator("optgroup");
+  assert.deepEqual(await groups.evaluateAll(groups => groups.map(group => group.label)),
     ["Getting started", "Generative art", "Play with it", "Going further"]);
-  const examples = await groups.locator("[data-example]").evaluateAll(
-    buttons => buttons.map(b => b.dataset.example)
-  );
+  const examples = await groups.locator("option").evaluateAll(options => options.map(o => o.value));
   assert.equal(new Set(examples).size, 24);
-  assert.ok(await page.locator("#choices").evaluate(menu => {
-    const rect = menu.getBoundingClientRect();
-    return rect.left >= 0 && rect.right <= innerWidth && menu.scrollWidth <= menu.clientWidth;
-  }));
-  await page.click('[data-example="cellular_automata"]');
+  await picker.selectOption("cellular_automata");
   assert.match(await source.inputValue(), /Stream.iterate/);
-  await page.click("#examples");
-  await page.click('[data-example="boing"]');
+  assert.equal(await filename(), "cellular_automata.exs");
+  for (const width of [320, 390, 801, 1001]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await picker.evaluate(select => {
+      const run = document.querySelector("#run").getBoundingClientRect();
+      return select.getBoundingClientRect().right < run.left && run.right <= innerWidth
+        && document.body.scrollWidth <= innerWidth;
+    }));
+  }
+  await picker.selectOption("boing");
   assert.equal(await page.evaluate(() => window.submissions), 1);
   await run.click();
   await checkReady();
   await hasColors(page, [0xffd700, 0xff7f50]);
-  await page.click("#examples");
-  await page.click("#restore");
+  assert.equal(await filename(), "boing.exs");
+  // Native select type-ahead keeps focus in the picker.
+  await picker.press("f");
+  assert.equal(await filename(), "fireflies.exs");
+  assert.ok(await picker.evaluate(select => select === document.activeElement));
+  await picker.selectOption({ label: "Restore my sketch" });
+  assert.equal(await filename(), "sketch.exs");
   assert.equal(await source.inputValue(), edited);
   await page.setViewportSize({ width: 1280, height: 800 });
   assert.ok(requests.every(([method, path]) => method === "GET" && path.startsWith(url)));
@@ -296,8 +308,8 @@ ellipse(12, 38)
   const animations = ["hello_floret", "inchworm", "boing", "fireflies", "comet_tails", "sunflower",
     "paper_butterfly", "kaleidoscope", "orrery", "fireworks", "disco_garden", "afterglow"];
   for (const id of examples) {
-    await page.click("#examples");
-    await page.click(`[data-example="${id}"]`);
+    await picker.selectOption(id);
+    assert.equal(await filename(), id + ".exs");
     await run.click();
     await wait();
     assert.equal(await page.locator("#error").textContent(), "", id + ": " + await page.locator("#error").textContent());

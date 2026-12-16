@@ -6,6 +6,7 @@ export async function checkHome(page, url) {
   await page.goto(url);
   const home = page.locator("#flower");
   const source = page.locator("#source");
+  const picker = page.getByRole("combobox", { name: "Examples" });
   await home.waitFor();
   assert.equal(await page.title(), "Floret");
   assert.equal(await home.locator("h1").innerText(), "Hello, Floret.");
@@ -183,8 +184,7 @@ export async function checkHome(page, url) {
   await list.locator(".edit-sketch").click();
   await page.locator("#details").filter({ hasText: "8 shapes" }).waitFor();
   assert.equal(await source.inputValue(), bars);
-  await page.click("#examples");
-  await page.click("#restore");
+  await picker.selectOption("restore");
   assert.equal(await source.inputValue(), draft);
   await page.click("#masthead .wordmark");
 
@@ -207,6 +207,9 @@ export async function checkHome(page, url) {
   await page.locator("#status[data-state=ready]").waitFor();
   const checkExternalLinks = async () => {
     const nav = page.getByRole("navigation", { name: "Floret", exact: true });
+    assert.deepEqual(await nav.locator("a[target]").evaluateAll(links =>
+      links.map(link => link.getAttribute("aria-label") || link.textContent.trim())
+    ), ["Learn", "API docs", "GitHub"]);
     for (const [name, href] of [
       ["Learn", "doc/your-first-flower.html"],
       ["API docs", "doc/index.html"],
@@ -237,8 +240,9 @@ export async function checkHome(page, url) {
     await sketch.getByRole("button", { name: "Play", exact: true }).click();
     await watchMotion(sketch);
     await sketch.getByRole("link").click();
-    const example = page.locator('[data-example="' + id + '"]');
+    const example = picker.locator('option[value="' + id + '"]');
     await page.waitForFunction(last => document.querySelector("#details").innerText !== last, previous);
+    assert.equal(await picker.inputValue(), id);
     assert.equal(await source.inputValue(), await example.getAttribute("data-source"));
   }
   assert.equal(await page.evaluate(() => window.submissions), 6);
@@ -248,7 +252,6 @@ export async function checkHome(page, url) {
   await home.waitFor();
   await page.waitForFunction(() => !window.AsobiPlayer._internals.sound().song?.playing);
   await page.click("#home-masthead .launch-link");
-  await page.click("#examples");
-  await page.click("#restore");
+  await picker.selectOption("restore");
   assert.equal(await source.inputValue(), draft);
 }
