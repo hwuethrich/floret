@@ -40,7 +40,7 @@ defmodule FloretWeb.Layouts do
           width="36"
           height="36"
           alt=""
-        />Floret
+        /><span class="max-[360px]:hidden">Floret</span>
       </.link>
       <span
         :if={@page != :home}
@@ -51,7 +51,7 @@ defmodule FloretWeb.Layouts do
           "relative ml-auto flex items-center text-[#454454]",
           if(@page == :home,
             do:
-              "gap-2.25 text-[12px] xs:gap-3.75 xs:text-[13px] tablet:gap-[clamp(18px,2.6vw,34px)] tablet:text-[14px]",
+              "gap-2.25 text-[12px] xs:text-[13px] sm:gap-3.75 tablet:gap-[clamp(18px,2.6vw,34px)] tablet:text-[14px]",
             else: "gap-3.5 text-[14px] max-sm:gap-2 max-xs:text-[13px]"
           )
         ]}
@@ -75,6 +75,17 @@ defmodule FloretWeb.Layouts do
         >
           <span>API<span class="max-sm:hidden"> docs</span></span>
           <.icon name="tabler-arrow-up-right" class="size-[1.1em] max-sm:hidden" />
+        </a>
+        <a
+          href="https://github.com/hwuethrich/floret"
+          target="_blank"
+          rel="noopener"
+          aria-label="GitHub"
+          title="Open Floret on GitHub in a new tab"
+          class="inline-flex min-w-6 items-center justify-center gap-1.5 py-3 font-[560] text-inherit no-underline hover:text-berry"
+        >
+          <.icon name="tabler-brand-github-filled" />
+          <span class="max-compact:hidden">GitHub</span>
         </a>
         <.link
           :if={@page == :home}
