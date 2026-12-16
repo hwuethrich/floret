@@ -35,20 +35,49 @@ const Navigation = {
   }
 };
 
-async function boot() {
-  if (!window.crossOriginIsolated) {
-    // Hosts with COOP and COEP skip this. On GitHub Pages the first visit
-    // needs one new navigation through the worker to isolate the document.
-    const workers = navigator.serviceWorker;
-    if (!workers || workers.controller) {
-      throw new Error("Use HTTPS or localhost and allow service workers, or serve COOP and COEP headers.");
-    }
-    await workers.register(new URL("../isolation.js", import.meta.url));
-    await workers.ready;
-    location.reload();
-    return;
+// Static hosts serve a directory index at playground/. Keep both LiveView
+// routes at the same level so their relative links resolve identically.
+function normalizeLocation() {
+  const url = new URL(location.href);
+  const root = new URL("../", import.meta.url).pathname;
+  const playground = root + "playground";
+  const page = url.searchParams.get("page");
+  if (url.pathname === playground + "/" || url.pathname === playground + "/index.html") {
+    url.pathname = playground;
+  } else if (page === "playground" || page === "home") {
+    // Preserve previously shared example and demo links.
+    url.pathname = page === "playground" ? playground : root;
+    url.searchParams.delete("page");
   }
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
+}
+
+// GitHub Pages needs one navigation through the worker to isolate the document.
+async function isolatePage() {
+  const workers = navigator.serviceWorker;
+  if (!workers) throw new Error("Use HTTPS or localhost and allow service workers, or serve COOP and COEP headers.");
+  const previous = workers.controller;
+  const registration = await workers.register(new URL("../isolation.js", import.meta.url));
+  if (previous) {
+    // Returning visitors may have a worker that only handles the homepage.
+    // Registering the same URL can return before the update check finishes.
+    await registration.update();
+    if (previous === workers.controller && (registration.installing || registration.waiting)) {
+      await new Promise(resolve => workers.addEventListener("controllerchange", resolve, { once: true }));
+    }
+    if (previous === workers.controller && performance.getEntriesByType("navigation")[0]?.type === "reload") {
+      throw new Error("The service worker could not isolate this page.");
+    }
+  } else {
+    await workers.ready;
+  }
+  location.reload();
+}
+
+async function boot() {
+  if (!window.crossOriginIsolated) return isolatePage();
   if (typeof SharedArrayBuffer === "undefined") throw new Error("This browser needs SharedArrayBuffer support.");
+  normalizeLocation();
   // LocalLiveView routes this page's channels to Popcorn inside the worker.
   const hooks = { Playground, SketchControls, Navigation, Bloom, Garden, Snippet, MotionPreview };
   const live = new LiveSocket("/live", Socket, { hooks });

@@ -8,8 +8,8 @@ defmodule FloretWeb.AppLive do
   end
 
   @impl true
-  def handle_params(params, _url, socket) do
-    page = Router.page(params)
+  def handle_params(params, url, socket) do
+    page = Router.page(url)
 
     # Keep the selected sketch on the homepage so Back preserves any edits.
     playground = if page == :playground, do: Map.take(params, ~w(example demo values)), else: socket.assigns.playground

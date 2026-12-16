@@ -2,7 +2,8 @@ import { docExamples } from "floret/functions";
 import { mountEditor } from "../editor/index.js";
 import { mountPlayer } from "../player/index.js";
 
-const recoveryKey = "floret:reset:" + location.pathname;
+// A reset can start from a playground reached via a patch from the homepage.
+const recoveryKey = "floret:reset:" + new URL("../", import.meta.url).pathname;
 let firstMount = true;
 
 function recover() {
@@ -79,7 +80,8 @@ export const Playground = {
         error.hidden = false;
         return;
       }
-      location.reload();
+      // Popcorn's dev server needs the explicit file for nested pages.
+      location.replace("playground/index.html" + location.search + location.hash);
     }, { signal: this.controls.signal });
 
     // Only built-in sketches may run automatically. Never execute a recovered draft.

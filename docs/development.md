@@ -8,12 +8,14 @@ The drawing API and evaluator live in [`lib/floret/`](../lib/floret). The browse
 
 - [`AppLive`](../lib/floret_web/live/app_live.ex) is the main LocalLiveView mounted by [`index.html`](../public/index.html). Its `handle_params/3` callback uses [`FloretWeb.Router`](../lib/floret_web/router.ex) to select the page. Each page mounts on first visit and stays mounted so navigation preserves the draft, canvas and player.
 - [`HomeLive`](../lib/floret_web/live/home_live.ex) renders the flower, list and garden. [`HomeLive.Sketch`](../lib/floret_web/live/home_live/sketch.ex) constructs the two editable pictures and their source from bounded choices. The [homepage hooks](../assets/js/hooks/home.js) send discrete number changes to LiveView, keep the flower’s rotation continuous and draw the [wildflowers](../priv/examples/basics/garden.exs). Each frame, the garden renders a row of flowers into one offscreen canvas. Clicking plants another copy of a flower from the row. Planting and wind run locally, with up to twelve flowers on screen.
-- [`Gallery`](../lib/floret_web/gallery.ex) supplies the three animated previews. A link such as `?page=playground&example=paper_butterfly` opens a bundled example. The editor accepts bundled examples, documentation example IDs and validated numeric choices. It never evaluates code from the URL.
+- [`Gallery`](../lib/floret_web/gallery.ex) supplies the three animated previews. A link such as `/playground?example=paper_butterfly` opens a bundled example. The editor accepts bundled examples, documentation example IDs and validated numeric choices. It never evaluates code from the URL.
 - [`Layouts`](../lib/floret_web/components/layouts.ex) provides the shared header and navigation in `app/1` and the LocalLiveView mount points in `local_page/1`. [Core components](../lib/floret_web/components/core_components.ex) provide the icons. [Playground components](../lib/floret_web/components/playground_components.ex) render the editor, grouped example selector and preview.
 
 The header and favicon use [`assets/images/mark.svg`](../assets/images/mark.svg), a still of the opening flower. To refresh the mark after changing the default sketch, run `File.write!("assets/images/mark.svg", Floret.to_svg(FloretWeb.HomeLive.Sketch.flower().scene))` in `iex -S mix`. Export the same mark to [`public/favicon.ico`](../public/favicon.ico) at 16, 32 and 64 pixels for browsers that request it during the ExDoc redirect.
 
-The root opens the interactive homepage. Use `?page=playground` for the editor or `?page=playground&example=garden` to edit the wildflowers. Phoenix patch links keep the current worker alive while you move between the homepage and the editor. **Learn** and **API docs** open in a separate tab so the current sketch stays intact.
+The root opens the interactive homepage. Use `/playground` for the editor or `/playground?example=garden` to edit the wildflowers. Phoenix patch links keep the current worker alive while you move between the homepage and the editor. **Learn** and **API docs** open in a separate tab so the current sketch stays intact.
+
+Run `npm run preview` to serve the build on port 4000. It uses only Node's built-in modules. For automatic Elixir rebuilds, run `mix popcorn.dev --port 4001` in another terminal. Install `inotify-tools` on Linux for file watching. Keep browsing on port 4000 since Popcorn's own server only resolves directory indexes at the root.
 
 ## Browser assets
 
@@ -40,7 +42,7 @@ The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup
 
 [`mix floret.build`](../lib/mix/tasks/floret.build.ex) builds the full site. It packages the Popcorn runtime, runs `assets.build` or (in production) `assets.deploy`, writes the editor index and copies third-party notices. `mix popcorn.dev` invokes this task through the `popcorn.cook` alias on startup and on every Elixir rebuild. Run the full build after changing the logo, asobi sources or [slider adapter](../assets/js/player/knobs.js) because Elixir also embeds those files.
 
-To stage a build elsewhere, use `MIX_ENV=prod mix floret.build --out-dir dist/out`. Popcorn replaces `dist/out/`, and both compilers write to `dist/assets/`. Copy `public/index.html`, `public/favicon.ico`, `public/isolation.js` and `public/_headers` into `dist/` before serving it.
+To stage a build elsewhere, use `MIX_ENV=prod mix floret.build --out-dir dist/out`. Popcorn replaces `dist/out/`, both compilers write to `dist/assets/` and the build generates `dist/playground/index.html`. Copy `public/index.html`, `public/favicon.ico`, `public/isolation.js` and `public/_headers` into `dist/` before serving it.
 
 ## From a sketch to a canvas
 
@@ -130,7 +132,7 @@ The [Learn test](../test/learn.test.mjs) follows all five chapters, exercises th
 
 The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different Chromium executable. It starts a [loopback preview server](../scripts/preview.mjs), checks the default flower against a reference reel, verifies canvas pixels and runs each example offline. It also checks keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections.
 
-`mix popcorn.dev` watches Elixir sources, templates and configuration. See [Browser assets](#browser-assets) for the JavaScript and CSS watcher. `public/assets/`, `public/out/` and `public/doc/` are generated and ignored by Git.
+See [Browser assets](#browser-assets) for the JavaScript and CSS watcher. `public/assets/`, `public/out/`, `public/playground/` and `public/doc/` are generated and ignored by Git.
 
 ### Build choices
 
@@ -143,7 +145,9 @@ The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different 
 
 The [GitHub Pages workflow](../.github/workflows/pages.yml) deploys `public/` after checking the production build in Chrome. Select **GitHub Actions** as the publishing source in **Settings → Pages**. Set the custom domain to `floret.5px.ch` there, point the `floret` DNS CNAME at `hwuethrich.github.io`, then enable **Enforce HTTPS** once GitHub issues the certificate. Custom workflows use the Pages setting for the domain.
 
-Serve the contents of `public/` together, including `assets/` and `out/`. Asset URLs are relative. Use HTTPS or a loopback address. Configure `.wasm` as `application/wasm` and `.mjs` as JavaScript. Where possible, serve the response headers in [`_headers`](../public/_headers) to enable shared memory immediately.
+Serve the contents of `public/` together, including `assets/`, `out/`, `playground/` and `doc/`. Use a static host that serves `index.html` for directories. The build generates `playground/index.html` from the homepage so direct visits to `/playground` work without server rewrites. The browser removes the trailing slash before LiveView starts. All links are relative to support hosting under a project path.
+
+Use HTTPS or a loopback address. Configure `.wasm` as `application/wasm` and `.mjs` as JavaScript. Where possible, serve the response headers in [`_headers`](../public/_headers) to enable shared memory immediately.
 
 ```http
 Cross-Origin-Opener-Policy: same-origin

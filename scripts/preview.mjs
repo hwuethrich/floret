@@ -17,10 +17,12 @@ export async function preview(port = 0, { prefix = "/", isolation = true } = {})
     "Cross-Origin-Embedder-Policy": "require-corp"
   } : {};
   const server = createServer(async (req, res) => {
-    const { pathname } = new URL(req.url, "http://localhost");
+    const { pathname, search } = new URL(req.url, "http://localhost");
     if (!pathname.startsWith(prefix)) return res.writeHead(404).end();
     const path = "/" + pathname.slice(prefix.length);
-    if (path === "/doc") return res.writeHead(301, { Location: prefix + "doc/" }).end();
+    if (path === "/doc" || path === "/playground") {
+      return res.writeHead(301, { Location: prefix + path.slice(1) + "/" + search }).end();
+    }
     const file = resolve(root, "." + path + (path.endsWith("/") ? "index.html" : ""));
     if (!file.startsWith(root) || req.method !== "GET") return res.writeHead(403).end();
     try {

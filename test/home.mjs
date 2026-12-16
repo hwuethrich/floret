@@ -130,14 +130,18 @@ export async function checkHome(page, url) {
 
   await home.locator(".edit-sketch").click();
   await page.waitForSelector("#stage.loaded");
+  const flowerURL = page.url();
+  assert.ok(flowerURL.startsWith(url + "playground?demo=flower&values="));
   assert.equal(await source.inputValue(), flower);
   assert.equal(await page.evaluate(() => window.reel.scene[2][1][0][1].length), 12);
   const draft = flower + "\n# keep this edit";
   await source.fill(draft);
   await page.click("#masthead .wordmark");
   await home.waitFor();
+  assert.equal(page.url(), url);
   await page.goBack();
   await source.waitFor();
+  assert.equal(page.url(), flowerURL);
   assert.equal(await source.inputValue(), draft);
   await page.goForward();
   await home.waitFor();

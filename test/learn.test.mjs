@@ -40,7 +40,7 @@ test("Learn keeps the draft open and serves five interactive ExDoc chapters", { 
   });
 
   const editor = await context.newPage();
-  await editor.goto(url + "?page=playground");
+  await editor.goto(url + "playground");
   await editor.waitForSelector("#stage.loaded");
   const draft = "import Floret\n# Unsaved\nstar(5, 12)";
   await editor.fill("#source", draft);
@@ -92,8 +92,8 @@ test("Learn keeps the draft open and serves five interactive ExDoc chapters", { 
     })));
     for (const { href, code } of links) {
       const target = new URL(href);
-      assert.equal(target.origin + target.pathname, url + "index.html");
-      assert.equal(target.searchParams.get("page"), "playground");
+      assert.equal(target.origin + target.pathname, url + "playground/index.html");
+      assert.equal(target.searchParams.has("page"), false);
       assert.equal(index[target.searchParams.get("doc")], code);
       examples.push(code);
     }

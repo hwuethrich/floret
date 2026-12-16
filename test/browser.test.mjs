@@ -151,7 +151,7 @@ test("Floret static build", { timeout: 90000 }, async t => {
     assert.equal(await page.locator("#status").textContent(), "Ready");
   };
 
-  await page.goto(url + "?page=playground");
+  await page.goto(url + "playground");
   await page.waitForSelector('#stage.loaded');
   await checkReady();
   assert.equal(await page.locator("[data-pop-main]").getAttribute("data-pop-view"), "FloretWeb.AppLive");
@@ -556,7 +556,7 @@ ellipse(12, 38)
   assert.deepEqual(errors, []);
 
   const touch = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } });
-  await touch.goto(url + "?page=playground");
+  await touch.goto(url + "playground");
   await touch.waitForSelector("#stage.loaded");
   for (const bar of ["#preview-toolbar", "#preview-footer"]) {
     assert.equal(await touch.locator(bar).evaluate(el => getComputedStyle(el).opacity), "1");

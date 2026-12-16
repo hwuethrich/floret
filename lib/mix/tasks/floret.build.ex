@@ -7,7 +7,8 @@ defmodule Mix.Tasks.Floret.Build do
       MIX_ENV=prod mix floret.build --out-dir public/out
 
   Popcorn replaces the specified output directory (default `public/out`).
-  The JavaScript and CSS bundles go into an adjacent `assets/` directory.
+  Adjacent directories hold the JavaScript and CSS bundles in `assets/`
+  and the static entry point for direct visits in `playground/`.
   Production builds minify both bundles.
   """
   use Mix.Task
@@ -26,14 +27,23 @@ defmodule Mix.Tasks.Floret.Build do
 
     {options, _} = OptionParser.parse!(args, strict: Cook.switches())
     out = Keyword.get(options, :out_dir, "public/out")
-    assets = Path.join(Path.dirname(out), "assets")
+    root = Path.dirname(out)
     assets_task = if Mix.env() == :prod, do: "assets.deploy", else: "assets.build"
 
     # Call the original task directly because the popcorn.cook alias points here.
     Cook.run(args)
-    Mix.Task.run(assets_task, ["--outdir=#{assets}"])
+    Mix.Task.run(assets_task, ["--outdir=#{Path.join(root, "assets")}"])
+    write_playground(root)
     write_index(Path.join(out, "functions.js"))
     copy_licenses(Path.join(out, "licenses"))
+  end
+
+  # A directory index makes direct visits and reloads work on static hosts.
+  defp write_playground(root) do
+    dir = Path.join(root, "playground")
+    File.mkdir_p!(dir)
+    html = "public/index.html" |> File.read!() |> String.replace("./assets/", "../assets/")
+    File.write!(Path.join(dir, "index.html"), html)
   end
 
   defp write_index(path) do

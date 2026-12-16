@@ -49,6 +49,7 @@ async function checkPlaygroundLinks(page, url) {
   await editor.waitForSelector("#stage.loaded", { timeout: 12000 });
   const index = await editor.evaluate(async () => (await import("./out/functions.js")).docExamples);
   const selected = new URL(editor.url()).searchParams.get("doc");
+  assert.equal(editor.url(), url + "playground?doc=" + selected);
   assert.equal(await editor.inputValue("#source"), index[selected]);
   assert.match(index[selected], /glitch: amount/);
   await editor.close();
@@ -65,8 +66,8 @@ async function checkPlaygroundLinks(page, url) {
     assert.ok(examples.length > 0);
     for (const { href, code } of examples) {
       const target = new URL(href);
-      assert.equal(target.origin + target.pathname, url + "index.html");
-      assert.equal(target.searchParams.get("page"), "playground");
+      assert.equal(target.origin + target.pathname, url + "playground/index.html");
+      assert.equal(target.searchParams.has("page"), false);
       const source = /^import Floret$/m.test(code) ? code : "import Floret\n\n" + code;
       assert.equal(index[target.searchParams.get("doc")], source);
     }

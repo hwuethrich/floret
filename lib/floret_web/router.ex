@@ -1,20 +1,25 @@
 defmodule FloretWeb.Router do
   @moduledoc """
-  Static routes for the main LocalLiveView. Relative query strings work
-  at any deployment prefix and need no server-side URL rewriting.
+  Static routes for the main LocalLiveView. Both pages share the same
+  parent directory, so links also work under a GitHub project prefix.
   """
 
-  def page(%{"page" => "playground"}), do: :playground
-  def page(_params), do: :home
+  def page(url) do
+    case Path.basename(URI.parse(url).path || "/") do
+      "playground" -> :playground
+      _ -> :home
+    end
+  end
 
-  def home_path, do: "?page=home"
-  def playground_path, do: "?page=playground"
+  def home_path, do: "./"
+  def playground_path, do: "playground"
+  def playground_path(params), do: playground_path() <> "?" <> URI.encode_query(params)
   def learn_path, do: "doc/your-first-flower.html"
   def docs_path, do: "doc/index.html"
 
   def demo_path(sketch) do
-    playground_path() <> "&" <> URI.encode_query(demo: sketch.name, values: Enum.join(sketch.values, ","))
+    playground_path(demo: sketch.name, values: Enum.join(sketch.values, ","))
   end
 
-  def example_path(id), do: playground_path() <> "&example=" <> URI.encode_www_form(id)
+  def example_path(id), do: playground_path(example: id)
 end

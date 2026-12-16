@@ -7,18 +7,18 @@
 
 <p align="center">
   <a href="https://floret.5px.ch/">Home</a> ·
-  <a href="https://floret.5px.ch/?page=playground"><strong>Playground</strong></a> ·
+  <a href="https://floret.5px.ch/playground"><strong>Playground</strong></a> ·
   <a href="https://floret.5px.ch/doc/your-first-flower.html">Learn</a> ·
   <a href="https://floret.5px.ch/doc/">API reference</a>
 </p>
 
-[![The Floret editor beside a golden spiral of 320 seeds. Open the Sunflower sketch.](docs/playground.png)](https://floret.5px.ch/?page=playground&example=sunflower)
+[![The Floret editor beside a golden spiral of 320 seeds. Open the Sunflower sketch.](docs/playground.png)](https://floret.5px.ch/playground?example=sunflower)
 
 Floret is a drawing library and playground for Elixir. [Popcorn](https://github.com/software-mansion/popcorn) runs Elixir and Phoenix LiveView in your browser using WebAssembly. The whole site ships as static files, and you can keep drawing offline once it loads.
 
 ## Spin a flower
 
-Paste this into the [playground](https://floret.5px.ch/?page=playground) and press **Run** or **⌘/Ctrl + Enter**.
+Paste this into the [playground](https://floret.5px.ch/playground) and press **Run** or **⌘/Ctrl + Enter**.
 
 ```elixir
 import Floret
@@ -36,26 +36,27 @@ petal(32, 14)
 
 In the playground, open the filename dropdown above the editor, pick a sketch and press **Run**. Choose **Restore my sketch** to return to your edits.
 
-- **Getting started** — Combine two rotations in [Comet tails](https://floret.5px.ch/?page=playground&example=comet_tails).
-- **Generative art** — Change the frequency in [Chladni plates](https://floret.5px.ch/?page=playground&example=chladni_plates) to rearrange thousands of grains.
-- **Play with it** — Tap a bead in [Glass harp](https://floret.5px.ch/?page=playground&example=glass_harp), then sweep across the strings.
-- **Going further** — Tap [Afterglow](https://floret.5px.ch/?page=playground&example=afterglow) to start the [original track](assets/audio/afterglow.mp3). Change the ribbon pattern and light trails as the music plays.
+- **Getting started** — Combine two rotations in [Comet tails](https://floret.5px.ch/playground?example=comet_tails).
+- **Generative art** — Change the frequency in [Chladni plates](https://floret.5px.ch/playground?example=chladni_plates) to rearrange thousands of grains.
+- **Play with it** — Tap a bead in [Glass harp](https://floret.5px.ch/playground?example=glass_harp), then sweep across the strings.
+- **Going further** — Tap [Afterglow](https://floret.5px.ch/playground?example=afterglow) to start the [original track](assets/audio/afterglow.mp3). Change the ribbon pattern and light trails as the music plays.
 
 **Run only code you trust.** Sketches can call JavaScript in the page. Save your work before reloading.
 
 ## Run locally
 
-Install the [pinned versions of Elixir and Erlang](.tool-versions), Git, Make and a C compiler. On Linux, install `inotify-tools` for file watching.
+Install the [pinned versions of Elixir and Erlang](.tool-versions), Git, Make and a C compiler. The local preview uses Node.js 20+.
 
 ```sh
 mix local.hex --force
 mix local.rebar --force
 mix setup
+mix floret.build
 mix docs
-mix popcorn.dev
+npm run preview
 ```
 
-Open [localhost:4000](http://localhost:4000). See the [development guide](docs/development.md) for asset watching, tests and [static deployment](docs/development.md#static-hosting).
+Open the [homepage](http://127.0.0.1:4000/) or [playground](http://127.0.0.1:4000/playground). See the [development guide](docs/development.md) for file watching, tests and [static deployment](docs/development.md#static-hosting).
 
 ## Credits
 
