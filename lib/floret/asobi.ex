@@ -18,8 +18,14 @@ defmodule Floret.Asobi do
   def to_reel(value), do: value |> compile() |> elem(0)
 
   @doc "Compile a validated player payload and its slider settings separately."
-  def compile(%Scene{} = scene) do
-    {reel, _} = result = compile(scene, true)
+  def compile(value) do
+    {reel, sliders, _summary} = compile_with_summary(value)
+    {reel, sliders}
+  end
+
+  @doc false
+  def compile_with_summary(%Scene{} = scene) do
+    {reel, _, _} = result = compile(scene, true)
 
     # Different shapes or colors can share a single opacity program. Keep
     # that representation if specializing it would exceed asobi's budget.
@@ -28,7 +34,7 @@ defmodule Floret.Asobi do
       else: result
   end
 
-  def compile(value), do: value |> Scene.new([]) |> compile()
+  def compile_with_summary(value), do: value |> Scene.new([]) |> compile_with_summary()
 
   defp compile(scene, bake_opacity?) do
     state = %{
@@ -36,6 +42,9 @@ defmodule Floret.Asobi do
       values: %{},
       sliders: %{},
       count: 0,
+      shapes: 0,
+      period: nil,
+      interactive: false,
       bake_opacity?: bake_opacity?
     }
 
@@ -77,7 +86,7 @@ defmodule Floret.Asobi do
       |> put("grain", scene.grain)
       |> put("song", scene.song)
 
-    {reel, state.sliders}
+    {reel, state.sliders, Map.take(state, [:shapes, :period, :interactive])}
   end
 
   defp put(map, _, nil), do: map
@@ -117,7 +126,7 @@ defmodule Floret.Asobi do
     {look, state} = paint(look, "stroke", style.stroke, style.ink, state)
     look = if style.stroke, do: Map.put(look, "width", style.width), else: look
     {l, state} = intern(:looks, look, state)
-    {["draw", s, l], state}
+    {["draw", s, l], %{state | shapes: state.shapes + 1}}
   end
 
   defp compile_node({kind, items}, _, style, state) when kind in [:group, :tiles] do
@@ -167,6 +176,7 @@ defmodule Floret.Asobi do
     {child, state} = encode(Picture.move(pic, -x, -y), style, state)
     region = box |> Geometry.translate(-x, -y) |> Tuple.to_list()
     node = child && ["word", word, child, region]
+    state = if node, do: period(state, word["every"]), else: state
     if node && (x != 0 or y != 0), do: {["move", x, y, node], state}, else: {node, state}
   end
 
@@ -175,19 +185,19 @@ defmodule Floret.Asobi do
   # without hashing the entire list of samples for every copy.
   defp compile_node({:frames, track, frames} = animation, box, style, state) do
     case state do
-      %{last_track: {^animation, ^box, ^style, node, cost}} ->
-        {node, count_nodes(state, cost)}
+      %{last_track: {^animation, ^box, ^style, node, cost, shapes}} ->
+        {node, count_nodes(%{state | shapes: state.shapes + shapes}, cost)}
 
       _ ->
-        before = state.count
+        before = state
         {parts, child, state} = compile_frames(track.base, frames, style, state)
         {id, state} = intern(:frames, parts, state)
 
         node =
           ["frames", id, track.every, 0, Tuple.to_list(box)] ++ if(child, do: [child], else: [])
 
-        cache = {animation, box, style, node, state.count - before}
-        {node, Map.put(state, :last_track, cache)}
+        cache = {animation, box, style, node, state.count - before.count, state.shapes - before.shapes}
+        {node, Map.put(period(state, track.every), :last_track, cache)}
     end
   end
 
@@ -197,6 +207,10 @@ defmodule Floret.Asobi do
       {child, state} -> wrap(kind, param, box, child, state)
     end
   end
+
+  defp period(%{period: nil} = state, seconds), do: %{state | period: seconds}
+  defp period(state, seconds) when state.period == seconds, do: state
+  defp period(state, _), do: %{state | period: :mixed}
 
   defp apply_ink(%{locked: true} = style, _), do: style
   defp apply_ink(style, {color, lock}), do: %{style | ink: color, locked: lock}
@@ -254,7 +268,7 @@ defmodule Floret.Asobi do
             {[["draw", s, l]], state}
         end)
 
-      {parts, nil, count_nodes(state, 1)}
+      {parts, nil, count_nodes(%{state | shapes: state.shapes + 1}, 1)}
     else
       general_frames(base, frames, style, state)
     end
@@ -272,13 +286,28 @@ defmodule Floret.Asobi do
     reusable = base.node != :empty and Enum.all?(frames, &wraps?(&1, base))
     {child, state} = if reusable, do: encode(base, style, state), else: {nil, state}
 
-    {parts, state} =
-      Enum.map_reduce(frames, state, fn pic, state ->
-        {node, state} = if child, do: frame(pic, base, state), else: encode(pic, style, state)
-        {if(node, do: [node], else: []), state}
-      end)
+    if child do
+      {parts, state} =
+        Enum.map_reduce(frames, state, fn pic, state ->
+          {node, state} = frame(pic, base, state)
+          {[node], state}
+        end)
 
-    {parts, child, state}
+      {parts, child, state}
+    else
+      # A full-scene track contributes its first frame to the displayed
+      # shape count. Later samples still contribute to the compiler limits.
+      [first | rest] = frames
+      {first, state} = scene_frame(first, style, state)
+      shapes = state.shapes
+      {parts, state} = Enum.map_reduce(rest, state, &scene_frame(&1, style, &2))
+      {[first | parts], nil, %{state | shapes: shapes}}
+    end
+  end
+
+  defp scene_frame(pic, style, state) do
+    {node, state} = encode(pic, style, state)
+    {if(node, do: [node], else: []), state}
   end
 
   defp wraps?(base, base), do: true
@@ -423,7 +452,7 @@ defmodule Floret.Asobi do
 
     values = if bands, do: Map.put(values, "bands", bands), else: values
     sliders = register_slider(state.sliders, slider)
-    {fields(source), %{state | values: values, sliders: sliders}}
+    {fields(source), %{state | values: values, sliders: sliders, interactive: true}}
   end
 
   defp register_slider(sliders, nil), do: sliders
