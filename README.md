@@ -86,7 +86,7 @@ In [Interactive inputs](http://localhost:4000/?page=guide&topic=inputs), twist a
 
 ## API reference
 
-Run `mix docs` to build the searchable [Floret API](http://127.0.0.1:4000/doc/) in `public/doc/`. Use that URL with `npm run preview -- 4000`. With `mix popcorn.dev`, open [the HTML entry point](http://127.0.0.1:4000/doc/index.html) or run `mix docs --open` to view the reference directly. The source of the reference is [Floret’s function documentation](lib/floret.ex). See [Updating older sketches](docs/upgrading.md) for changes to the API.
+Run `mix docs` to build the searchable [Floret API](http://127.0.0.1:4000/doc/) in `public/doc/`. Use that URL with `npm run preview -- 4000`. With `mix popcorn.dev`, open [the HTML entry point](http://127.0.0.1:4000/doc/index.html) or run `mix docs --open` to view the reference directly. The source of the reference is [Floret’s function documentation](lib/floret.ex).
 
 Each visual example shows Elixir code beside the drawing it produces. Try [draw/1](http://127.0.0.1:4000/doc/Floret.html#draw/1), pause a [spinning windmill](http://127.0.0.1:4000/doc/Floret.html#spin/2), or [twist petals with a slider](http://127.0.0.1:4000/doc/Floret.html#slider/1). ExDoc evaluates the examples at build time. The reference runs without Popcorn.
 

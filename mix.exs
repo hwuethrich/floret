@@ -64,7 +64,6 @@ defmodule Floret.MixProject do
 
     [
       main: "Floret",
-      extras: ["docs/upgrading.md"],
       output: "public/doc",
       formatters: ["html"],
       filter_modules: fn module, _ -> module in [Floret, Floret.Drawable, Floret.Picture, Floret.Input] end,
