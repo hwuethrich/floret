@@ -18,7 +18,7 @@ defmodule FloretWeb.Playground.Examples do
        orbit: "Orbit",
        still: "Still bloom"
      ]},
-    {:showcase, "Asobi showcase",
+    {:showcase, "asobi showcase",
      [
        galaxy: "Spiral galaxy",
        tunnel: "Neon tunnel",

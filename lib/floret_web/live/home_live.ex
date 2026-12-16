@@ -277,7 +277,7 @@ defmodule FloretWeb.HomeLive do
       ]}>
         <div class="tribute">
           <h3 class="mt-0 mb-4.5 font-serif text-[clamp(29px,2.6vw,37px)] leading-[1.2] font-semibold tracking-[-.04em]">
-            Thank you, Asobi
+            Thank you, asobi
             <.icon name="tabler-heart-filled" class="size-[1em] rotate-12 text-[#ef5351]" />
           </h3>
           <p>
@@ -285,8 +285,8 @@ defmodule FloretWeb.HomeLive do
               href="https://asobi.myura.me/"
               target="_blank"
               rel="noopener"
-            >Asobi</a>, <a href="https://github.com/Hayato1031" target="_blank" rel="noopener">Hayato1031</a>’s
-            creative coding library for Ruby. What we love about Asobi is how a few small steps
+            >asobi</a>, <a href="https://github.com/Hayato1031" target="_blank" rel="noopener">Hayato1031</a>’s
+            creative coding library for Ruby. What we love about asobi is how a few small steps
             can turn a single shape into an animation. In this playground, Elixir’s pipe operator
             (<code>|&gt;</code>) connects those steps.
           </p>
@@ -295,8 +295,8 @@ defmodule FloretWeb.HomeLive do
               href="https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase"
               target="_blank"
               rel="noopener"
-            >Asobi’s originals</a>.
-            Asobi’s animation player draws them here, along with the spinning logo and the swaying wildflowers.
+            >asobi’s originals</a>.
+            asobi’s animation player draws them here, along with the spinning logo and the swaying wildflowers.
           </p>
         </div>
         <div>

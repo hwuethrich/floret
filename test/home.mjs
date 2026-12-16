@@ -34,9 +34,10 @@ export async function checkHome(page, url) {
   assert.ok(difference < 6, "The logo no longer matches the flower (mean difference " + difference + ")");
   const about = page.getByRole("region", { name: "About Floret" });
   assert.match(await about.locator(".about-headline").innerText(), /Elixir and Phoenix LiveView\s+running in your browser/);
-  assert.equal(await about.getByRole("link", { name: "Asobi", exact: true }).getAttribute("href"), "https://asobi.myura.me/");
+  assert.equal(await about.getByRole("heading", { name: "Thank you, asobi", exact: true }).count(), 1);
+  assert.equal(await about.getByRole("link", { name: "asobi", exact: true }).getAttribute("href"), "https://asobi.myura.me/");
   assert.match(await about.locator(".tribute").innerText(), /Hayato1031/);
-  assert.match(await about.innerText(), /Asobi’s animation player/);
+  assert.match(await about.innerText(), /asobi’s animation player/);
   assert.equal(await about.getByRole("link", { name: "Popcorn" }).getAttribute("href"), "https://popcorn.swmansion.com/");
   const gallery = page.locator(".sketches");
   assert.equal(await gallery.getByRole("link").count(), 3);

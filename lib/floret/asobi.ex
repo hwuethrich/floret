@@ -1,6 +1,6 @@
 defmodule Floret.Asobi do
   @moduledoc """
-  Compile an immutable picture to Asobi Canvas v1. The resource tables are
+  Compile an immutable picture to asobi Canvas v1. The resource tables are
   local to one compilation, so indices are stable in first-use order and
   identical shapes, colors, looks and frame sequences share an entry.
   """
@@ -22,7 +22,7 @@ defmodule Floret.Asobi do
     {reel, _} = result = compile(scene, true)
 
     # Different shapes or colors can share a single opacity program. Keep
-    # that representation if specializing it would exceed Asobi's budget.
+    # that representation if specializing it would exceed asobi's budget.
     if Enum.sum_by(Map.get(reel, "frames", []), &length/1) > @max_frames,
       do: compile(scene, false),
       else: result
@@ -201,7 +201,7 @@ defmodule Floret.Asobi do
   defp apply_ink(%{locked: true} = style, _), do: style
   defp apply_ink(style, {color, lock}), do: %{style | ink: color, locked: lock}
 
-  # Asobi uses a layer to fade text. For a single plain glyph a two-color
+  # asobi uses a layer to fade text. For a single plain glyph a two-color
   # shift follows the same easing curve and draws directly in the target.
   defp fade_ink(%{is: :fade} = word, pic, %{fill: :auto, stroke: nil} = style) do
     case glyph_ink(pic, style) do

@@ -30,7 +30,7 @@ defmodule Floret do
   space. Use `show/2` for a fixed frame or `save/2` to prepare a file.
 
   The examples run when the documentation builds. Animations play locally
-  with [Asobi](https://github.com/Hayato1031/asobi). You can pause each loop
+  with [asobi](https://github.com/Hayato1031/asobi). You can pause each loop
   or use your system's reduced motion setting to start them paused.
   """
   @moduledoc groups: [
@@ -1904,7 +1904,7 @@ defmodule Floret do
   @doc """
   Return a standalone HTML string with the animation and its player.
 
-  The file contains the scene and the Asobi player. It runs without
+  The file contains the scene and the asobi player. It runs without
   the editor or the Elixir runtime. Slider positions read with `value/1`
   are fixed at export time. Inputs used with `by/2` remain live. Use a
   data URI for any audio track.

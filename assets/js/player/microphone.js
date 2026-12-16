@@ -1,4 +1,4 @@
-// Use the pinned Asobi analyser, but own the stream here. The full player
+// Use the pinned asobi analyser, but own the stream here. The full player
 // keeps its shared microphone open for 30 seconds after the last unmount.
 export async function listen(session, draw, status) {
   const { signal } = session;

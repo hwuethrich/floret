@@ -52,6 +52,6 @@ Open [localhost:4000](http://localhost:4000). See the [development guide](docs/d
 
 ## Credits
 
-Hannes Wüthrich created Floret as an Elixir take on [Asobi](https://github.com/Hayato1031/asobi), Hayato1031’s creative coding library for Ruby. Floret uses Asobi’s Canvas player, scene validator and WebGL effects. Its color palette and [showcase sketches](priv/examples/showcase) are adapted from Asobi.
+Hannes Wüthrich created Floret as an Elixir take on [asobi](https://github.com/Hayato1031/asobi), Hayato1031’s creative coding library for Ruby. Floret uses asobi’s Canvas player, scene validator and WebGL effects. Its color palette and [showcase sketches](priv/examples/showcase) are adapted from asobi.
 
 Thanks to [Software Mansion](https://github.com/software-mansion/popcorn) and the Popcorn and LocalLiveView contributors for bringing the BEAM to the browser. See [upstream projects and licenses](docs/development.md#upstream-sources-and-notices) for the full credits.

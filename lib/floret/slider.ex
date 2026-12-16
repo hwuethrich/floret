@@ -35,7 +35,7 @@ defmodule Floret.Slider do
 
   def read(spec), do: bind(spec, Process.get(__MODULE__))
 
-  # Asobi expects normalized positions. A slider also read by Elixir has a
+  # asobi expects normalized positions. A slider also read by Elixir has a
   # single visible control, with the player's input following that control.
   def knobs(specs, controls) do
     controls = Map.new(controls, &{&1.name, &1})

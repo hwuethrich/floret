@@ -45,7 +45,7 @@ defmodule FloretWeb.Gallery do
   credits = """
   Open a sketch in the Floret playground by pasting its Elixir code and pressing Run.
   Floret was created by Hannes Wüthrich. The showcase sketches adapt examples from
-  Hayato1031’s Asobi (https://github.com/Hayato1031/asobi). See ASOBI-LICENSE.
+  Hayato1031’s asobi (https://github.com/Hayato1031/asobi). See ASOBI-LICENSE.
   """
 
   {:ok, {_, zip}} =

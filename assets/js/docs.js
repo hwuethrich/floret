@@ -105,7 +105,7 @@ function mountPlayer(element, reel, image) {
     return audioControl(element, "Play loop", "Stop loop", session => {
       session.signal.addEventListener("abort", stop);
       start();
-      // Forward the button gesture to Asobi's audio unlock handler.
+      // Forward the button gesture to asobi's audio unlock handler.
       stage.querySelector(".asobi-root").dispatchEvent(new PointerEvent("pointerdown"));
     });
   }

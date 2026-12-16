@@ -235,7 +235,7 @@ test("Floret static build", { timeout: 90000 }, async t => {
   await context.setOffline(true);
   requests.length = 0;
   await page.click("#examples");
-  const showcase = page.getByRole("region", { name: "Asobi showcase" });
+  const showcase = page.getByRole("region", { name: "asobi showcase" });
   const animations = await showcase.locator("[data-example]").evaluateAll(
     buttons => buttons.map(b => b.dataset.example)
   );
