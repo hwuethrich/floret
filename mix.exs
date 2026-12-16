@@ -56,8 +56,8 @@ defmodule Floret.MixProject do
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       "assets.build": ["compile", "floret.assets"],
       "assets.deploy": ["floret.assets --minify"],
-      # Serve directory indexes with the same static server as the browser tests.
-      "popcorn.dev": ["cmd node scripts/dev.mjs"],
+      # Serve directory indexes for direct visits to /playground and /doc/.
+      "popcorn.dev": ["floret.dev"],
       "popcorn.cook": ["floret.build"]
     ]
   end

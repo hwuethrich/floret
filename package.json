@@ -2,7 +2,6 @@
   "name": "floret",
   "private": true,
   "scripts": {
-    "preview": "node scripts/preview.mjs",
     "test": "node --test test/browser.test.mjs test/pages.test.mjs",
     "test:docs": "mix docs --warnings-as-errors && node --test test/docs.test.mjs test/learn.test.mjs"
   },

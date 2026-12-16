@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chromium } from "playwright-core";
-import { preview } from "../scripts/preview.mjs";
+import { preview } from "./preview.mjs";
 
 async function checkEffects(page, examples) {
   const webgl = await page.evaluate(() => window.AsobiScreen.ok);

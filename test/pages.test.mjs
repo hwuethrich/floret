@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chromium } from "playwright-core";
-import { preview } from "../scripts/preview.mjs";
+import { preview } from "./preview.mjs";
 
 test("GitHub Pages boots Popcorn with no host headers under a project path", { timeout: 60000 }, async t => {
   const { server, url } = await preview(0, { prefix: "/floret/", isolation: false });

@@ -15,9 +15,17 @@ The header and favicon use [`assets/images/mark.svg`](../assets/images/mark.svg)
 
 The root opens the interactive homepage. Use `/playground` for the editor or `/playground?example=garden` to edit the wildflowers. Phoenix patch links keep the current worker alive while you move between the homepage and the editor. **Learn** and **API docs** open in a separate tab so the current sketch stays intact.
 
-Run `mix popcorn.dev` to build, serve and watch the app. Use `--port 4001` to choose a different port. Floret [aliases this task](../mix.exs) to a [development script](../scripts/dev.mjs) that runs `mix popcorn.cook` and serves the result with the same [static server](../scripts/preview.mjs) used by the browser tests. This gives `/playground` and `/doc/` directory indexes on direct visits and refreshes. Both scripts use only Node's built-in modules.
+### Standalone LocalLiveView
 
-Refresh the browser after a rebuild. Run `mix docs` separately to regenerate Learn and the API reference. To serve an existing build without watching files, use `npm run preview`.
+LocalLiveView's [installation guide](https://local-live-view.hexdocs.pm/installation.html) starts with a Phoenix server and a separate `local/` project. Floret itself is the browser project. It uses [standalone navigation](https://local-live-view.hexdocs.pm/navigation.html), with one main LocalLiveView handling patches and passing assigns to its children. The [pinned revision](https://github.com/software-mansion/popcorn/tree/0e6a55d1fe38599f6769dc672cbf6a963450da81/local-live-view) uses Popcorn's BEAM runtime.
+
+The static host serves files. Floret supplies the mount points that the Phoenix host would normally generate. When upgrading LocalLiveView, compare [the root HTML](../public/index.html) and [`Layouts.local_page/1`](../lib/floret_web/components/layouts.ex) with the dependency's `LocalLiveView.Component` markup and assign encoding. Check that [`app.js`](../assets/js/app.js) still creates the engine before connecting the LiveSocket. The [Pages test](../test/pages.test.mjs) exercises startup, patches and refreshes.
+
+### Local development
+
+Run `mix popcorn.dev` to build, serve and watch the app. Floret [aliases this command](../mix.exs) to [`mix floret.dev`](../lib/mix/tasks/floret.dev.ex). It runs `mix popcorn.cook` on startup and uses Popcorn's `file_system` dependency to watch the sources. On Linux, install `inotify-tools` for file watching. Refresh the browser after a rebuild. Run `mix docs` separately to regenerate Learn and the API reference.
+
+Run [`mix floret.preview`](../lib/mix/tasks/floret.preview.ex) to serve an existing build without rebuilding it. Both tasks use Erlang/OTP's HTTP server on `127.0.0.1:4000` with directory indexes and Popcorn's isolation headers. Use `--port 4001` to choose a port or `--dir dist` to serve a staged build.
 
 ## Browser assets
 
@@ -40,7 +48,7 @@ The [Tailwind entry file](../assets/css/app.css) defines colors, fonts and break
 
 Use the [icon component](../lib/floret_web/components/core_components.ex) with a literal name such as `<.icon name="tabler-book" class="size-5" />`. Append `-filled` for filled variants such as `tabler-player-play-filled`. Icons inherit the text color. Give icon-only buttons an accessible label. Mix fetches [Tabler Icons](https://tabler.io/icons) at build time, and Tailwind embeds the selected SVG masks in `app.css` so they work offline.
 
-The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup` installs the pinned compilers if needed. `mix assets.build` compiles the project and bundles the frontend. `mix assets.deploy` minifies both bundles. For CSS and JavaScript work on an existing build, pair `npm run preview` with [`mix assets.build --watch`](../lib/mix/tasks/floret.assets.ex) to skip rebuilding the runtime.
+The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup` installs the pinned compilers if needed. `mix assets.build` compiles the project and bundles the frontend. `mix assets.deploy` minifies both bundles. For CSS and JavaScript work on an existing build, pair `mix floret.preview` with [`mix assets.build --watch`](../lib/mix/tasks/floret.assets.ex) to skip rebuilding the runtime.
 
 [`mix floret.build`](../lib/mix/tasks/floret.build.ex) packages the Popcorn runtime, runs `assets.build` or (in production) `assets.deploy`, writes the editor index and copies third-party notices. `mix popcorn.dev` invokes this task through the `popcorn.cook` alias on startup and when sources change. Run the full build after changing the logo, asobi sources or [slider adapter](../assets/js/player/knobs.js) because Elixir also embeds those files.
 
@@ -64,7 +72,7 @@ The [playground hook](../assets/js/hooks/playground.js) connects the [editor](..
 
 ## Learn and API documentation
 
-`mix docs --warnings-as-errors` builds Learn and the API reference in `public/doc/`. The [Mix configuration](../mix.exs) selects the `docs` environment so the Popcorn development and production builds omit ExDoc and its dependencies. Use `mix docs --output dist/doc` when staging the playground in `dist/`. The docs use relative URLs and can also be served on their own. The [preview server](../scripts/preview.mjs) handles both `/doc` and `/doc/`.
+`mix docs --warnings-as-errors` builds Learn and the API reference in `public/doc/`. The [Mix configuration](../mix.exs) selects the `docs` environment so the Popcorn development and production builds omit ExDoc and its dependencies. Use `mix docs --output dist/doc` when staging the playground in `dist/`. The docs use relative URLs and can also be served on their own. The [preview server](../lib/mix/tasks/floret.preview.ex) handles both `/doc` and `/doc/`.
 
 Edit the five [Learn chapters](learn/) as Markdown. [`DocExamples.guides/0`](../lib/floret_web/playground/doc_examples.ex) sets the reading order for [ExDoc extras](https://hexdocs.pm/ex_doc/ExDoc.html#module-extras). Use one level-one heading for the title and level-two headings for the sidebar. ExDoc supplies previous and next links. Reference a function with a qualified name such as `Floret.in_fan/2`. Use the same `floret` fences as the API docs, including `import Floret` so readers can copy each sketch by itself. After editing a chapter, run `mix floret.build` and `mix docs --warnings-as-errors` to refresh both the playground links and the chapter.
 
@@ -125,6 +133,12 @@ Run these checks from the repository root after `mix setup`.
 mix format --check-formatted
 mix test --warnings-as-errors
 MIX_ENV=prod mix floret.build
+mix docs --warnings-as-errors
+```
+
+The Playwright browser tests also run in the GitHub Pages workflow. They require Node.js 20+ and Chrome.
+
+```sh
 npm ci
 npm test
 npm run test:docs
@@ -132,7 +146,7 @@ npm run test:docs
 
 The [Learn test](../test/learn.test.mjs) follows all five chapters, exercises the controls and runs the examples offline. The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, screen effects, sliders, pointer and keyboard input, synthesized sounds, track playback and mobile layout. It opens a sketch in the playground and checks each example link against the source in the latest playground build.
 
-The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different Chromium executable. It starts a [loopback preview server](../scripts/preview.mjs), checks the default flower against a reference reel, verifies canvas pixels and runs each example offline. It also checks keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections.
+Set `CHROME_BIN` to use a different Chromium executable. The browser tests use a [test server](../test/preview.mjs) to simulate different hosting paths and isolation headers. They check the default flower against a reference reel, verify canvas pixels and run each example offline. They also check keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections.
 
 See [Browser assets](#browser-assets) for the JavaScript and CSS watcher. `public/assets/`, `public/out/`, `public/playground/` and `public/doc/` are generated and ignored by Git.
 

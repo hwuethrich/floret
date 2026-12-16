@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { preview } from "../scripts/preview.mjs";
+import { preview } from "./preview.mjs";
 import { test } from "node:test";
 import { chromium } from "playwright-core";
 import { flower } from "./flower.mjs";

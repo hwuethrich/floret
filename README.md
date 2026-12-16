@@ -45,7 +45,7 @@ In the playground, open the filename dropdown above the editor, pick a sketch an
 
 ## Run locally
 
-Install the [pinned versions of Elixir and Erlang](.tool-versions), Git, Make, a C compiler and Node.js 20+.
+Install the [pinned versions of Elixir and Erlang](.tool-versions), Git, Make and a C compiler. On Linux, install `inotify-tools` for automatic rebuilds.
 
 ```sh
 mix local.hex --force
@@ -55,7 +55,7 @@ mix docs
 mix popcorn.dev
 ```
 
-Open the [homepage](http://127.0.0.1:4000/) or [playground](http://127.0.0.1:4000/playground). The app rebuilds when you edit a file. Refresh the browser to see your changes. See the [development guide](docs/development.md) for tests and [static deployment](docs/development.md#static-hosting).
+Open the [homepage](http://127.0.0.1:4000/) or [playground](http://127.0.0.1:4000/playground). Refresh the browser after a rebuild. Only the [browser tests](docs/development.md#build-and-test) need Node.js. See the [development guide](docs/development.md#static-hosting) for static deployment.
 
 ## Credits
 

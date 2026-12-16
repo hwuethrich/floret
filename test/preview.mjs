@@ -1,18 +1,18 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, resolve, sep } from "node:path";
+import { extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { once } from "node:events";
 
-const publicDir = fileURLToPath(new URL("../public/", import.meta.url));
+const root = fileURLToPath(new URL("../public/", import.meta.url));
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript",
   ".svg": "image/svg+xml", ".wasm": "application/wasm", ".json": "application/json", ".css": "text/css",
   ".mp3": "audio/mpeg", ".ico": "image/x-icon"
 };
 
-export async function preview(port = 0, { prefix = "/", isolation = true, dir = publicDir } = {}) {
-  const root = resolve(dir) + sep;
+// Simulate static hosts with or without a project prefix and isolation headers.
+export async function preview(port = 0, { prefix = "/", isolation = true } = {}) {
   const headers = isolation ? {
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Embedder-Policy": "require-corp"
@@ -40,9 +40,4 @@ export async function preview(port = 0, { prefix = "/", isolation = true, dir = 
   server.listen(port, "127.0.0.1");
   await once(server, "listening");
   return { server, url: `http://127.0.0.1:${server.address().port}${prefix}` };
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { url } = await preview(Number(process.argv[2] ?? 4000));
-  console.log(url);
 }
