@@ -56,7 +56,8 @@ defmodule Floret.MixProject do
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       "assets.build": ["compile", "floret.assets"],
       "assets.deploy": ["floret.assets --minify"],
-      # popcorn.dev runs popcorn.cook on startup and on each rebuild.
+      # Serve directory indexes with the same static server as the browser tests.
+      "popcorn.dev": ["cmd node scripts/dev.mjs"],
       "popcorn.cook": ["floret.build"]
     ]
   end

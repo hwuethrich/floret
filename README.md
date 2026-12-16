@@ -45,18 +45,17 @@ In the playground, open the filename dropdown above the editor, pick a sketch an
 
 ## Run locally
 
-Install the [pinned versions of Elixir and Erlang](.tool-versions), Git, Make and a C compiler. The local preview uses Node.js 20+.
+Install the [pinned versions of Elixir and Erlang](.tool-versions), Git, Make, a C compiler and Node.js 20+.
 
 ```sh
 mix local.hex --force
 mix local.rebar --force
 mix setup
-mix floret.build
 mix docs
-npm run preview
+mix popcorn.dev
 ```
 
-Open the [homepage](http://127.0.0.1:4000/) or [playground](http://127.0.0.1:4000/playground). See the [development guide](docs/development.md) for file watching, tests and [static deployment](docs/development.md#static-hosting).
+Open the [homepage](http://127.0.0.1:4000/) or [playground](http://127.0.0.1:4000/playground). The app rebuilds when you edit a file. Refresh the browser to see your changes. See the [development guide](docs/development.md) for tests and [static deployment](docs/development.md#static-hosting).
 
 ## Credits
 

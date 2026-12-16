@@ -80,8 +80,7 @@ export const Playground = {
         error.hidden = false;
         return;
       }
-      // Popcorn's dev server needs the explicit file for nested pages.
-      location.replace("playground/index.html" + location.search + location.hash);
+      location.reload();
     }, { signal: this.controls.signal });
 
     // Only built-in sketches may run automatically. Never execute a recovered draft.

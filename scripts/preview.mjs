@@ -1,17 +1,18 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, resolve } from "node:path";
+import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { once } from "node:events";
 
-const root = fileURLToPath(new URL("../public/", import.meta.url));
+const publicDir = fileURLToPath(new URL("../public/", import.meta.url));
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript",
   ".svg": "image/svg+xml", ".wasm": "application/wasm", ".json": "application/json", ".css": "text/css",
   ".mp3": "audio/mpeg", ".ico": "image/x-icon"
 };
 
-export async function preview(port = 0, { prefix = "/", isolation = true } = {}) {
+export async function preview(port = 0, { prefix = "/", isolation = true, dir = publicDir } = {}) {
+  const root = resolve(dir) + sep;
   const headers = isolation ? {
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Embedder-Policy": "require-corp"

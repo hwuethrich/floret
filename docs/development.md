@@ -15,7 +15,9 @@ The header and favicon use [`assets/images/mark.svg`](../assets/images/mark.svg)
 
 The root opens the interactive homepage. Use `/playground` for the editor or `/playground?example=garden` to edit the wildflowers. Phoenix patch links keep the current worker alive while you move between the homepage and the editor. **Learn** and **API docs** open in a separate tab so the current sketch stays intact.
 
-Run `npm run preview` to serve the build on port 4000. It uses only Node's built-in modules. For automatic Elixir rebuilds, run `mix popcorn.dev --port 4001` in another terminal. Install `inotify-tools` on Linux for file watching. Keep browsing on port 4000 since Popcorn's own server only resolves directory indexes at the root.
+Run `mix popcorn.dev` to build, serve and watch the app. Use `--port 4001` to choose a different port. Floret [aliases this task](../mix.exs) to a [development script](../scripts/dev.mjs) that runs `mix popcorn.cook` and serves the result with the same [static server](../scripts/preview.mjs) used by the browser tests. This gives `/playground` and `/doc/` directory indexes on direct visits and refreshes. Both scripts use only Node's built-in modules.
+
+Refresh the browser after a rebuild. Run `mix docs` separately to regenerate Learn and the API reference. To serve an existing build without watching files, use `npm run preview`.
 
 ## Browser assets
 
@@ -38,9 +40,9 @@ The [Tailwind entry file](../assets/css/app.css) defines colors, fonts and break
 
 Use the [icon component](../lib/floret_web/components/core_components.ex) with a literal name such as `<.icon name="tabler-book" class="size-5" />`. Append `-filled` for filled variants such as `tabler-player-play-filled`. Icons inherit the text color. Give icon-only buttons an accessible label. Mix fetches [Tabler Icons](https://tabler.io/icons) at build time, and Tailwind embeds the selected SVG masks in `app.css` so they work offline.
 
-The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup` installs the pinned compilers if needed. `mix assets.build` compiles the project and bundles the frontend. `mix assets.deploy` minifies both bundles. Run `mix assets.build --watch` in a second terminal to [watch both bundles](../lib/mix/tasks/floret.assets.ex) and refresh the browser after a rebuild.
+The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup` installs the pinned compilers if needed. `mix assets.build` compiles the project and bundles the frontend. `mix assets.deploy` minifies both bundles. For CSS and JavaScript work on an existing build, pair `npm run preview` with [`mix assets.build --watch`](../lib/mix/tasks/floret.assets.ex) to skip rebuilding the runtime.
 
-[`mix floret.build`](../lib/mix/tasks/floret.build.ex) builds the full site. It packages the Popcorn runtime, runs `assets.build` or (in production) `assets.deploy`, writes the editor index and copies third-party notices. `mix popcorn.dev` invokes this task through the `popcorn.cook` alias on startup and on every Elixir rebuild. Run the full build after changing the logo, asobi sources or [slider adapter](../assets/js/player/knobs.js) because Elixir also embeds those files.
+[`mix floret.build`](../lib/mix/tasks/floret.build.ex) packages the Popcorn runtime, runs `assets.build` or (in production) `assets.deploy`, writes the editor index and copies third-party notices. `mix popcorn.dev` invokes this task through the `popcorn.cook` alias on startup and when sources change. Run the full build after changing the logo, asobi sources or [slider adapter](../assets/js/player/knobs.js) because Elixir also embeds those files.
 
 To stage a build elsewhere, use `MIX_ENV=prod mix floret.build --out-dir dist/out`. Popcorn replaces `dist/out/`, both compilers write to `dist/assets/` and the build generates `dist/playground/index.html`. Copy `public/index.html`, `public/favicon.ico`, `public/isolation.js` and `public/_headers` into `dist/` before serving it.
 
