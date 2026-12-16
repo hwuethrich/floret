@@ -6,7 +6,7 @@ Floret takes its inspiration and its animation player from [Asobi](https://githu
 
 [![Floret running Phyllotaxis. Elixir arranges 400 glowing dots in a spiral.](docs/playground.png)](priv/examples/showcase/phyllotaxis.exs)
 
-[Run locally](#run-locally) · [Browse examples](priv/examples) · [API reference](#api-reference) · [Development and testing](docs/development.md) · [Credits](#credits)
+[Open Floret](https://floret.5px.ch/) · [Run locally](#run-locally) · [Browse examples](priv/examples) · [API reference](https://floret.5px.ch/doc/) · [Development and testing](docs/development.md) · [Credits](#credits)
 
 ## Run locally
 
@@ -100,6 +100,10 @@ In the [microphone example](http://127.0.0.1:4000/doc/Floret.html#mic/1), choose
 
 ## Publish a static page
 
+The [Pages workflow](.github/workflows/pages.yml) builds and publishes the playground and API reference together on each push to `main`. On GitHub Pages, the first visit to the playground reloads once to enable shared memory for Popcorn. See [static hosting](docs/development.md#static-hosting) for the domain setup.
+
+To build and preview the same site locally, run
+
 ```sh
 MIX_ENV=prod mix floret.build
 mix docs --warnings-as-errors
@@ -108,7 +112,7 @@ npm run preview -- 4002
 
 The first command builds the playground and minifies its assets. The second builds the reference in a separate Mix environment. The optional last command previews the [playground](http://127.0.0.1:4002/) and [API reference](http://127.0.0.1:4002/doc/) using Node 20+ with no npm dependencies. You can also use `python3 scripts/serve.py 4002`.
 
-Publish **all of [`public/`](public/)**, including the generated `assets/`, `out/` and `doc/` directories. Serve `/doc/` from `doc/index.html` and redirect `/doc` to `/doc/` to preserve relative asset URLs. Use HTTPS or localhost and set the response headers in [`public/_headers`](public/_headers). Opening `index.html` via `file://` won't work. There is no Phoenix server, database or WebSocket to deploy. See the [deployment checks](docs/development.md#static-hosting) for MIME types, isolation and troubleshooting.
+Publish **all of [`public/`](public/)**, including the generated `assets/`, `out/` and `doc/` directories. Serve `/doc/` from `doc/index.html` and redirect `/doc` to `/doc/` to preserve relative asset URLs. Use HTTPS or localhost and set the response headers in [`public/_headers`](public/_headers) where supported. Opening `index.html` via `file://` won't work. There is no Phoenix server, database or WebSocket to deploy. See the [deployment checks](docs/development.md#static-hosting) for MIME types, isolation and troubleshooting.
 
 ## Credits
 

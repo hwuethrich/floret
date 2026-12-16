@@ -37,10 +37,20 @@ const Navigation = {
   }
 };
 
-function boot() {
-  if (!window.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
-    throw new Error("Use localhost or HTTPS with COOP: same-origin and COEP: require-corp.");
+async function boot() {
+  if (!window.crossOriginIsolated) {
+    // Hosts with COOP and COEP skip this. On GitHub Pages the first visit
+    // needs one new navigation through the worker to isolate the document.
+    const workers = navigator.serviceWorker;
+    if (!workers || workers.controller) {
+      throw new Error("Use HTTPS or localhost and allow service workers, or serve COOP and COEP headers.");
+    }
+    await workers.register(new URL("../isolation.js", import.meta.url));
+    await workers.ready;
+    location.reload();
+    return;
   }
+  if (typeof SharedArrayBuffer === "undefined") throw new Error("This browser needs SharedArrayBuffer support.");
   // LocalLiveView routes this page's channels to Popcorn inside the worker.
   const hooks = { Playground, SketchControls, Navigation, CodeExample, InputPreview, Bloom, Garden, Snippet, MotionPreview };
   const live = new LiveSocket("/live", Socket, { hooks });
@@ -52,12 +62,11 @@ function boot() {
 
 const startup = document.querySelector("#startup");
 const help = "Check the Popcorn files and isolation headers, then reload the page.";
-try {
-  boot();
+boot().then(() => {
   // LLV boots asynchronously and reports worker startup failures to the console.
   setTimeout(() => {
     if (startup.isConnected) startup.textContent = "Still starting Floret. " + help;
   }, 15000);
-} catch (error) {
+}).catch(error => {
   startup.textContent = "Could not start Floret. " + error.message + " " + help;
-}
+});

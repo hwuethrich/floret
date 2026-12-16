@@ -45,7 +45,7 @@ The [Mix aliases](../mix.exs) follow Phoenix's asset workflow. `mix assets.setup
 
 [`mix floret.build`](../lib/mix/tasks/floret.build.ex) builds the full site. It packages the Popcorn runtime, runs `assets.build` or (in production) `assets.deploy`, writes the editor index and copies third-party notices. `mix popcorn.dev` invokes this task through the `popcorn.cook` alias on startup and on every Elixir rebuild. Run the full build after changing the logo, Asobi sources or [slider adapter](../assets/js/player/knobs.js) because Elixir also embeds those files.
 
-To stage a build elsewhere, use `MIX_ENV=prod mix floret.build --out-dir dist/out`. Popcorn replaces `dist/out/`, and both compilers write to `dist/assets/`. Copy `public/index.html` and `public/_headers` into `dist/` before serving it.
+To stage a build elsewhere, use `MIX_ENV=prod mix floret.build --out-dir dist/out`. Popcorn replaces `dist/out/`, and both compilers write to `dist/assets/`. Copy `public/index.html`, `public/isolation.js` and `public/_headers` into `dist/` before serving it.
 
 ## From a sketch to a canvas
 
@@ -140,12 +140,16 @@ The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different 
 
 ## Static hosting
 
-Serve the contents of `public/` together, including `assets/` and `out/`. Asset URLs are relative. Use HTTPS or a loopback address. Configure `.wasm` as `application/wasm` and `.mjs` as JavaScript. For a host that supports [`_headers`](../public/_headers), the file is included. Otherwise configure these response headers for the site.
+The [GitHub Pages workflow](../.github/workflows/pages.yml) deploys `public/` after checking the production build in Chrome. Select **GitHub Actions** as the publishing source in **Settings → Pages**. Set the custom domain to `floret.5px.ch` there, point the `floret` DNS CNAME at `hwuethrich.github.io`, then enable **Enforce HTTPS** once GitHub issues the certificate. Custom workflows use the Pages setting for the domain.
+
+Serve the contents of `public/` together, including `assets/` and `out/`. Asset URLs are relative. Use HTTPS or a loopback address. Configure `.wasm` as `application/wasm` and `.mjs` as JavaScript. Where possible, serve the response headers in [`_headers`](../public/_headers) to enable shared memory immediately.
 
 ```http
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
+
+On GitHub Pages the app registers [`isolation.js`](../public/isolation.js) next to the HTML entry point and reloads once. This service worker adds the headers to the app document and its workers. It leaves the reference and asset requests alone and stores no files. Browsers that block service workers need a host with the headers. [The Pages test](../test/pages.test.mjs) covers first and subsequent visits at a project subpath without headers.
 
 If startup stalls, check that `window.crossOriginIsolated` is true and `SharedArrayBuffer` is available. In the network inspector, verify the worker, `assets/app.js`, `out/index.mjs` and `out/otp/manifest.json` load with the correct content types. A host that serves `index.html` for missing assets can mask a broken upload.
 
@@ -153,7 +157,7 @@ If startup stalls, check that `window.crossOriginIsolated` is true and `SharedAr
 
 - Errors keep the last successful drawing. A five-second timeout stops the evaluation task. Processes started by a sketch can outlive it.
 - **Reset runtime** temporarily stores the editor and draft in the tab’s session storage, reloads the page, then restores and clears the saved copy. Restored code waits for **Run**. If storage is disabled, copy your changes before reloading.
-- Built-in examples work offline after startup. There is no service worker, so reloads, resets and new external assets still require access to their source.
+- Built-in examples work offline after startup. Reloads, resets and new external assets still require access to their source.
 - For a future Tauri app, verify isolation, shared memory and worker loading in each target webview. Keep privileged native commands inaccessible to sketches.
 
 ## Upstream sources and notices

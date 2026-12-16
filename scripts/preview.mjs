@@ -11,18 +11,23 @@ const types = {
   ".mp3": "audio/mpeg"
 };
 
-export async function preview(port = 0) {
+export async function preview(port = 0, { prefix = "/", isolation = true } = {}) {
+  const headers = isolation ? {
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Embedder-Policy": "require-corp"
+  } : {};
   const server = createServer(async (req, res) => {
-    const path = new URL(req.url, "http://localhost").pathname;
-    if (path === "/doc") return res.writeHead(301, { Location: "/doc/" }).end();
+    const { pathname } = new URL(req.url, "http://localhost");
+    if (!pathname.startsWith(prefix)) return res.writeHead(404).end();
+    const path = "/" + pathname.slice(prefix.length);
+    if (path === "/doc") return res.writeHead(301, { Location: prefix + "doc/" }).end();
     const file = resolve(root, "." + path + (path.endsWith("/") ? "index.html" : ""));
     if (!file.startsWith(root) || req.method !== "GET") return res.writeHead(403).end();
     try {
       const data = await readFile(file);
       res.writeHead(200, {
         "Content-Type": types[extname(file)] ?? "application/octet-stream",
-        "Cross-Origin-Opener-Policy": "same-origin",
-        "Cross-Origin-Embedder-Policy": "require-corp",
+        ...headers,
         "Cache-Control": "no-cache"
       }).end(data);
     } catch {
@@ -31,7 +36,7 @@ export async function preview(port = 0) {
   });
   server.listen(port, "127.0.0.1");
   await once(server, "listening");
-  return { server, url: `http://127.0.0.1:${server.address().port}/` };
+  return { server, url: `http://127.0.0.1:${server.address().port}${prefix}` };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
