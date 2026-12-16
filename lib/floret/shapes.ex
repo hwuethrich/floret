@@ -163,8 +163,8 @@ defmodule Floret.Shapes do
     )
   end
 
-  def drop(height) do
-    # Two quarter-circle curves form the rounded base of the drop.
+  def droplet(height) do
+    # Two quarter-circle curves form the rounded base of the droplet.
     unit = positive!(height, "Height") / 86
     point = fn x, y -> {x * unit, y * unit} end
     tip = point.(8, -43)

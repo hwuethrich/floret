@@ -17,7 +17,7 @@ faces = [
   {circle(31), :coral, 2},
   {polygon(6, 33), :gold, 1},
   {square(54), :turquoise, 2},
-  {drop(63), :orchid, 1},
+  {droplet(63), :orchid, 1},
   {ellipse(34, 26), :yellowgreen, 2},
   {circle(30), :skyblue, 1}
 ]

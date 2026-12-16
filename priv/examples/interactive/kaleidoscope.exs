@@ -8,7 +8,7 @@ tint = slider(:tint)
 [
   ellipse(19, 46) |> colored(:hotpink) |> move(14, -53),
   ring(23, 9) |> colored(:gold) |> move(19, -45),
-  drop(38) |> shift_color([:turquoise, :orchid]) |> by(tint) |> move(6, -66),
+  droplet(38) |> shift_color([:turquoise, :orchid]) |> by(tint) |> move(6, -66),
   star(5, 17) |> colored(:lemonchiffon) |> move(4, -23)
 ]
 |> sway(by: 28)

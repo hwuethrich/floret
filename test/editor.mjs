@@ -24,6 +24,12 @@ export async function checkEditor(page) {
   await page.mouse.move(0, 0);
 
   await source.fill(header);
+  await type("dro");
+  assert.match(await docs.innerText(), /Floret\.droplet\(height.*20\)/);
+  await source.press("Tab");
+  assert.equal(await source.inputValue(), header + "droplet()");
+
+  await source.fill(header);
   await type("cir");
   assert.match(await selected.innerText(), /^circle/);
   assert.match(await docs.innerText(), /Floret\.circle\(radius.*10\)/);

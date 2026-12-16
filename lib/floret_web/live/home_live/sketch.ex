@@ -6,7 +6,7 @@ defmodule FloretWeb.HomeLive.Sketch do
 
   import Floret
 
-  @shapes [:drop, :heart, :triangle, :square]
+  @shapes [:droplet, :heart, :triangle, :square]
   @gradients [
     [:lavender, :blueviolet],
     [:gold, :crimson],

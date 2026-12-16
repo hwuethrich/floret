@@ -113,7 +113,7 @@ Mix tracks each example as an external resource and embeds its source as text. F
 
 ## Build and test
 
-Run `mix format` to apply Styler to the application and tests. Phoenix's HTML formatter handles HEEx templates. The playground sketches use [Elixir's standard formatter](../priv/examples/.formatter.exs) so shape constructors keep their arguments, as in `drop(86) |> colored(:violet)`. Start data pipelines with the input, as in `corners |> path(closed: true) |> colored(:gold)`. The Learn browser test runs each Markdown example in the playground.
+Run `mix format` to apply Styler to the application and tests. Phoenix's HTML formatter handles HEEx templates. The playground sketches use [Elixir's standard formatter](../priv/examples/.formatter.exs) so shape constructors keep their arguments, as in `droplet(86) |> colored(:violet)`. Start data pipelines with the input, as in `corners |> path(closed: true) |> colored(:gold)`. The Learn browser test runs each Markdown example in the playground.
 
 Run these checks from the repository root after `mix setup`.
 

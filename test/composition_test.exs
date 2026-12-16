@@ -18,12 +18,12 @@ defmodule Floret.CompositionTest do
   defp reel(pic), do: Asobi.to_reel(pic)
   defp centers(pic), do: Enum.map(pic, &Geometry.center(bounds(&1)))
 
-  test "drops scale from their center and support a radial highlight with explicit stops" do
-    assert bounds(drop(86)) == {-28, -43, 56, 86}
-    assert height(drop()) == 20
-    assert_raise ArgumentError, fn -> drop(-1) end
+  test "droplets scale from their center and support a radial highlight with explicit stops" do
+    assert bounds(droplet(86)) == {-28, -43, 56, 86}
+    assert height(droplet()) == 20
+    assert_raise ArgumentError, fn -> droplet(-1) end
 
-    pic = 43 |> drop() |> colored([:white, :red, :blue], around: {-5, 3, 22})
+    pic = colored(droplet(43), [:white, :red, :blue], around: {-5, 3, 22})
     assert width(pic) == 28
     assert [["radial", -5, 3, 22, stops]] = reel(pic)["gradients"]
     assert length(stops) == 3

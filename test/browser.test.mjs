@@ -474,7 +474,7 @@ ellipse(12, 38)
   await sketch(`
     petals = slider(:petals, 3..16, default: 6)
     rpm = slider(:speed, 1..15, default: 5)
-    drop(86)
+    droplet(86)
     |> move(down: 51)
     |> repeat(value(petals))
     |> in_fan()

@@ -80,7 +80,7 @@ defmodule Floret.EvaluatorTest do
     petals = slider(:petals, 3..16, default: 6)
     speed = slider(:speed, 1..20, default: 12)
 
-    drop(86)
+    droplet(86)
     |> move(down: 51)
     |> repeat(value(petals))
     |> in_fan()

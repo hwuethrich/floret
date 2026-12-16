@@ -254,18 +254,18 @@ defmodule Floret do
 
   @doc group: "Shapes"
   @doc """
-  Draw an upright drop of the given height with a curved tip and a round base.
+  Draw an upright droplet of the given height with a curved tip and a round base.
 
   ```floret
-  # A drop with a rounded highlight
-  drop(86)
+  # A droplet with a rounded highlight
+  droplet(86)
   |> colored(
     [:white, :orchid, :indigo],
     around: {-8, 4, 42}
   )
   ```
   """
-  defdelegate drop(height \\ 20), to: Shapes
+  defdelegate droplet(height \\ 20), to: Shapes
 
   @doc group: "Shapes"
   @doc """
@@ -509,8 +509,8 @@ defmodule Floret do
   the radius. Compare with `in_fan/2`, which preserves existing offsets.
 
   ```floret
-  # Eight drops facing outwards
-  drop(18)
+  # Eight droplets facing outwards
+  droplet(18)
   |> repeat(8)
   |> in_ring(radius: 30, facing_out: true)
   |> colored([:cyan, :slateblue])
@@ -749,7 +749,7 @@ defmodule Floret do
 
   Use `from:` and `to:` or pass up to 16 evenly spaced colors with
   `angle:` for a linear gradient. For a radial highlight, use
-  `around: true` or `around: {x, y, radius}` as in `drop/1`.
+  `around: true` or `around: {x, y, radius}` as in `droplet/1`.
   Color before repeating for separate gradients, or after layout
   for a single gradient across the whole composition.
 
@@ -1301,7 +1301,7 @@ defmodule Floret do
   # A flower with six petals by default
   petals = slider(:petals, 3..16, default: 6)
 
-  drop(32)
+  droplet(32)
   |> move(up: 20)
   |> repeat(value(petals))
   |> in_fan()

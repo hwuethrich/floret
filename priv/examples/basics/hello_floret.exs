@@ -1,6 +1,6 @@
 import Floret
 
-# Try replacing heart(72) with drop(72).
+# Try replacing heart(72) with droplet(72).
 petals =
   heart(72)
   |> move(up: 48)
