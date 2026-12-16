@@ -8,12 +8,12 @@ The drawing API and evaluator live in [`lib/floret/`](../lib/floret). The browse
 
 - [`AppLive`](../lib/floret_web/live/app_live.ex) is the main LocalLiveView mounted by [`index.html`](../public/index.html). Its `handle_params/3` callback uses [`FloretWeb.Router`](../lib/floret_web/router.ex) to select the page. Each page mounts on first visit and stays mounted so navigation preserves the draft, canvas and player.
 - [`HomeLive`](../lib/floret_web/live/home_live.ex) renders the flower, list and garden. [`HomeLive.Sketch`](../lib/floret_web/live/home_live/sketch.ex) constructs the two editable pictures and their source from bounded choices. The [homepage hooks](../assets/js/hooks/home.js) send discrete number changes to LiveView, keep the flower’s rotation continuous and draw the [wildflowers](../priv/examples/basics/garden.exs). Each frame, the garden renders a row of flowers into one offscreen canvas. Clicking plants another copy of a flower from the row. Planting and wind run locally, with up to twelve flowers on screen.
-- [`Gallery`](../lib/floret_web/gallery.ex) supplies the three animated previews. A link such as `?page=playground&example=lace` opens a bundled example. The editor accepts named examples, existing logo bookmarks and validated numeric choices. It never evaluates code from the URL.
+- [`Gallery`](../lib/floret_web/gallery.ex) supplies the three animated previews. A link such as `?page=playground&example=lace` opens a bundled example. The editor accepts featured examples, documentation example IDs and validated numeric choices. It never evaluates code from the URL.
 - [`Layouts`](../lib/floret_web/components/layouts.ex) provides the shared header and navigation in `app/1` and the LocalLiveView mount points in `local_page/1`. [Core components](../lib/floret_web/components/core_components.ex) provide the icons. [Playground components](../lib/floret_web/components/playground_components.ex) render the examples menu, editor and preview.
 
 The header and favicon use [`assets/images/mark.svg`](../assets/images/mark.svg), a still of the opening flower. To refresh the mark after changing the default sketch, run `File.write!("assets/images/mark.svg", Floret.to_svg(FloretWeb.HomeLive.Sketch.flower().scene))` in `iex -S mix`. Export the same mark to [`public/favicon.ico`](../public/favicon.ico) at 16, 32 and 64 pixels for browsers that request it during the ExDoc redirect.
 
-The root opens the interactive homepage. Use `?page=playground` for the editor or `?page=playground&example=garden` to edit the wildflowers. Bookmarks to the original drop walkthrough still work. Phoenix patch links keep the current worker alive while you move between the homepage and the editor. **Learn** and **API docs** open in a separate tab so the current sketch stays intact. [App startup](../assets/js/app.js) redirects old `?page=guide&topic=…` bookmarks to the corresponding ExDoc chapter before starting Popcorn.
+The root opens the interactive homepage. Use `?page=playground` for the editor or `?page=playground&example=garden` to edit the wildflowers. Phoenix patch links keep the current worker alive while you move between the homepage and the editor. **Learn** and **API docs** open in a separate tab so the current sketch stays intact.
 
 ## Browser assets
 
@@ -107,7 +107,7 @@ The build task calls [`FloretWeb.Playground.FunctionIndex`](../lib/floret_web/pl
 2. Register its filename stem and menu label in [`FloretWeb.Playground.Examples`](../lib/floret_web/playground/examples.ex). Keep IDs unique across both sections. The first entry is the startup sketch and runs automatically, so keep it small and self-contained.
 3. Run `mix format` and the checks below. Include attribution for any adapted artwork.
 
-Mix tracks each example as an external resource and embeds its source as text. For the homepage, `Gallery` evaluates the garden and the three featured sketches at compile time. It embeds their animation reels and generates an offline ZIP from the bundled example sources, the editable flower and list, the jellyfish example in [Drawing with data](learn/drawing-with-data.md) and the Asobi license. The motion hook schedules frames only for previews visible on screen. The menu and gallery work offline after startup. [`config/config.exs`](../config/config.exs) excludes the original files from the runtime package to avoid a second copy.
+Mix tracks each example as an external resource and embeds its source as text. For the homepage, `Gallery` evaluates the garden and the three featured sketches at compile time. It embeds their animation reels and generates an offline ZIP from the bundled example sources, the editable flower and list, and the Asobi license. The motion hook schedules frames only for previews visible on screen. The menu and gallery work offline after startup. [`config/config.exs`](../config/config.exs) excludes the original files from the runtime package to avoid a second copy.
 
 ## Build and test
 
@@ -124,7 +124,7 @@ npm test
 npm run test:docs
 ```
 
-The [Learn test](../test/learn.test.mjs) follows all five chapters, exercises the controls, checks old bookmarks and runs the examples offline. The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, screen effects, sliders, pointer and keyboard input, synthesized sounds, track playback and mobile layout. It opens a sketch in the playground and checks each example link against the source in the latest playground build.
+The [Learn test](../test/learn.test.mjs) follows all five chapters, exercises the controls and runs the examples offline. The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, screen effects, sliders, pointer and keyboard input, synthesized sounds, track playback and mobile layout. It opens a sketch in the playground and checks each example link against the source in the latest playground build.
 
 The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different Chromium executable. It starts a [loopback preview server](../scripts/preview.mjs), checks the default flower against a reference reel, verifies canvas pixels and runs each example offline. It also checks keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections.
 

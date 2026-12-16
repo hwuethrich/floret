@@ -12,8 +12,7 @@ defmodule FloretWeb.AppLive do
     page = Router.page(params)
 
     # Keep the selected sketch on the homepage so Back preserves any edits.
-    playground =
-      if page == :playground, do: Map.take(params, ~w(logo example demo values)), else: socket.assigns.playground
+    playground = if page == :playground, do: Map.take(params, ~w(example demo values)), else: socket.assigns.playground
 
     socket =
       socket

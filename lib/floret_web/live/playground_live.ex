@@ -7,7 +7,6 @@ defmodule FloretWeb.PlaygroundLive do
   alias Floret.Evaluator
   alias FloretWeb.Gallery
   alias FloretWeb.HomeLive.Sketch
-  alias FloretWeb.Logo
   alias FloretWeb.Playground.Examples
 
   @impl true
@@ -27,7 +26,7 @@ defmodule FloretWeb.PlaygroundLive do
 
   @impl true
   def update(params, socket) do
-    source = Sketch.source(params) || Logo.source(params["logo"]) || Gallery.source(params["example"])
+    source = Sketch.source(params) || Gallery.source(params["example"])
 
     cond do
       !socket.assigns[:initialized] ->

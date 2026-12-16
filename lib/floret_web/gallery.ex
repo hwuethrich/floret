@@ -5,7 +5,6 @@ defmodule FloretWeb.Gallery do
   """
 
   alias FloretWeb.HomeLive.Sketch
-  alias FloretWeb.Playground.DocExamples
   alias FloretWeb.Playground.Examples
 
   @featured [:lace, :type_rings, :tunnel]
@@ -34,17 +33,6 @@ defmodule FloretWeb.Gallery do
     reel: JSON.encode!(Floret.Asobi.to_reel(%{garden | background: Floret.Color.parse(:transparent)}))
   }
 
-  # Keep the original download and ?example=jellyfish bookmark in sync with Learn.
-  @data_chapter "docs/learn/drawing-with-data.md"
-  @external_resource @data_chapter
-  [jellyfish] =
-    @data_chapter
-    |> File.read!()
-    |> DocExamples.scripts()
-    |> Enum.filter(&String.contains?(&1, "defmodule Jelly do"))
-
-  @jellyfish jellyfish
-
   # Build the download on the host so it also works offline. Only include
   # public sketches, never editor contents or the visitor's current draft.
   @license Path.expand("../../assets/vendor/asobi/LICENSE", __DIR__)
@@ -67,8 +55,7 @@ defmodule FloretWeb.Gallery do
         {~c"README.txt", credits},
         {~c"ASOBI-LICENSE", File.read!(@license)},
         {~c"home/flower.exs", Sketch.flower().source <> "\n"},
-        {~c"home/list.exs", Sketch.numbers().source <> "\n"},
-        {~c"home/jellyfish.exs", @jellyfish <> "\n"} | files
+        {~c"home/list.exs", Sketch.numbers().source <> "\n"} | files
       ],
       [:memory]
     )
@@ -77,6 +64,5 @@ defmodule FloretWeb.Gallery do
   def archive, do: @archive
   def sketches, do: @sketches
   def garden, do: @garden
-  def source("jellyfish"), do: @jellyfish
   def source(id), do: Map.get(@sources, id)
 end

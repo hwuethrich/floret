@@ -128,14 +128,5 @@ test("Learn keeps the draft open and serves five interactive ExDoc chapters", { 
       window.renders > before || document.querySelector("#error").textContent, count);
     assert.equal(await sketch.textContent("#error"), "", code);
   }
-  await context.setOffline(false);
-
-  for (const [topic, dest] of [["data", "drawing-with-data"], ["inputs", "interaction"],
-    ["noise", "patterns#draw-a-landscape-from-points"], ["unknown", "your-first-flower"]]) {
-    const [chapter, anchor] = dest.split("#");
-    await page.goto(url + "?page=guide&topic=" + topic);
-    await page.waitForURL(url + "doc/" + chapter + ".html" + (anchor ? "#" + anchor : ""));
-    if (anchor) await page.locator("#" + anchor).waitFor();
-  }
   assert.deepEqual(errors, []);
 });

@@ -35,30 +35,7 @@ const Navigation = {
   }
 };
 
-// Preserve old in-app guide bookmarks, including sites served under a prefix.
-function learnChapter(topic) {
-  switch (topic) {
-    case "data": return "drawing-with-data.html";
-    case "inputs": return "interaction.html";
-    case "motion": return "motion.html";
-    case "layout":
-    case "patterns": return "patterns.html";
-    case "paths":
-    case "noise": return "patterns.html#draw-a-landscape-from-points";
-    case "masks": return "drawing-with-data.html#teach-draw-about-a-jellyfish";
-    case "export":
-    case "editor": return "your-first-flower.html#edit-and-save";
-    default: return "your-first-flower.html";
-  }
-}
-
 async function boot() {
-  const params = new URLSearchParams(location.search);
-  if (params.get("page") === "guide") {
-    location.replace("doc/" + learnChapter(params.get("topic")));
-    return;
-  }
-
   if (!window.crossOriginIsolated) {
     // Hosts with COOP and COEP skip this. On GitHub Pages the first visit
     // needs one new navigation through the worker to isolate the document.

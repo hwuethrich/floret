@@ -46,7 +46,7 @@ defmodule FloretWeb.HomeLiveTest do
     assert contents[~c"ASOBI-LICENSE"] =~ "Hayato1031"
     assert String.trim_trailing(contents[~c"home/flower.exs"]) == Sketch.flower().source
     assert String.trim_trailing(contents[~c"basics/garden.exs"]) == Gallery.source("garden")
-    assert String.trim_trailing(contents[~c"home/jellyfish.exs"]) == Gallery.source("jellyfish")
+    assert String.trim_trailing(contents[~c"home/list.exs"]) == Sketch.numbers().source
     assert String.trim_trailing(contents[~c"showcase/lace.exs"]) == Gallery.source("lace")
   end
 
