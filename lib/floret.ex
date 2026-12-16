@@ -1822,8 +1822,9 @@ defmodule Floret do
   Loop an audio track. Pass a path under `assets/` or an audio data URI and optional `volume:` from 0 to 1.
 
   Choose **Play loop** to start the four-second sample. In the
-  playground, click the preview to start audio. The same track ships
-  with both pages. For a standalone HTML export, use an audio data URI.
+  playground, click the preview to start audio. Try replacing the path
+  with `"assets/afterglow.mp3"` for a 90-second electronic track at 128 BPM.
+  For a standalone HTML export, use an audio data URI.
 
   ```floret
   # The petals grow with the volume

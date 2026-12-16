@@ -32,14 +32,14 @@ petal(32, 14)
 
 `repeat(8)` returns a list of eight petals. `in_fan()` arranges them around a common center, and `spin(every: 8)` turns the flower once every eight seconds. Change the period to `every: 2` to speed it up, or append `|> save("flower.html")` to download the animation.
 
-## Explore the 20 sketches
+## Explore the 24 sketches
 
-Open **Examples** in the playground, pick a sketch and press **Run**. Each group has five sketches.
+Open **Examples** in the playground, pick a sketch and press **Run**. Each group has six sketches.
 
-- **Getting started** — Make the letters of your name jump in [Boing!](https://floret.5px.ch/?page=playground&example=boing).
-- **Generative art** — Move the sun in [Alpine dusk](https://floret.5px.ch/?page=playground&example=alpine_dusk) or download [Truchet tiles](https://floret.5px.ch/?page=playground&example=truchet_tiles) as an SVG.
-- **Play with it** — Tap the pads in [Pocket drums](https://floret.5px.ch/?page=playground&example=pocket_drums) or play them with A, S, D and F.
-- **Going further** — Try rule 30 in [Cellular automata](https://floret.5px.ch/?page=playground&example=cellular_automata) or tap [Disco garden](https://floret.5px.ch/?page=playground&example=disco_garden) to start the music.
+- **Getting started** — Combine two rotations in [Comet tails](https://floret.5px.ch/?page=playground&example=comet_tails).
+- **Generative art** — Change the frequency in [Chladni plates](https://floret.5px.ch/?page=playground&example=chladni_plates) to rearrange thousands of grains.
+- **Play with it** — Tap a bead in [Glass harp](https://floret.5px.ch/?page=playground&example=glass_harp), then sweep across the strings.
+- **Going further** — Tap [Afterglow](https://floret.5px.ch/?page=playground&example=afterglow) to start the [original track](assets/audio/afterglow.mp3). Change the ribbon pattern and light trails as the music plays.
 
 **Run only code you trust.** Sketches can call JavaScript in the page. Save your work before reloading.
 

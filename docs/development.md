@@ -22,7 +22,7 @@ Edit the sources in [`assets/`](../assets/). [Tailwind CSS and esbuild](../confi
 | Source directory | Contents |
 | --- | --- |
 | [`css/app.css`](../assets/css/app.css) | Tailwind theme, source paths, base defaults, shared utilities and variants |
-| [`audio/`](../assets/audio/) | The original four-second sample loop for `play/3` |
+| [`audio/`](../assets/audio/) | The four-second groove and the 90-second Afterglow track for `play/3` |
 | [`images/`](../assets/images/) | The flower mark embedded by `FloretWeb.Layouts` |
 | [`js/hooks/`](../assets/js/hooks/) | LiveView hooks for the homepage, playground, examples and controls |
 | [`js/editor/`](../assets/js/editor/) | Editor state, highlighting, completions and function help |
@@ -91,7 +91,9 @@ ExDoc swaps the main content when you follow chapter or module links. The docs b
 
 Keyboard previews generate one button per key in the compiled scene. Learn and the reference share [keyboard handling](../assets/js/player/keyboard.js). Shortcuts work while the picture or a key button has focus. The player uses a fraction for `key/1` and `toggle/1`, and elapsed seconds for `when_pressed/3`. Triggered loops stop off screen.
 
-Click, hover and music examples use the playground’s asobi player. Use `play("assets/groove.mp3")` to attach the bundled track. The playground bundles the loop as a data URL for offline playback. Stop music and Stop mic release the audio when pressed. Returning home or running another sketch does the same. The reference loads the track when you choose **Play loop** and stops it when you scroll away or hide the tab.
+Click, hover and music examples use the playground’s asobi player. The short loop in `play("assets/groove.mp3")` ships inside the JavaScript bundle. The playground preloads [Afterglow](../assets/audio/afterglow.mp3) separately when you first open the editor. Once the download finishes, `play("assets/afterglow.mp3")` works offline in that tab. The homepage alone never fetches it.
+
+[Afterglow](../priv/examples/advanced/afterglow.exs) pairs 48 bars of original synthesized music at 128 BPM with a 64-band spectrum. The Lobes slider rebuilds the paths in Elixir. The player keeps the track running and applies Echoes directly in WebGL. **Stop music** and **Stop mic** release the audio. Returning home or running another sketch does the same. The reference loads its sample when you choose **Play loop** and stops it when you scroll away or hide the tab.
 
 The [microphone preview](../assets/js/player/microphone.js) requests access only after **Use microphone**. It owns the stream so it can release the tracks immediately on stop, scroll or tab change. It uses the pinned player's `_internals.analysis` for the same frequency response as the playground. Check that interface when updating asobi. The browser test feeds the preview synthetic tones without using a physical microphone.
 
@@ -107,7 +109,7 @@ The build task calls [`FloretWeb.Playground.FunctionIndex`](../lib/floret_web/pl
 2. Register its filename stem and menu label in [`FloretWeb.Playground.Examples`](../lib/floret_web/playground/examples.ex). Keep IDs unique across sections. The first entry is the startup sketch and runs automatically, so keep it small and self-contained.
 3. Run `mix format` and the checks below. Include attribution for any adapted artwork.
 
-Mix tracks each example as an external resource and embeds its source as text. For the homepage, `Gallery` evaluates the garden and the three featured sketches at compile time. Each featured sketch returns a widescreen scene (16∶9). The homepage plays the animation without a soundtrack. The example ZIP includes all 20 sketches, the three homepage demos and the asobi license. The motion hook schedules frames only for previews visible on screen. The menu and gallery work offline after startup. [`config/config.exs`](../config/config.exs) excludes the original files from the runtime package to avoid a second copy.
+Mix tracks each example as an external resource and embeds its source as text. For the homepage, `Gallery` evaluates the garden and the three featured sketches at compile time. Each featured sketch returns a widescreen scene (16∶9). The homepage plays the animation without a soundtrack. The example ZIP includes all 24 sketches, the three homepage demos and the asobi license. The motion hook schedules frames only for previews visible on screen. The menu and gallery work offline after startup. [`config/config.exs`](../config/config.exs) excludes the original files from the runtime package to avoid a second copy.
 
 ## Build and test
 
@@ -165,7 +167,7 @@ Floret builds on the work of the Elixir and Erlang/OTP communities. Franciszek K
 
 | Source | What Floret uses |
 | --- | --- |
-| [asobi at `5e56244`](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/lib/asobi/web) | The renderer lives in [`assets/vendor/asobi/`](../assets/vendor/asobi). Floret adds `onAudioStart` and `stopAudio()` to `player.js` so the playground can release the microphone and music on navigation. Retain these hooks and the [MIT notice](../assets/vendor/asobi/LICENSE) when updating asobi. |
+| [asobi at `5e56244`](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/lib/asobi/web) | The renderer lives in [`assets/vendor/asobi/`](../assets/vendor/asobi). Floret adds `onAudioStart` and `stopAudio()` to `player.js` and resolves song URLs on the first tap for offline playback. In `paint.js`, simple trails use direct alpha compositing. Retain these changes and the [MIT notice](../assets/vendor/asobi/LICENSE) when updating asobi. |
 | [asobi colors](https://github.com/Hayato1031/asobi/blob/5e56244b51f1d242efc4e7007d73fcd65a5108d2/lib/asobi/color.rb) and [showcase](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase) | The [CSS names](../lib/floret/css_colors.txt) derive from the Ruby color table. [Fireworks](../priv/examples/advanced/fireworks.exs) adapts `hanabi.rb`. The [Sunflower](../priv/examples/patterns/sunflower.exs) and [Orrery](../priv/examples/advanced/orrery.exs) sketches build on asobi’s phyllotaxis and planetary orbit examples. |
 | [Popcorn](https://github.com/software-mansion/popcorn) and [LocalLiveView at `0e6a55d`](https://github.com/software-mansion/popcorn/tree/0e6a55d1fe38599f6769dc672cbf6a963450da81/local-live-view) | Popcorn 1.0.2 and a compatible LocalLiveView Git revision are pinned in [`mix.lock`](../mix.lock). See the [Apache license](../assets/vendor/POPCORN-LICENSE) and [LocalLiveView notice](../assets/vendor/LOCAL_LIVE_VIEW-NOTICE). |
 | [Phoenix](https://github.com/phoenixframework/phoenix) and [Phoenix LiveView](https://github.com/phoenixframework/phoenix_live_view) | The build includes their MIT notices in `out/licenses/phoenix-LICENSE.md` and `out/licenses/phoenix_live_view-LICENSE.md`. |
