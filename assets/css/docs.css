@@ -1,0 +1,74 @@
+.sidebar-projectImage img {
+  width: 42px;
+  height: 42px;
+}
+
+.floret-example {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: stretch;
+  margin: 1.25rem 0 1.75rem;
+  border: 1px solid #8884;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.content-inner .floret-example > pre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  min-width: 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.content-inner .floret-example > pre code {
+  display: block;
+  align-content: center;
+  border: none;
+  border-radius: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.floret-preview {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.7rem;
+  background: #070812;
+  padding: 1rem;
+  color: white;
+  font: 500 0.85rem system-ui, sans-serif;
+}
+
+.floret-preview :is(img, canvas) {
+  width: 100%;
+  height: 12rem;
+  object-fit: contain;
+  margin: 0;
+}
+
+.floret-preview button {
+  min-width: 5rem;
+  border: 1px solid #ffffff40;
+  border-radius: 2rem;
+  background: #282538;
+  color: white;
+  padding: 0.25rem 1rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.floret-preview button:hover {
+  background: #423965;
+}
+
+.floret-preview label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  accent-color: #ff7691;
+}

@@ -4,8 +4,51 @@ defprotocol Floret.Drawable do
 
   Implement this protocol for a struct to give it a default appearance.
   Lists and other enumerables draw each element using its own implementation.
+  Here the number of rays belongs to the data. The drawing code lives in
+  one implementation that works for both a single sun and a whole row.
+
+  ```floret
+  # Three suns with different numbers of rays
+  import Floret
+
+  defmodule Sun do
+    defstruct rays: 8
+  end
+
+  defimpl Floret.Drawable, for: Sun do
+    def draw(%Sun{rays: count}) do
+      rays =
+        rect(2, 5)
+        |> move(up: 12)
+        |> repeat(count)
+        |> in_fan()
+
+      [circle(7), rays]
+      |> group()
+      |> colored(:gold)
+    end
+  end
+
+  [%Sun{rays: 5}, %Sun{}, %Sun{rays: 12}]
+  |> draw()
+  ```
+
+  In a Mix project, put the struct and its implementation in a source
+  file and import `Floret` inside the implementation. The playground
+  also accepts a struct literal immediately after the module definition.
   """
   @fallback_to_any true
+  @doc """
+  Convert a value to a picture. Use `Floret.draw/1` to dispatch by type.
+
+  ```floret
+  # A disc, a digit and a word
+  [8, "8", :eight]
+  |> Floret.Drawable.draw()
+  |> colored([:coral, :gold, :turquoise])
+  |> show(margin: 6)
+  ```
+  """
   @spec draw(t()) :: Floret.Picture.t()
   def draw(value)
 end

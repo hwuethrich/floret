@@ -1,6 +1,6 @@
 # Developing Floret
 
-Start with [local setup](../README.md#run-locally) and the [drawing API](../API.md).
+Start with [local setup](../README.md#run-locally) and the [API reference](../README.md#api-reference).
 
 ## Web application
 
@@ -62,6 +62,31 @@ Kinetic Poster uses `fade/2` on individual characters. For a plain glyph with a 
 
 The [playground hook](../assets/js/hooks/playground.js) connects the [editor](../assets/js/editor/index.js) and player. The editor text and canvas survive LiveView patches. [`Floret.Export`](../lib/floret/export.ex) prepares a portable file in memory. HTML includes the Asobi scripts and their license. [SVG](../lib/floret/svg.ex) renders a still.
 
+## API documentation
+
+`mix docs --warnings-as-errors` builds the reference in `public/doc/`. The [Mix configuration](../mix.exs) selects the `docs` environment so the Popcorn development and production builds omit ExDoc and its dependencies. Use `mix docs --output dist/doc` when staging the playground in `dist/`. The docs use relative URLs and can also be served on their own. The [preview server](../scripts/preview.mjs) handles both `/doc` and `/doc/`.
+
+Document a function in [`Floret`](../lib/floret.ex) with a short opening paragraph for editor help, followed by any options and examples. Add `@doc group: "Shapes"` or another group declared on the module. To show a preview in the generated HTML, put a `floret` fence inside `@doc`, `@moduledoc` or an ExDoc Markdown page.
+
+````elixir
+@doc group: "Shapes"
+@doc """
+Draw a petal extending upward from the origin.
+
+```floret
+# A fan of coral petals
+petal(30, 10)
+|> repeat(5)
+|> in_fan(over: 160)
+|> colored(:coral)
+```
+"""
+````
+
+The [Markdown adapter](markdown.exs) extends [ExDoc’s Markdown processor](https://ex-doc.hexdocs.pm/ExDoc.Markdown.html). Each `floret` block runs as trusted Elixir on the build machine with fresh bindings and `import Floret`. Its last expression must produce a picture, a list of pictures, a scene or a prepared export. A leading comment describes the picture for screen readers. A broken example fails the build. Only build documentation from trusted sources. Use an ordinary `elixir` fence for file writes, external media, keyboard input or examples returning other values. Those blocks are highlighted without evaluation.
+
+Every visual example includes an SVG still. For motion, the adapter also embeds a precomputed scene that the [docs bundle](../assets/js/docs.js) plays with Asobi. The bundle also handles motions driven by `by(slider(...))`. A slider read with `value/1` uses its default during generation. The browser never evaluates Elixir in the reference.
+
 ## Editor completions
 
 The build task calls [`FloretWeb.Playground.FunctionIndex`](../lib/floret_web/playground/function_index.ex) on the host. It reads signatures and the first paragraph of each function’s documentation using `Code.fetch_docs/1` and writes `public/out/functions.js`. Add an `@doc` to each new public Floret function. Update the module list in the index to cover another library.
@@ -88,11 +113,14 @@ mix test --warnings-as-errors
 MIX_ENV=prod mix floret.build
 npm ci
 npm test
+npm run test:docs
 ```
+
+The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, sliders and mobile layout.
 
 The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different Chromium executable. It starts a [loopback preview server](../scripts/preview.mjs), checks the default flower against a reference reel, verifies canvas pixels and runs each example offline. It also checks keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections.
 
-`mix popcorn.dev` watches Elixir sources, templates and configuration. See [Browser assets](#browser-assets) for the JavaScript and CSS watcher. Both `public/assets/` and `public/out/` are generated and ignored by Git.
+`mix popcorn.dev` watches Elixir sources, templates and configuration. See [Browser assets](#browser-assets) for the JavaScript and CSS watcher. `public/assets/`, `public/out/` and `public/doc/` are generated and ignored by Git.
 
 ### Build choices
 
@@ -127,6 +155,7 @@ If startup stalls, check that `window.crossOriginIsolated` is true and `SharedAr
 | [Asobi colors](https://github.com/Hayato1031/asobi/blob/5e56244b51f1d242efc4e7007d73fcd65a5108d2/lib/asobi/color.rb) and [showcase](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase) | The [CSS names](../lib/floret/css_colors.txt) derive from the Ruby color table. The [showcase](../priv/examples/showcase) keeps the original filenames with an `.exs` extension. [Fireworks](../priv/examples/basics/fireworks.exs) adapts `hanabi.rb`. |
 | [Popcorn](https://github.com/software-mansion/popcorn) and [LocalLiveView at `0e6a55d`](https://github.com/software-mansion/popcorn/tree/0e6a55d1fe38599f6769dc672cbf6a963450da81/local-live-view) | Popcorn 1.0.2 and a compatible LocalLiveView Git revision are pinned in [`mix.lock`](../mix.lock). See the [Apache license](../assets/vendor/POPCORN-LICENSE) and [LocalLiveView notice](../assets/vendor/LOCAL_LIVE_VIEW-NOTICE). |
 | [Phoenix](https://github.com/phoenixframework/phoenix) and [Phoenix LiveView](https://github.com/phoenixframework/phoenix_live_view) | The build includes their MIT notices in `out/licenses/phoenix-LICENSE.md` and `out/licenses/phoenix_live_view-LICENSE.md`. |
+| [ExDoc](https://github.com/elixir-lang/ex_doc) | The documentation site uses ExDoc’s HTML, syntax highlighting and search. See the [Apache 2.0 license](https://github.com/elixir-lang/ex_doc/blob/main/LICENSE). |
 | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss/tree/v4.3.3) | The generated stylesheet includes Tailwind utilities. See the [MIT license](../assets/vendor/TAILWINDCSS-LICENSE) from Tailwind Labs. |
 | [Tabler Icons at `c703485`](https://github.com/tabler/tabler-icons/tree/c703485ba549bed90bbaae32d87b74f794f97f9f) | Icons by Paweł Kuna. The [MIT license](../assets/vendor/TABLER_ICONS-LICENSE) ships in `out/licenses/`. |
 | Erlang Brotli bindings | [License and credits for Jihyun Yu and Łukasz Niemier](../assets/vendor/BROTLI-LICENSE). |

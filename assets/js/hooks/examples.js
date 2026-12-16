@@ -1,5 +1,5 @@
 import { highlight } from "../editor/highlight.js";
-import { playback, prepareMotion } from "../player/preview.js";
+import { playback, preparePreview } from "../player/preview.js";
 
 export const CodeExample = {
   mounted() {
@@ -42,7 +42,7 @@ export const CodeExample = {
 
 export const MotionPreview = {
   mounted() {
-    this.player = playback(this.el, this.el.querySelector("button"), prepareMotion(this.el));
+    this.player = playback(this.el, this.el.querySelector("button"), preparePreview(this.el).draw);
   },
 
   destroyed() { this.player.destroy(); }

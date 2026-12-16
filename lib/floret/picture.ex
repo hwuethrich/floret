@@ -3,24 +3,53 @@ defmodule Floret.Picture do
   An immutable scene tree. Each node caches its layout box and an upper
   bound on its distance from the origin, including motion. No renderer
   or mutable drawing context is involved.
+
+  Pictures implement `Enumerable`. Use `Enum.map/2` to change the pieces
+  of a composition and `Floret.group/1` to layer them again.
+
+  ```floret
+  # A row of stars with increasing tilt
+  star(5, 10)
+  |> repeat(5)
+  |> in_row(gap: 6)
+  |> Enum.with_index(fn star, i ->
+    rotate(star, i * 12, around: :center)
+  end)
+  |> group()
+  |> colored(:gold)
+  ```
   """
   alias Floret.Geometry, as: G
 
   @enforce_keys [:node, :box, :radius]
   defstruct [:node, :box, :radius]
 
-  @type t :: %__MODULE__{node: tuple() | :empty, box: G.box(), radius: number()}
+  @typedoc "The top-left coordinates, width and height of a layout box."
+  @type box :: {number(), number(), number(), number()}
+  @type t :: %__MODULE__{node: tuple() | :empty, box: box(), radius: number()}
 
   @doc false
-  @spec new(tuple() | :empty, G.box(), number() | nil) :: t()
+  @spec new(tuple() | :empty, box(), number() | nil) :: t()
   def new(node, box, radius \\ nil) do
     %__MODULE__{node: node, box: box, radius: radius || G.reach(box)}
   end
 
+  @doc false
   def empty, do: new(:empty, {0, 0, 0, 0})
+
+  @doc false
   def wrap(pic, kind, value), do: %{pic | node: {kind, value, pic}}
 
-  @doc "The immediate pictures of a composition, retaining placements and motions."
+  @doc """
+  Return the immediate pictures of a composition, retaining placements and motions.
+
+  Use `Enum.to_list/1` for the same list through the `Enumerable` protocol.
+
+  ```elixir
+  row = Floret.in_row([Floret.star(), Floret.heart()])
+  length(Floret.Picture.parts(row)) # 2
+  ```
+  """
   @spec parts(t()) :: [t()]
   def parts(%{node: {:group, children}}), do: children
   def parts(%{node: :empty}), do: []
@@ -46,6 +75,7 @@ defmodule Floret.Picture do
 
   def parts(pic), do: [pic]
 
+  @doc false
   def group(children) do
     case Enum.reject(children, &(&1.node == :empty)) do
       [] ->
@@ -61,6 +91,7 @@ defmodule Floret.Picture do
     end
   end
 
+  @doc false
   def coerce(%__MODULE__{} = pic), do: pic
 
   def coerce(items) do
@@ -71,11 +102,13 @@ defmodule Floret.Picture do
     end
   end
 
+  @doc false
   def move(pic, opts) do
     {dx, dy} = opts |> Keyword.validate!([:right, :left, :down, :up]) |> G.offset()
     move(pic, dx, dy)
   end
 
+  @doc false
   def move(pic, dx, dy) when is_number(dx) and is_number(dy) do
     pic = coerce(pic)
 
@@ -88,6 +121,7 @@ defmodule Floret.Picture do
 
   def move(_, _, _), do: raise(ArgumentError, "Expected numeric offsets for move")
 
+  @doc false
   def rotate(pic, degrees, opts \\ []) do
     pic = coerce(pic)
     opts = Keyword.validate!(opts, around: :origin)
@@ -103,6 +137,7 @@ defmodule Floret.Picture do
     end
   end
 
+  @doc false
   def scale(pic, factor, opts \\ [])
   def scale(pic, opts, []) when is_list(opts), do: scale(pic, 1, opts)
 

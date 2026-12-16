@@ -5,6 +5,7 @@
 /doc/
 /node_modules/
 /public/assets/
+/public/doc/
 /public/out/
 erl_crash.dump
 *.ez

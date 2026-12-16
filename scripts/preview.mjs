@@ -13,7 +13,8 @@ const types = {
 export async function preview(port = 0) {
   const server = createServer(async (req, res) => {
     const path = new URL(req.url, "http://localhost").pathname;
-    const file = resolve(root, path === "/" ? "index.html" : "." + path);
+    if (path === "/doc") return res.writeHead(301, { Location: "/doc/" }).end();
+    const file = resolve(root, "." + path + (path.endsWith("/") ? "index.html" : ""));
     if (!file.startsWith(root) || req.method !== "GET") return res.writeHead(403).end();
     try {
       const data = await readFile(file);

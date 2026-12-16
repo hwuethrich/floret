@@ -1,10 +1,11 @@
-export function prepareMotion(element, reel = JSON.parse(element.dataset.reel)) {
+export function preparePreview(element, reel = JSON.parse(element.dataset.reel)) {
   const picture = window.AsobiPaint.prepare(window.AsobiCheck.reel(reel));
   const canvas = element.querySelector("canvas");
   const context = canvas.getContext("2d");
-  return (seconds, read) => picture.draw(context, canvas.width, canvas.height, {
+  const draw = (seconds, read) => picture.draw(context, canvas.width, canvas.height, {
     t: seconds, drive: read && picture.reacts.map(read)
   });
+  return { draw, moving: picture.moving };
 }
 
 // Visited pages stay mounted. Count only time spent playing in a visible preview.

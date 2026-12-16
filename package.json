@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "preview": "node scripts/preview.mjs",
-    "test": "node --test test/browser.test.mjs"
+    "test": "node --test test/browser.test.mjs",
+    "test:docs": "mix docs --warnings-as-errors && node --test test/docs.test.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.0"

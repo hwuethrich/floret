@@ -2,6 +2,11 @@ import Config
 
 config :esbuild,
   version: "0.25.0",
+  docs: [
+    args:
+      ~w(assets/js/docs.js --bundle --minify --outfile=_build/floret_docs/site/docs_config.js) ++
+        ["--banner:js=/* #{File.read!(Path.expand("../assets/vendor/asobi/LICENSE", __DIR__))} */"]
+  ],
   floret: [
     # Phoenix and LocalLiveView come from the same dependencies as the BEAM app.
     env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)},

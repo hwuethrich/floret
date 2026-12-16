@@ -6,7 +6,7 @@ Floret takes its inspiration and its animation player from [Asobi](https://githu
 
 [![Floret running Phyllotaxis. Elixir arranges 400 glowing dots in a spiral.](docs/playground.png)](priv/examples/showcase/phyllotaxis.exs)
 
-[Run locally](#run-locally) · [Browse examples](priv/examples) · [API reference](API.md) · [Development and testing](docs/development.md) · [Credits](#credits)
+[Run locally](#run-locally) · [Browse examples](priv/examples) · [API reference](#api-reference) · [Development and testing](docs/development.md) · [Credits](#credits)
 
 ## Run locally
 
@@ -29,7 +29,7 @@ In **Plant a garden**, tap to plant a wildflower or focus the garden and press *
 
 In **Keep playing**, select [Folding lace](http://localhost:4000/?page=playground&example=lace), [Type rings](http://localhost:4000/?page=playground&example=type_rings) or [Neon tunnel](http://localhost:4000/?page=playground&example=tunnel) to run the sketch and edit its code. Use **Examples → Restore my sketch** to return to your draft. **Download example code** at the bottom of the page saves all 27 starting sketches as Elixir files, even while offline.
 
-To add a [numeric slider](API.md#numeric-sliders) to your own sketch, try `petals = slider(:petals, 3..16, default: 6)` and use `repeat(value(petals))`. Moving the slider runs the last submitted code again. Exported files use the selected numbers. For a live motion that stays interactive in an HTML export, try `circle(20) |> pulse() |> by(slider(:size))` or `by(mouse(:x))`.
+To add a numeric slider to your own sketch, try `petals = slider(:petals, 3..16, default: 6)` and use `repeat(value(petals))`. Moving the slider runs the last submitted code again. Exported files use the selected numbers. For a live motion that stays interactive in an HTML export, try `circle(20) |> pulse() |> by(slider(:size))` or `by(mouse(:x))`.
 
 **Open playground** takes you to the [editor](http://localhost:4000/?page=playground). In the default spinning flower, change `count = 4 * 2` to `count = 12` and press **Run** or **⌘/Ctrl + Enter**. Select the Floret wordmark to return home. You can keep drawing offline once the page has loaded.
 
@@ -83,16 +83,23 @@ In [Interactive inputs](http://localhost:4000/?page=guide&topic=inputs), twist a
 | [Fireworks](priv/examples/basics/fireworks.exs) | Change the exponent in `t ** 0.35` to alter how quickly the sparks expand. |
 | [Bubble sort](priv/examples/showcase/bubble_sort.exs) | Change the initial order of the bars and watch each swap. |
 
+## API reference
+
+Run `mix docs` to build the searchable [Floret API](http://127.0.0.1:4000/doc/) in `public/doc/`. Use that URL with `npm run preview -- 4000`. With `mix popcorn.dev`, open [the HTML entry point](http://127.0.0.1:4000/doc/index.html) or run `mix docs --open` to view the reference directly. The source of the reference is [Floret’s function documentation](lib/floret.ex). See [Updating older sketches](docs/upgrading.md) for changes to the API.
+
+Each visual example shows Elixir code beside the drawing it produces. Try [draw/1](http://127.0.0.1:4000/doc/Floret.html#draw/1), pause a [spinning windmill](http://127.0.0.1:4000/doc/Floret.html#spin/2), or [twist petals with a slider](http://127.0.0.1:4000/doc/Floret.html#slider/1). ExDoc evaluates the examples at build time. The reference runs without Popcorn.
+
 ## Publish a static page
 
 ```sh
 MIX_ENV=prod mix floret.build
+mix docs --warnings-as-errors
 npm run preview -- 4002
 ```
 
-The first command builds the browser runtime and minifies the JavaScript and CSS bundles. The existing `mix popcorn.cook` command runs the same [build task](lib/mix/tasks/floret.build.ex). The optional second command previews the site at [127.0.0.1:4002](http://127.0.0.1:4002) using Node 20+ with no npm dependencies. You can also use `python3 scripts/serve.py 4002`.
+The first command builds the playground and minifies its assets. The second builds the reference in a separate Mix environment. The optional last command previews the [playground](http://127.0.0.1:4002/) and [API reference](http://127.0.0.1:4002/doc/) using Node 20+ with no npm dependencies. You can also use `python3 scripts/serve.py 4002`.
 
-Publish **all of [`public/`](public/)**, including the generated `assets/` and `out/` directories. Use HTTPS or localhost and set the response headers in [`public/_headers`](public/_headers). Opening `index.html` via `file://` won't work. There is no Phoenix server, database or WebSocket to deploy. See the [deployment checks](docs/development.md#static-hosting) for MIME types, isolation and troubleshooting.
+Publish **all of [`public/`](public/)**, including the generated `assets/`, `out/` and `doc/` directories. Serve `/doc/` from `doc/index.html` and redirect `/doc` to `/doc/` to preserve relative asset URLs. Use HTTPS or localhost and set the response headers in [`public/_headers`](public/_headers). Opening `index.html` via `file://` won't work. There is no Phoenix server, database or WebSocket to deploy. See the [deployment checks](docs/development.md#static-hosting) for MIME types, isolation and troubleshooting.
 
 ## Credits
 
@@ -101,6 +108,7 @@ Floret was created by Hannes Wüthrich. It builds on work by the following autho
 - **[Hayato1031](https://github.com/Hayato1031)** created [Asobi](https://github.com/Hayato1031/asobi). Floret uses its Canvas player, scene validator and WebGL effects, adapts its color table, and translates its [showcase sketches](https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase) into Elixir. [Asobi MIT license](assets/vendor/asobi/LICENSE)
 - **[Software Mansion](https://github.com/software-mansion/popcorn) and contributors** built Popcorn and LocalLiveView. [Franciszek Kubis and Mateusz Front](https://github.com/software-mansion/popcorn/releases/tag/v0.2.0) developed the early Local LiveView implementation. [Apache 2.0 license](assets/vendor/POPCORN-LICENSE) · [LocalLiveView notice](assets/vendor/LOCAL_LIVE_VIEW-NOTICE)
 - **Chris McCord and contributors** created [Phoenix](https://github.com/phoenixframework/phoenix) and [Phoenix LiveView](https://github.com/phoenixframework/phoenix_live_view). The playground uses their components, templates and browser client. Both projects are MIT licensed.
+- **The [ExDoc contributors](https://github.com/elixir-lang/ex_doc)** built the documentation generator and its search interface.
 - **Paweł Kuna and contributors** created [Tabler Icons](https://tabler.io/icons), used throughout the interface. [MIT license](assets/vendor/TABLER_ICONS-LICENSE)
 - The **[Elixir](https://github.com/elixir-lang/elixir) and [Erlang/OTP](https://github.com/erlang/otp) communities** provide the language, compiler and BEAM runtime behind each sketch.
 

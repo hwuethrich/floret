@@ -5,6 +5,6 @@
   subdirectories: ["priv/examples"],
   inputs: [
     "{mix,.formatter}.exs",
-    "{config,lib,test}/**/*.{ex,exs,heex}"
+    "{config,docs,lib,test}/**/*.{ex,exs,heex}"
   ]
 ]

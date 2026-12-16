@@ -1,7 +1,7 @@
 defmodule Floret.Geometry do
   @moduledoc false
   @type point :: {number(), number()}
-  @type box :: {number(), number(), number(), number()}
+  @type box :: Floret.Picture.box()
   @type matrix :: {number(), number(), number(), number(), number(), number()}
 
   def positive!(n, _) when is_number(n) and n > 0, do: n

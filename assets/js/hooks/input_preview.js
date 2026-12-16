@@ -1,4 +1,4 @@
-import { prepareMotion } from "../player/preview.js";
+import { preparePreview } from "../player/preview.js";
 import { syncSlider } from "./sliders.js";
 
 const clamp = n => Math.min(1, Math.max(0, n));
@@ -56,7 +56,7 @@ export const InputPreview = {
   },
 
   updated() {
-    this.draw = prepareMotion(this.el);
+    this.draw = preparePreview(this.el).draw;
     for (const input of this.el.querySelectorAll("input")) {
       this.sliders.set(input.name, syncSlider(input));
     }

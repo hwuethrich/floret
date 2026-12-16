@@ -4,6 +4,8 @@ defmodule Floret.MixProject do
   def project do
     [
       app: :floret,
+      name: "Floret",
+      docs: &docs/0,
       version: "0.1.0",
       elixir: "~> 1.20",
       start_permanent: Mix.env() == :prod,
@@ -14,7 +16,7 @@ defmodule Floret.MixProject do
   end
 
   # LocalLiveView selects its browser dispatcher at compile time.
-  def cli, do: [default_target: :wasm]
+  def cli, do: [default_target: :wasm, preferred_envs: [docs: :docs]]
 
   def application do
     [
@@ -33,6 +35,7 @@ defmodule Floret.MixProject do
        depth: 1},
       {:esbuild, "~> 0.10", runtime: false},
       {:tailwind, "~> 0.5", runtime: false},
+      {:ex_doc, "~> 0.40.5", only: :docs, runtime: false},
       {:tabler_icons,
        github: "tabler/tabler-icons",
        ref: "c703485ba549bed90bbaae32d87b74f794f97f9f",
@@ -47,11 +50,30 @@ defmodule Floret.MixProject do
   defp aliases do
     [
       setup: ["deps.get", "assets.setup", "assets.build"],
+      docs: ["esbuild docs", "docs"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       "assets.build": ["compile", "floret.assets"],
       "assets.deploy": ["floret.assets --minify"],
       # popcorn.dev runs popcorn.cook on startup and on each rebuild.
       "popcorn.cook": ["floret.build"]
+    ]
+  end
+
+  defp docs do
+    Code.require_file("docs/markdown.exs", __DIR__)
+
+    [
+      main: "Floret",
+      extras: ["docs/upgrading.md"],
+      output: "public/doc",
+      formatters: ["html"],
+      filter_modules: fn module, _ -> module in [Floret, Floret.Drawable, Floret.Picture, Floret.Input] end,
+      logo: "assets/images/mark.svg",
+      favicon: "assets/images/mark.svg",
+      markdown_processor: Floret.Docs.Markdown,
+      # ExDoc already loads docs_config.js with defer on every HTML page.
+      assets: %{"_build/floret_docs/site" => "."},
+      before_closing_head_tag: fn :html -> ~s(<link rel="stylesheet" href="docs_config.css">) end
     ]
   end
 end

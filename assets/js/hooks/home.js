@@ -1,4 +1,4 @@
-import { playback, prepareMotion } from "../player/preview.js";
+import { playback, preparePreview } from "../player/preview.js";
 import { CodeExample } from "./examples.js";
 
 // Only send changes to a discrete choice. The LiveView owns the code and picture.
@@ -81,7 +81,7 @@ export const Bloom = {
   updated() {
     const reel = JSON.parse(this.el.dataset.reel);
     this.period = reel.scene[1].every;
-    this.draw = prepareMotion(this.el, reel);
+    this.draw = preparePreview(this.el, reel).draw;
     this.draw(this.turn * this.period);
   },
 
