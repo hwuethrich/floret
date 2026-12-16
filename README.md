@@ -12,7 +12,7 @@
   <a href="https://floret.5px.ch/doc/">API reference</a>
 </p>
 
-[![The Floret editor beside a spiral of 400 glowing pink and orange dots. Open the Phyllotaxis sketch.](docs/playground.png)](https://floret.5px.ch/?page=playground&example=phyllotaxis)
+[![The Floret editor beside a golden spiral of 320 seeds. Open the Sunflower sketch.](docs/playground.png)](https://floret.5px.ch/?page=playground&example=sunflower)
 
 Floret is a drawing library and playground for Elixir. [Popcorn](https://github.com/software-mansion/popcorn) runs Elixir and Phoenix LiveView in your browser using WebAssembly. The whole site ships as static files, and you can keep drawing offline once it loads.
 
@@ -32,7 +32,14 @@ petal(32, 14)
 
 `repeat(8)` returns a list of eight petals. `in_fan()` arranges them around a common center, and `spin(every: 8)` turns the flower once every eight seconds. Change the period to `every: 2` to speed it up, or append `|> save("flower.html")` to download the animation.
 
-Try [adjusting the flower with sliders](https://floret.5px.ch/?page=playground&example=controls), [drawing a list of values](https://floret.5px.ch/doc/drawing-with-data.html), or [changing the spacing in the spiral above](https://floret.5px.ch/?page=playground&example=phyllotaxis). In [Learn](https://floret.5px.ch/doc/your-first-flower.html) and the [API reference](https://floret.5px.ch/doc/), choose **Open in playground** to edit any visual example.
+## Explore the 20 sketches
+
+Open **Examples** in the playground, pick a sketch and press **Run**. Each group has five sketches.
+
+- **Getting started** — Make the letters of your name jump in [Boing!](https://floret.5px.ch/?page=playground&example=boing).
+- **Generative art** — Move the sun in [Alpine dusk](https://floret.5px.ch/?page=playground&example=alpine_dusk) or download [Truchet tiles](https://floret.5px.ch/?page=playground&example=truchet_tiles) as an SVG.
+- **Play with it** — Tap the pads in [Pocket drums](https://floret.5px.ch/?page=playground&example=pocket_drums) or play them with A, S, D and F.
+- **Going further** — Try rule 30 in [Cellular automata](https://floret.5px.ch/?page=playground&example=cellular_automata) or tap [Disco garden](https://floret.5px.ch/?page=playground&example=disco_garden) to start the music.
 
 **Run only code you trust.** Sketches can call JavaScript in the page. Save your work before reloading.
 
@@ -52,6 +59,6 @@ Open [localhost:4000](http://localhost:4000). See the [development guide](docs/d
 
 ## Credits
 
-Hannes Wüthrich created Floret as an Elixir take on [asobi](https://github.com/Hayato1031/asobi), Hayato1031’s creative coding library for Ruby. Floret uses asobi’s Canvas player, scene validator and WebGL effects. Its color palette and [showcase sketches](priv/examples/showcase) are adapted from asobi.
+Hannes Wüthrich created Floret as an Elixir take on [asobi](https://github.com/Hayato1031/asobi), Hayato1031’s creative coding library for Ruby. Floret uses asobi’s Canvas player, scene validator and WebGL effects. Its color palette and several sketches, including [Fireworks](priv/examples/advanced/fireworks.exs), are adapted from asobi.
 
 Thanks to [Software Mansion](https://github.com/software-mansion/popcorn) and the Popcorn and LocalLiveView contributors for bringing the BEAM to the browser. See [upstream projects and licenses](docs/development.md#upstream-sources-and-notices) for the full credits.
