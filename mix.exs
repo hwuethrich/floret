@@ -1,6 +1,8 @@
 defmodule Floret.MixProject do
   use Mix.Project
 
+  alias FloretWeb.Playground.DocExamples
+
   def project do
     [
       app: :floret,
@@ -66,7 +68,10 @@ defmodule Floret.MixProject do
       main: "Floret",
       output: "public/doc",
       formatters: ["html"],
-      filter_modules: fn module, _ -> module in FloretWeb.Playground.DocExamples.modules() end,
+      extras: DocExamples.guides(),
+      extra_section: "Guides",
+      groups_for_extras: [Learn: ~r|^docs/learn/|],
+      filter_modules: fn module, _ -> module in DocExamples.modules() end,
       logo: "assets/images/mark.svg",
       favicon: "assets/images/mark.svg",
       markdown_processor: Floret.Docs.Markdown,

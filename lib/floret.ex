@@ -1295,8 +1295,7 @@ defmodule Floret do
   Use `slider(:angle, -90..90//15, default: 0)` for integer increments
   or `slider(:alpha, 0..1, step: 0.05, default: 0.8)` for decimals.
   Read the number with `value/1` to change the structure of a picture.
-  This preview uses the default count. Run it in the playground to
-  change the count.
+  Drag the slider below to change the petal count.
 
   ```floret
   # A flower with six petals by default
@@ -1318,8 +1317,9 @@ defmodule Floret do
 
   In the playground, moving a slider read with `value/1` reruns the
   last submitted code, including any side effects. Press **Run** to apply
-  edits and reset the controls. Plain Elixir, documentation previews and
-  exported files keep the number used at evaluation time.
+  edits and reset the controls. Plain Elixir and exported files keep the
+  number used at evaluation time. Documentation previews use the default
+  or a set of stills for small, discrete ranges.
 
   Reuse a slider with `by/2` to drive a motion with the same control.
   For a slider from 2 to 10, the number 6 corresponds to a position of 0.5.

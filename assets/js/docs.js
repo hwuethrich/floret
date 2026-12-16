@@ -7,18 +7,19 @@ import { bindKeys } from "./player/keyboard.js";
 import { listen } from "./player/microphone.js";
 import { bindPointer, playback, preparePreview } from "./player/preview.js";
 
-function slider(spec, positions, redraw) {
+function slider(spec, change) {
   const label = document.createElement("label");
   const range = document.createElement("input");
   const { name, min, max, step } = spec;
   Object.assign(range, { type: "range", name, min, max, step, value: spec.default });
-  const read = () => positions.set(name, (range.valueAsNumber - min) / (max - min));
-  read();
+  range.setAttribute("aria-label", name);
+  const value = document.createElement("span");
+  value.textContent = range.value;
   range.oninput = () => {
-    read();
-    redraw();
+    value.textContent = range.value;
+    change(range.valueAsNumber);
   };
-  label.append(name, range);
+  label.append(name, range, value);
   return label;
 }
 
@@ -127,8 +128,13 @@ function screenEffects(element, read) {
 }
 
 function mount(element) {
-  const reel = JSON.parse(element.dataset.reel);
   const image = element.querySelector("img");
+  if (element.dataset.stills) {
+    const { spec, images } = JSON.parse(element.dataset.stills);
+    element.append(slider(spec, n => { image.src = images[n]; }));
+    return;
+  }
+  const reel = JSON.parse(element.dataset.reel);
   if (reel.song) return mountPlayer(element, reel, image);
 
   const canvas = document.createElement("canvas");
@@ -174,7 +180,12 @@ function mount(element) {
     bindPointer(canvas, pointer, paint);
   }
   for (const spec of Object.values(JSON.parse(element.dataset.sliders))) {
-    element.append(slider(spec, positions, paint));
+    const set = n => positions.set(spec.name, (n - spec.min) / (spec.max - spec.min));
+    set(spec.default);
+    element.append(slider(spec, n => {
+      set(n);
+      paint();
+    }));
   }
   if (moving || reel.screen?.glitch || reel.screen?.crt) {
     const button = document.createElement("button");
@@ -200,6 +211,6 @@ const observer = new IntersectionObserver(entries => {
   }
 }, { rootMargin: "400px" });
 
-for (const element of document.querySelectorAll(".floret-preview[data-reel]")) {
+for (const element of document.querySelectorAll(".floret-preview:is([data-reel], [data-stills])")) {
   observer.observe(element);
 }

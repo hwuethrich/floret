@@ -1,19 +1,24 @@
 defmodule FloretWeb.Playground.DocExamples do
   @moduledoc """
-  Index of runnable examples from the public API, built on the host.
+  Index of runnable examples from Learn and the public API, built on the host.
   Links select a bundled sketch by content ID. No Elixir comes from the URL.
   """
 
   def modules, do: [Floret, Floret.Drawable, Floret.Picture, Floret.Input]
 
+  def guides do
+    ~w(docs/learn/your-first-flower.md docs/learn/patterns.md docs/learn/motion.md
+       docs/learn/interaction.md docs/learn/drawing-with-data.md)
+  end
+
   def build do
-    for module <- modules(),
-        %{"en" => markdown} <- docs(module),
-        [block] <- Regex.scan(~r/^```floret\n(.*?)^```/ms, markdown, capture: :all_but_first),
-        into: %{} do
-      source = script(block)
-      {id(source), source}
-    end
+    api = for module <- modules(), %{"en" => markdown} <- docs(module), do: markdown
+    chapters = Enum.map(guides(), &File.read!/1)
+    for markdown <- chapters ++ api, source <- scripts(markdown), into: %{}, do: {id(source), source}
+  end
+
+  def scripts(markdown) do
+    for [block] <- Regex.scan(~r/^```floret\n(.*?)^```/ms, markdown, capture: :all_but_first), do: script(block)
   end
 
   def script(block) do
