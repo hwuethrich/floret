@@ -4,8 +4,9 @@
 }
 
 .floret-example {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  grid-auto-columns: minmax(0, 1fr);
   align-items: stretch;
   margin: 1.25rem 0 1.75rem;
   border: 1px solid #8884;
@@ -62,9 +63,6 @@
 }
 
 .floret-preview {
-  /* Keep the drawing in view alongside longer examples. */
-  position: sticky;
-  inset-block: max(0px, 50vh - 10rem);
   align-self: center;
   display: grid;
   align-content: center;
@@ -74,6 +72,15 @@
   padding: 1rem;
   color: white;
   font: 500 0.85rem system-ui, sans-serif;
+}
+
+/* Only pin the drawing when it has its own column beside the code. */
+@container (min-width: 38rem) {
+  .floret-preview {
+    grid-column: 2;
+    position: sticky;
+    inset-block: max(0px, 50vh - 10rem);
+  }
 }
 
 .floret-preview > :is(img, canvas, .floret-stage),

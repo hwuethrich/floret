@@ -231,11 +231,14 @@ test("ExDoc serves executable examples as a static reference under /doc/", { tim
   assert.match(await draw.locator("code").innerText(), /\|> draw\(\)/);
   assert.match(await draw.locator("img").getAttribute("src"), /^data:image\/svg\+xml;base64,/);
   assert.equal(await example("to_html/1").count(), 0, "ordinary Elixir fences stay code-only");
-  const columns = () => draw.evaluate(el => {
+  const layout = () => draw.evaluate(el => {
     const [code, preview] = el.children;
-    return code.getBoundingClientRect().right <= preview.getBoundingClientRect().left;
+    return {
+      sideBySide: code.getBoundingClientRect().right <= preview.getBoundingClientRect().left,
+      position: getComputedStyle(preview).position
+    };
   });
-  assert.ok(await columns());
+  assert.deepEqual(await layout(), { sideBySide: true, position: "sticky" });
 
   await page.context().setOffline(true);
   const spin = example("spin/2");
@@ -305,7 +308,7 @@ test("ExDoc serves executable examples as a static reference under /doc/", { tim
   await page.waitForFunction(() => window.AsobiPlayer._internals.sound().song === null);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await columns(), false);
+  assert.deepEqual(await layout(), { sideBySide: false, position: "static" });
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   await checkPlaygroundLinks(page, url);
   await page.locator(".floret-preview img").first().evaluate(img => img.decode());
