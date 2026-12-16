@@ -66,7 +66,7 @@ defmodule Floret.MixProject do
       main: "Floret",
       output: "public/doc",
       formatters: ["html"],
-      filter_modules: fn module, _ -> module in [Floret, Floret.Drawable, Floret.Picture, Floret.Input] end,
+      filter_modules: fn module, _ -> module in FloretWeb.Playground.DocExamples.modules() end,
       logo: "assets/images/mark.svg",
       favicon: "assets/images/mark.svg",
       markdown_processor: Floret.Docs.Markdown,

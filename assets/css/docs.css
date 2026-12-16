@@ -13,7 +13,15 @@
   overflow: hidden;
 }
 
-.content-inner .floret-example > pre {
+.floret-source {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  background: var(--codeBackground);
+}
+
+.content-inner .floret-source > pre {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
@@ -24,13 +32,32 @@
   line-height: 1.6;
 }
 
-.content-inner .floret-example > pre code {
+.content-inner .floret-source > pre code {
   display: block;
   align-content: center;
   border: none;
   border-radius: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.content-inner a.floret-open {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  margin: 0 0.875rem 0.875rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #8886;
+  border-radius: 0.5rem;
+  color: var(--textHeaders);
+  font: 550 0.8rem/1.3 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.content-inner a.floret-open:hover {
+  border-color: currentColor;
+  background: #8881;
 }
 
 .floret-preview {

@@ -12,6 +12,7 @@ defmodule Mix.Tasks.Floret.Build do
   """
   use Mix.Task
 
+  alias FloretWeb.Playground.DocExamples
   alias FloretWeb.Playground.FunctionIndex
   alias Mix.Tasks.Popcorn.Cook
 
@@ -36,7 +37,13 @@ defmodule Mix.Tasks.Floret.Build do
   end
 
   defp write_index(path) do
-    File.write!(path, ["export default ", JSON.encode_to_iodata!(FunctionIndex.build()), ";\n"])
+    File.write!(path, [
+      "export default ",
+      JSON.encode_to_iodata!(FunctionIndex.build()),
+      ";\nexport const docExamples = ",
+      JSON.encode_to_iodata!(DocExamples.build()),
+      ";\n"
+    ])
   end
 
   defp copy_licenses(licenses) do

@@ -1,6 +1,7 @@
 import "../css/docs.css";
 import "../vendor/asobi/check.js";
 import "../vendor/asobi/paint.js";
+import "../vendor/asobi/screen.js";
 import "../vendor/asobi/player.js";
 import { bindKeys } from "./player/keyboard.js";
 import { listen } from "./player/microphone.js";
@@ -110,6 +111,21 @@ function mountPlayer(element, reel, image) {
   visibility.observe(element);
 }
 
+function screenEffects(element, read) {
+  const screen = window.AsobiScreen.player(read, {}, "en", message => {
+    const notice = document.createElement("span");
+    notice.setAttribute("role", "status");
+    notice.textContent = message;
+    element.append(notice);
+  });
+  // The canvas keeps the last frame. Release the offscreen textures while idle.
+  const visibility = new IntersectionObserver(entries => {
+    if (!entries.at(-1).isIntersecting) screen.free();
+  });
+  visibility.observe(element);
+  return screen;
+}
+
 function mount(element) {
   const reel = JSON.parse(element.dataset.reel);
   const image = element.querySelector("img");
@@ -140,16 +156,19 @@ function mount(element) {
   const positions = new Map();
   const pointer = { mouse_x: 0.5, mouse_y: 0.5 };
   const keys = reacts.some(r => r.key) && keyboard(element, canvas, reacts, paint);
+  const screen = reel.screen && screenEffects(element, read);
   let time = 0;
+  function read(signal) {
+    if (signal.key) return keys.read(signal.key);
+    if (signal.slider) return positions.get(signal.slider);
+    return pointer[signal.from];
+  }
   function paint(seconds = time) {
     time = seconds;
-    draw(time, signal => {
-      if (signal.key) return keys.read(signal.key);
-      if (signal.slider) return positions.get(signal.slider);
-      return pointer[signal.from];
-    });
+    draw(time, read, screen);
   }
-  if (reacts.some(r => r.from in pointer)) {
+  const inputs = reacts.concat(Object.values(reel.screen ?? {}));
+  if (inputs.some(r => r.from in pointer)) {
     canvas.classList.add("pointer-canvas");
     canvas.tabIndex = 0;
     bindPointer(canvas, pointer, paint);
@@ -157,11 +176,14 @@ function mount(element) {
   for (const spec of Object.values(JSON.parse(element.dataset.sliders))) {
     element.append(slider(spec, positions, paint));
   }
-  if (moving) {
+  if (moving || reel.screen?.glitch || reel.screen?.crt) {
     const button = document.createElement("button");
     button.type = "button";
     element.append(button);
-    playback(element, button, paint);
+    // Glitch starts with an undistorted frame. Pick a visible burst for
+    // readers who start paused, without changing the timing of moving art.
+    const offset = !moving && reel.screen?.glitch ? 5.5 : 0;
+    playback(element, button, seconds => paint(seconds + offset));
   } else {
     paint();
   }

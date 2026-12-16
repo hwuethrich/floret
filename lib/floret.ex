@@ -17,7 +17,9 @@ defmodule Floret do
   |> spin(every: 8)
   ```
 
-  Run `import Floret` once before the remaining examples. Use `draw/1` to
+  Choose **Open in playground** to edit a visual example in a new tab.
+  The playground includes `import Floret` for you. If you copy code by hand,
+  run `import Floret` once before the remaining examples. Use `draw/1` to
   turn data into a picture, or start with a shape like `star/3`. A list
   of pictures layers them from back to front. Pipe the list into a layout
   such as `in_row/2` to place the pictures side by side.
@@ -82,6 +84,21 @@ defmodule Floret do
   [1, 2, 3]
   |> draw()
   |> colored([:cyan, :orchid, :gold])
+  ```
+
+  To give each value a different meaning, draw the labels and build
+  the bars yourself. Each inner list forms a row with a text label
+  beside a rectangle.
+
+  ```floret
+  # Three labeled bars
+  [{"A", 36}, {"B", 64}, {"C", 48}]
+  |> Enum.map(fn {name, n} ->
+    bar = colored(rect(n, 9), :coral)
+    draw([name, bar])
+  end)
+  |> in_column(gap: 4, align: :left)
+  |> show(margin: 5)
   ```
   """
   @spec draw(term()) :: Picture.t()
@@ -324,6 +341,21 @@ defmodule Floret do
   |> colored(:gold)
   |> show(margin: 4)
   ```
+
+  Split a word into graphemes to give each letter its own color and
+  timing. The letters rise in reading order.
+
+  ```floret
+  # A wave traveling through a word
+  "FLORET"
+  |> String.graphemes()
+  |> Enum.map(&text(&1, size: 18))
+  |> in_row(gap: 2)
+  |> colored([:gold, :coral, :orchid])
+  |> bounce(height: 12, every: 2)
+  |> one_by_one(gap: 0.12)
+  |> show(margin: 6)
+  ```
   """
   defdelegate text(value, opts \\ []), to: Shapes
 
@@ -346,6 +378,30 @@ defmodule Floret do
   corners
   |> path(closed: true)
   |> colored(:gold)
+  ```
+
+  Keep the path open and use `smooth: true` to trace a curve.
+  The dots mark the original coordinates. With `center: false`,
+  the path and the dots share the same origin.
+
+  ```floret
+  # A smooth curve through five dots
+  points = [
+    {0, 16}, {18, 2}, {38, 28},
+    {56, 8}, {80, 20}
+  ]
+
+  curve =
+    points
+    |> path(smooth: true, center: false)
+    |> stroke(:turquoise, width: 2)
+
+  dots = for {x, y} <- points do
+    circle(3) |> move(x, y)
+  end
+
+  [curve | dots]
+  |> show(margin: 6)
   ```
   """
   defdelegate path(points, opts \\ []), to: Shapes
@@ -703,6 +759,28 @@ defmodule Floret do
   |> colored(from: :gold, to: :deeppink)
   |> repeat(9)
   |> in_fan()
+  ```
+
+  Move the same gradient to the end of the pipeline and it spans
+  all nine petals. The top and bottom edges now have different colors.
+
+  ```floret
+  # One gradient across the flower
+  petal(32, 14)
+  |> repeat(9)
+  |> in_fan()
+  |> colored(from: :gold, to: :deeppink)
+  ```
+
+  For a rounded highlight, move the center of a radial gradient
+  toward the upper left. The last number sets its radius.
+
+  ```floret
+  # A pearl lit from the upper left
+  circle(26)
+  |> colored([:white, :skyblue, :indigo],
+    around: {-10, -10, 36}
+  )
   ```
   """
   defdelegate colored(pic, colors, opts \\ []), to: Style
@@ -1125,6 +1203,27 @@ defmodule Floret do
     circle(3 + 24 * t)
     |> colored(:cyan)
     |> opacity(1 - t)
+  end)
+  ```
+
+  A lower frame rate makes individual steps visible. Four seconds
+  at three frames per second gives the hand twelve positions.
+
+  ```floret
+  # A clock that ticks in twelve steps
+  ticks =
+    circle(2)
+    |> repeat(12)
+    |> in_ring(radius: 26)
+
+  animate([every: 4, fps: 3], fn t ->
+    hand =
+      rect(3, 20)
+      |> colored(:coral)
+      |> move(up: 10)
+      |> rotate(360 * t)
+
+    [ticks, hand, circle(3)]
   end)
   ```
   """
@@ -1594,11 +1693,8 @@ defmodule Floret do
   * `view: {x, y, width, height}` sets the top-left corner and dimensions.
 
   The default background is `"#070812"`. Use `:transparent` for
-  a transparent canvas. Set `grain: true` or provide a strength from
-  0 to 1. Screen effects include `crt:`, `chromatic:`, `glitch:`,
-  `pixelated:` and `feedback:`. Pass `true`, a strength from 0 to 1,
-  or a signal such as `mouse(:x)`. Screen effects require WebGL.
-  The player falls back to regular Canvas when WebGL is unavailable.
+  a transparent canvas. A fixed size leaves space around the star
+  even after it moves away from the origin.
 
   ```floret
   # A star right of the canvas center
@@ -1609,6 +1705,114 @@ defmodule Floret do
     size: {140, 90},
     background: "#5132b4"
   )
+  ```
+
+  **Crop and texture.** The bottom edge of this view lies at
+  `y = 0`, so only the upper half of the sun is visible. Change
+  `view:` to `margin: 5` to see the whole disc. Set `grain: true`
+  for a light texture or choose a strength from zero to one.
+
+  ```floret
+  # A grainy sunrise
+  circle(28)
+  |> colored(from: :gold, to: :deeppink)
+  |> show(
+    view: {-36, -42, 72, 42},
+    background: "#41205d",
+    grain: 0.4
+  )
+  ```
+
+  ### Screen effects
+
+  The five effects below apply to the entire canvas. Each accepts
+  `true` for its default strength, a number from zero to one, or an
+  input such as `slider/1` or `mouse/1`. They require WebGL. If it is
+  unavailable the player draws the original picture with Canvas.
+
+  **CRT.** Scan lines and curved edges give a glowing word the look
+  of a tube monitor. Leave some space around the letters for the curve.
+
+  ```floret
+  # A green phosphor display
+  text("ON AIR", size: 22, font: "monospace")
+  |> colored(:palegreen)
+  |> glowing(1.5)
+  |> show(
+    size: {120, 70},
+    background: "#082923",
+    crt: 0.85
+  )
+  ```
+
+  **Glitch.** Slide the strength to zero to see the original test
+  pattern. Raise it to shift horizontal strips of the picture. With
+  reduced motion enabled, press **Play** to see the pattern change.
+
+  ```floret
+  # Distort a TV test pattern
+  amount = slider(:glitch, 0..10,
+    default: 8
+  )
+
+  rect(14, 50)
+  |> repeat(7)
+  |> in_row()
+  |> colored([
+    :white, :yellow, :cyan, :lime,
+    :magenta, :red, :blue
+  ])
+  |> show(
+    size: {120, 70},
+    glitch: amount
+  )
+  ```
+
+  **Chromatic separation.** Move from left to right over the rings
+  to pull the red, green and blue channels apart. The color fringes
+  are easiest to see against a dark background.
+
+  ```floret
+  # Split white rings into colors
+  [8, 16, 24]
+  |> Enum.map(&ring(&1, 3))
+  |> show(
+    size: {96, 56},
+    chromatic: mouse(:x)
+  )
+  ```
+
+  **Pixelation.** Drag the slider to change the size of the blocks.
+  The underlying heart keeps the same dimensions.
+
+  ```floret
+  # A pixel heart
+  blocks = slider(:blocks, 0..10,
+    default: 7
+  )
+
+  heart(42)
+  |> colored(:hotpink)
+  |> show(
+    size: {96, 56},
+    pixelated: blocks
+  )
+  ```
+
+  **Feedback.** Each frame keeps a fading, slightly transformed
+  copy of the previous one. Watch the dots leave spiral trails.
+  Compare this with `trail/3`, which repeats one picture at earlier
+  points in its animation.
+
+  ```floret
+  # Three orbiting lights leave trails
+  circle(3)
+  |> move(up: 15)
+  |> repeat(3)
+  |> in_fan()
+  |> colored([:gold, :coral, :cyan])
+  |> spin(every: 3)
+  |> show(size: {96, 56}, feedback: 0.88)
   ```
   """
   defdelegate show(pic, opts \\ []), to: Scene, as: :new

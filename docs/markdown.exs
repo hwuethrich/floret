@@ -5,6 +5,8 @@ defmodule Floret.Docs.Markdown do
   @behaviour ExDoc.Markdown
 
   alias ExDoc.Markdown.Earmark
+  alias FloretWeb.Playground.DocExamples
+  alias FloretWeb.Router
 
   @impl true
   defdelegate available?(), to: Earmark
@@ -18,11 +20,13 @@ defmodule Floret.Docs.Markdown do
 
   defp render({:pre, attrs, [{:code, [class: "floret"], [source], meta}], block}, opts) do
     location = Keyword.take(opts, [:file, :line])
-    value = Floret.Script.eval("import Floret\n" <> source, location)
+    script = DocExamples.script(source)
+    value = Floret.Script.eval(script, location)
     scene = scene(value)
     code = {:pre, attrs, [{:code, [class: "elixir"], [source], meta}], block}
+    column = {:div, [class: "floret-source"], [code, playground_link(script)], %{}}
 
-    {:figure, [class: "floret-example"], [code, preview(scene, source)], %{}}
+    {:figure, [class: "floret-example"], [column, preview(scene, source)], %{}}
   rescue
     error ->
       Mix.raise("""
@@ -39,6 +43,13 @@ defmodule Floret.Docs.Markdown do
 
   defp render(text, _opts), do: text
 
+  defp playground_link(script) do
+    path = "../index.html" <> Router.playground_path() <> "&doc=" <> DocExamples.id(script)
+    attrs = [class: "floret-open", href: path, target: "_blank", rel: "noopener"]
+    icon = {:i, [class: "ri-external-link-line", "aria-hidden": "true"], [], %{}}
+    {:a, attrs, ["Open in playground", icon], %{}}
+  end
+
   defp scene(%Floret.Export{picture: picture}), do: scene(picture)
   defp scene(%Floret.Scene{} = scene), do: scene
   defp scene(picture), do: Floret.show(picture)
@@ -51,7 +62,7 @@ defmodule Floret.Docs.Markdown do
     image = {:img, [src: url, alt: alt, loading: "lazy"], [], %{}}
 
     attrs =
-      if still.picture == scene.picture and is_nil(scene.song) do
+      if still.picture == scene.picture and is_nil(scene.song) and scene.screen == %{} and is_nil(scene.grain) do
         []
       else
         {reel, sliders} = Floret.Asobi.compile(scene)

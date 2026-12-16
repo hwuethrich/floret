@@ -67,7 +67,7 @@ The [playground hook](../assets/js/hooks/playground.js) connects the [editor](..
 
 `mix docs --warnings-as-errors` builds the reference in `public/doc/`. The [Mix configuration](../mix.exs) selects the `docs` environment so the Popcorn development and production builds omit ExDoc and its dependencies. Use `mix docs --output dist/doc` when staging the playground in `dist/`. The docs use relative URLs and can also be served on their own. The [preview server](../scripts/preview.mjs) handles both `/doc` and `/doc/`.
 
-Document a function in [`Floret`](../lib/floret.ex) with a short opening paragraph for editor help, followed by any options and examples. Add `@doc group: "Shapes"` or another group declared on the module. To show a preview in the generated HTML, put a `floret` fence inside `@doc`, `@moduledoc` or an ExDoc Markdown page.
+Document a function in [`Floret`](../lib/floret.ex) with a short opening paragraph for editor help, followed by any options and examples. Add `@doc group: "Shapes"` or another group declared on the module. To show a preview with **Open in playground**, put a `floret` fence on its own line inside `@doc` or `@moduledoc` in one of the public API modules.
 
 ````elixir
 @doc group: "Shapes"
@@ -86,7 +86,9 @@ petal(30, 10)
 
 The [Markdown adapter](markdown.exs) extends [ExDoc’s Markdown processor](https://ex-doc.hexdocs.pm/ExDoc.Markdown.html). Each `floret` block runs as trusted Elixir on the build machine with fresh bindings and `import Floret`. Its last expression must produce a picture, a list of pictures, a scene or a prepared export. A leading comment describes the picture for screen readers. A broken example fails the build. Only build documentation from trusted sources. Use an ordinary `elixir` fence for file writes, external media or examples returning other values. Those blocks are highlighted without evaluation.
 
-Every visual example includes an SVG still. For motion, the adapter embeds a precomputed scene that the [docs bundle](../assets/js/docs.js) plays with Asobi. The lightweight previews support `by(slider(...))` and `by(mouse(...))`. A slider read with `value/1` uses its default during generation. The browser never evaluates Elixir in the reference.
+When you run `mix floret.build`, [`DocExamples`](../lib/floret_web/playground/doc_examples.ex) reads the same fences from the compiled modules and writes the runnable snippets alongside editor completions in `public/out/functions.js`. The link opens the playground in a new tab. Its `doc` parameter selects a bundled snippet by content ID. The playground never evaluates code supplied in the URL. Rebuild and publish the playground and reference together after editing examples so the IDs match.
+
+Every visual example includes an SVG still. For motion, grain and screen effects, the adapter embeds a precomputed scene that the [docs bundle](../assets/js/docs.js) plays with Asobi. Browsers without WebGL show the original picture with a notice. The lightweight previews support `by(slider(...))` and `by(mouse(...))`. A slider read with `value/1` uses its default during generation. The browser never evaluates Elixir in the reference.
 
 Keyboard previews generate one button per key in the compiled scene. The guide and reference share [keyboard handling](../assets/js/player/keyboard.js). Shortcuts work while the picture or a key button has focus. The player uses a fraction for `key/1` and `toggle/1`, and elapsed seconds for `when_pressed/3`. Triggered loops stop off screen.
 
@@ -123,7 +125,7 @@ npm test
 npm run test:docs
 ```
 
-The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, sliders, pointer and keyboard input, synthesized sounds, track playback and mobile layout.
+The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, screen effects, sliders, pointer and keyboard input, synthesized sounds, track playback and mobile layout. It opens a sketch in the playground and checks each example link against the source in the latest playground build.
 
 The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different Chromium executable. It starts a [loopback preview server](../scripts/preview.mjs), checks the default flower against a reference reel, verifies canvas pixels and runs each example offline. It also checks keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections.
 

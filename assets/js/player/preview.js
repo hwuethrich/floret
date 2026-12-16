@@ -1,10 +1,13 @@
 export function preparePreview(element, reel = JSON.parse(element.dataset.reel)) {
-  const picture = window.AsobiPaint.prepare(window.AsobiCheck.reel(reel));
+  const checked = window.AsobiCheck.reel(reel);
+  const picture = window.AsobiPaint.prepare(checked);
   const canvas = element.querySelector("canvas");
   const context = canvas.getContext("2d");
-  const draw = (seconds, read) => picture.draw(context, canvas.width, canvas.height, {
-    t: seconds, drive: read && picture.reacts.map(read)
-  });
+  const draw = (seconds, read, screen) => {
+    const options = { t: seconds, drive: read && picture.reacts.map(read), grain: true };
+    if (screen) screen.paint(context, canvas.width, canvas.height, picture, options, checked, true, true);
+    else picture.draw(context, canvas.width, canvas.height, options);
+  };
   return { draw, moving: picture.moving, reacts: picture.reacts };
 }
 

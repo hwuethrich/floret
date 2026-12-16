@@ -3,6 +3,76 @@ import { test } from "node:test";
 import { chromium } from "playwright-core";
 import { preview } from "../scripts/preview.mjs";
 
+async function checkEffects(page, examples) {
+  const webgl = await page.evaluate(() => window.AsobiScreen.ok);
+  for (const effect of ["grain", "crt", "glitch", "chromatic", "pixelated", "feedback"]) {
+    const example = examples.filter({ hasText: effect + ":" });
+    await example.scrollIntoViewIfNeeded();
+    const canvas = example.locator("canvas");
+    await canvas.waitFor();
+    if (!webgl && effect !== "grain") {
+      assert.match(await example.getByRole("status").textContent(), /WebGL/);
+      continue;
+    }
+    const frame = () => canvas.evaluate(c => c.toDataURL());
+    const before = await frame();
+    if (effect === "chromatic") {
+      await canvas.press("ArrowRight");
+    } else if (effect === "glitch" || effect === "pixelated") {
+      await example.getByRole("slider").press("Home");
+    } else if (effect === "feedback") {
+      await example.getByRole("button", { name: "Play", exact: true }).click();
+      await page.waitForFunction(([el, data]) => el.toDataURL() !== data, [await canvas.elementHandle(), before]);
+      await example.getByRole("button", { name: "Pause" }).click();
+    } else {
+      // Check that a still with grain or CRT differs from plain Canvas.
+      const plain = await canvas.evaluate(c => {
+        const reel = JSON.parse(c.parentElement.dataset.reel);
+        const copy = c.cloneNode();
+        window.AsobiPaint.prepare(window.AsobiCheck.reel(reel))
+          .draw(copy.getContext("2d"), c.width, c.height, { t: 0 });
+        return copy.toDataURL();
+      });
+      assert.ok(plain !== before, effect);
+      continue;
+    }
+    assert.ok(await frame() !== before, effect);
+  }
+}
+
+async function checkPlaygroundLinks(page, url) {
+  const link = page.locator('[id="show/2"] figure').filter({ hasText: "glitch:" })
+    .getByRole("link", { name: "Open in playground" });
+  const opened = page.waitForEvent("popup");
+  await link.click();
+  const editor = await opened;
+  await editor.waitForSelector("#stage.loaded", { timeout: 12000 });
+  const index = await editor.evaluate(async () => (await import("./out/functions.js")).docExamples);
+  const selected = new URL(editor.url()).searchParams.get("doc");
+  assert.equal(await editor.inputValue("#source"), index[selected]);
+  assert.match(index[selected], /glitch: amount/);
+  await editor.close();
+
+  // Verify every link against the exact source shown next to it, including
+  // module documentation and multiple examples of the same function.
+  for (const name of ["Floret", "Floret.Picture", "Floret.Drawable"]) {
+    if (name !== "Floret") await page.goto(url + "doc/" + name + ".html");
+    const examples = await page.locator(".floret-example").evaluateAll(figures =>
+      figures.map(el => ({
+        href: el.querySelector('a.floret-open[target="_blank"][rel="noopener"]').href,
+        code: el.querySelector("pre code.elixir").textContent.trim()
+      })));
+    assert.ok(examples.length > 0);
+    for (const { href, code } of examples) {
+      const target = new URL(href);
+      assert.equal(target.origin + target.pathname, url + "index.html");
+      assert.equal(target.searchParams.get("page"), "playground");
+      const source = /^import Floret$/m.test(code) ? code : "import Floret\n\n" + code;
+      assert.equal(index[target.searchParams.get("doc")], source);
+    }
+  }
+}
+
 async function checkKeyboard(page, example) {
   const canvas = id => example(id).locator("canvas");
   const button = (id, name) => example(id).getByRole("button", { name, exact: true });
@@ -157,7 +227,7 @@ test("ExDoc serves executable examples as a static reference under /doc/", { tim
     img.loading = "eager";
     return img.decode();
   })));
-  const draw = example("draw/1");
+  const draw = example("draw/1").first();
   assert.match(await draw.locator("code").innerText(), /\|> draw\(\)/);
   assert.match(await draw.locator("img").getAttribute("src"), /^data:image\/svg\+xml;base64,/);
   assert.equal(await example("to_html/1").count(), 0, "ordinary Elixir fences stay code-only");
@@ -197,6 +267,7 @@ test("ExDoc serves executable examples as a static reference under /doc/", { tim
   }
 
   await checkKeyboard(page, example);
+  await checkEffects(page, example("show/2"));
 
   // Percussion and pitched notes are synthesized locally, even offline.
   const sound = () => page.evaluate(() => window.AsobiPlayer._internals.sound());
@@ -236,7 +307,7 @@ test("ExDoc serves executable examples as a static reference under /doc/", { tim
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await columns(), false);
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
-  await page.goto(url + "doc/Floret.Drawable.html");
+  await checkPlaygroundLinks(page, url);
   await page.locator(".floret-preview img").first().evaluate(img => img.decode());
   for (const request of requests) {
     assert.ok(request === url + "doc" || request.startsWith(url + "doc/"), request);

@@ -1,3 +1,4 @@
+import { docExamples } from "floret/functions";
 import { mountEditor } from "../editor/index.js";
 import { mountPlayer } from "../player/index.js";
 
@@ -82,7 +83,11 @@ export const Playground = {
     }, { signal: this.controls.signal });
 
     // Only built-in sketches may run automatically. Never execute a recovered draft.
-    if (firstMount && !saved && source.value === source.defaultValue) run.click();
+    if (firstMount && !saved && source.value === source.defaultValue) {
+      const id = new URLSearchParams(location.search).get("doc");
+      if (id && Object.hasOwn(docExamples, id)) loadExample(docExamples[id]);
+      run.click();
+    }
     firstMount = false;
   },
 
