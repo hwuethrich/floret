@@ -84,11 +84,13 @@ petal(30, 10)
 """
 ````
 
-The [Markdown adapter](markdown.exs) extends [ExDoc’s Markdown processor](https://ex-doc.hexdocs.pm/ExDoc.Markdown.html). Each `floret` block runs as trusted Elixir on the build machine with fresh bindings and `import Floret`. Its last expression must produce a picture, a list of pictures, a scene or a prepared export. A leading comment describes the picture for screen readers. A broken example fails the build. Only build documentation from trusted sources. Use an ordinary `elixir` fence for file writes, external media, microphone or keyboard input, or examples returning other values. Those blocks are highlighted without evaluation.
+The [Markdown adapter](markdown.exs) extends [ExDoc’s Markdown processor](https://ex-doc.hexdocs.pm/ExDoc.Markdown.html). Each `floret` block runs as trusted Elixir on the build machine with fresh bindings and `import Floret`. Its last expression must produce a picture, a list of pictures, a scene or a prepared export. A leading comment describes the picture for screen readers. A broken example fails the build. Only build documentation from trusted sources. Use an ordinary `elixir` fence for file writes, external media, keyboard input or examples returning other values. Those blocks are highlighted without evaluation.
 
 Every visual example includes an SVG still. For motion, the adapter embeds a precomputed scene that the [docs bundle](../assets/js/docs.js) plays with Asobi. The lightweight previews support `by(slider(...))` and `by(mouse(...))`. A slider read with `value/1` uses its default during generation. The browser never evaluates Elixir in the reference.
 
-Click, hover and audio examples use the playground’s Asobi player. Use `play("assets/groove.mp3")` to attach the bundled track. Both builds copy the files in [`assets/audio/`](../assets/audio/) to their own `assets/` directory. The reference loads the track when you choose **Play loop** and stops it when you scroll away or hide the tab.
+Click, hover and music examples use the playground’s Asobi player. Use `play("assets/groove.mp3")` to attach the bundled track. Both builds copy the files in [`assets/audio/`](../assets/audio/) to their own `assets/` directory. The reference loads the track when you choose **Play loop** and stops it when you scroll away or hide the tab.
+
+The [microphone preview](../assets/js/player/microphone.js) requests access only after **Use microphone**. It owns the stream so it can release the tracks immediately on stop, scroll or tab change. It uses the pinned player's `_internals.analysis` for the same frequency response as the playground. Check that interface when updating Asobi. The browser test feeds the preview synthetic tones without using a physical microphone.
 
 ## Editor completions
 

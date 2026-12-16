@@ -2,6 +2,7 @@ import "../css/docs.css";
 import "../vendor/asobi/check.js";
 import "../vendor/asobi/paint.js";
 import "../vendor/asobi/player.js";
+import { listen } from "./player/microphone.js";
 import { bindPointer, playback, preparePreview } from "./player/preview.js";
 
 function slider(spec, positions, redraw) {
@@ -19,12 +20,36 @@ function slider(spec, positions, redraw) {
   return label;
 }
 
-// Hit testing, sound synthesis and audio analysis belong to the same player
-// as the playground. Only keep it mounted while the example is in view.
-let stopLoop;
+// A preview never resumes audio on its own, even after a tab or scroll change.
+let activeAudio;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stopLoop?.();
+  if (document.hidden) activeAudio?.abort();
 });
+window.addEventListener("pagehide", () => activeAudio?.abort());
+
+function audioControl(element, idle, playing, start) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = idle;
+  element.append(button);
+
+  let session;
+  button.onclick = () => {
+    if (session) return session.abort();
+    activeAudio?.abort();
+    activeAudio = session = new AbortController();
+    button.textContent = playing;
+    session.signal.onabort = () => {
+      activeAudio = session = null;
+      button.textContent = idle;
+    };
+    start(session);
+  };
+  const visibility = new IntersectionObserver(entries => {
+    if (!entries.at(-1).isIntersecting) session?.abort();
+  });
+  visibility.observe(element);
+}
 
 function mountPlayer(element, reel, image) {
   const stage = document.createElement("div");
@@ -33,7 +58,7 @@ function mountPlayer(element, reel, image) {
   stage.setAttribute("role", "img");
   image.replaceWith(stage);
   stage.append(image);
-  let player, button;
+  let player;
   function start() {
     image.remove();
     player = window.AsobiPlayer.mount(stage, { controls: false, keys: false, code: false });
@@ -44,28 +69,19 @@ function mountPlayer(element, reel, image) {
     player.destroy();
     player = null;
     stage.append(image);
-    if (stopLoop === stop) stopLoop = null;
-    if (button) button.textContent = "Play loop";
   }
 
   if (reel.song) {
-    button = document.createElement("button");
-    button.type = "button";
-    button.textContent = "Play loop";
-    button.onclick = () => {
-      if (player) return stop();
-      stopLoop?.();
+    return audioControl(element, "Play loop", "Stop loop", session => {
+      session.signal.addEventListener("abort", stop);
       start();
-      stopLoop = stop;
-      button.textContent = "Stop loop";
       // Forward the button gesture to Asobi's audio unlock handler.
       stage.querySelector(".asobi-root").dispatchEvent(new PointerEvent("pointerdown"));
-    };
-    element.append(button);
+    });
   }
   const visibility = new IntersectionObserver(entries => {
     if (!entries.at(-1).isIntersecting) stop();
-    else if (!reel.song && !player) start();
+    else if (!player) start();
   });
   visibility.observe(element);
 }
@@ -83,6 +99,16 @@ function mount(element) {
   element.append(canvas);
 
   const { draw, moving, reacts } = preparePreview(element, reel);
+  if (reacts.some(r => r.from === "mic")) {
+    image.remove();
+    draw(0);
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    status.textContent = "Microphone off";
+    audioControl(element, "Use microphone", "Stop microphone", session => listen(session, draw, status));
+    element.append(status);
+    return;
+  }
   if (reacts.some(r => r.turn === "click" || r.turn === "hover")) {
     canvas.remove();
     return mountPlayer(element, reel, image);

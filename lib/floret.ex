@@ -49,7 +49,7 @@ defmodule Floret do
                %{
                  title: "Inputs and sound",
                  description:
-                   "Move the pointer, drag a slider or tap a drum here. Choose Play loop to hear a track. Try keyboard and microphone input in the playground."
+                   "Move the pointer, drag a slider or tap a drum here. Choose Play loop to hear a track or Use microphone to respond to your voice. Try the keyboard examples in the playground."
                },
                "Canvas and export"
              ]
@@ -1306,23 +1306,29 @@ defmodule Floret do
   @doc """
   Follow microphone volume, or select `:low`, `:mid`, `:high` or `:pitch`.
 
-  Run this in the playground, click the preview and allow microphone
-  access. Try humming, then clapping. The left ring follows low
-  frequencies and the right one follows high frequencies.
+  Choose **Use microphone** and allow access. Hum a low note to grow
+  the turquoise flower on the left. Try a soft “sss” sound to grow
+  the coral flower on the right. Replace `mic(band)` with `mic()`
+  to make both flowers respond to the overall volume.
 
-  ```elixir
+  ```floret
+  # Flowers for low and high sounds
   [:low, :high]
   |> Enum.map(fn band ->
-    ring(10, 3)
+    petal(12, 6)
+    |> repeat(8)
+    |> in_fan()
     |> pulse(to: 2)
     |> by(mic(band))
   end)
   |> in_row(gap: 6)
   |> colored([:turquoise, :coral])
+  |> show(margin: 4)
   ```
 
-  To try this with the sample track, replace `mic(band)` with
-  `music(band)` and finish with `|> play("assets/groove.mp3")`.
+  This preview processes sound locally without recording or uploading it.
+  Choose **Stop microphone**, scroll away or switch tabs to stop listening.
+  To try frequency bands without microphone access, see `music/1`.
   """
   def mic(feature \\ :volume), do: Input.audio(:mic, feature)
 

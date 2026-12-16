@@ -3,6 +3,71 @@ import { test } from "node:test";
 import { chromium } from "playwright-core";
 import { preview } from "../scripts/preview.mjs";
 
+async function checkMicrophone(page, mic) {
+  // Supply a real MediaStream from an oscillator. No microphone or speakers.
+  await page.evaluate(() => {
+    window.micCalls = 0;
+    navigator.mediaDevices.getUserMedia = async () => {
+      window.micCalls++;
+      throw new DOMException("Blocked", "NotAllowedError");
+    };
+  });
+  await mic.scrollIntoViewIfNeeded();
+  const start = mic.getByRole("button", { name: "Use microphone" });
+  const stop = mic.getByRole("button", { name: "Stop microphone" });
+  await mic.locator("canvas").click();
+  assert.equal(await page.evaluate(() => window.micCalls), 0);
+  await start.click();
+  await mic.getByText(/Microphone blocked/).waitFor();
+
+  await page.evaluate(() => {
+    const context = new AudioContext();
+    const tone = context.createOscillator();
+    tone.frequency.value = 130;
+    tone.start();
+    navigator.mediaDevices.getUserMedia = async () => {
+      const output = context.createMediaStreamDestination();
+      tone.connect(output);
+      window.testTrack = output.stream.getAudioTracks()[0];
+      return output.stream;
+    };
+    window.tone = tone;
+  });
+  const expectLargerFlower = side => page.waitForFunction(side => {
+    const canvas = document.querySelector('[id="mic/1"] canvas');
+    const half = canvas.width / 2;
+    const ink = x => {
+      const { data } = canvas.getContext("2d").getImageData(x, 0, half, canvas.height);
+      let pixels = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 40) pixels++;
+      return pixels;
+    };
+    const left = ink(0), right = ink(half);
+    return side === "left" ? left > 2 * right : right > 2 * left;
+  }, side);
+
+  await start.click();
+  await expectLargerFlower("left");
+  await page.evaluate(() => window.tone.frequency.value = 3500);
+  await expectLargerFlower("right");
+  await stop.click();
+  assert.equal(await page.evaluate(() => window.testTrack.readyState), "ended");
+
+  // Grant a pending permission request only after the example is off screen.
+  await page.evaluate(() => {
+    const grant = navigator.mediaDevices.getUserMedia;
+    navigator.mediaDevices.getUserMedia = () => new Promise(resolve => {
+      window.grant = () => resolve(grant());
+    });
+  });
+  await start.click();
+  await page.locator('[id="draw/1"]').scrollIntoViewIfNeeded();
+  await start.waitFor();
+  await page.evaluate(() => window.grant());
+  await page.waitForFunction(() => window.testTrack.readyState === "ended");
+  await page.evaluate(() => window.tone.context.close());
+}
+
 test("ExDoc serves executable examples as a static reference under /doc/", { timeout: 30000 }, async t => {
   const { server, url } = await preview();
   t.after(() => server.close());
@@ -84,6 +149,8 @@ test("ExDoc serves executable examples as a static reference under /doc/", { tim
   await bars.locator("canvas").click();
   assert.equal((await sound()).played.at(-1).note, 64);
   assert.equal(requests.some(path => path.endsWith(".mp3")), false);
+
+  await checkMicrophone(page, example("mic/1"));
 
   await page.context().setOffline(false);
   const spectrum = example("bands/2");
