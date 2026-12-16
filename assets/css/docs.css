@@ -10,7 +10,8 @@
   margin: 1.25rem 0 1.75rem;
   border: 1px solid #8884;
   border-radius: 0.75rem;
-  overflow: hidden;
+  overflow: clip;
+  background: #070812;
 }
 
 .floret-source {
@@ -61,6 +62,10 @@
 }
 
 .floret-preview {
+  /* Keep the drawing in view alongside longer examples. */
+  position: sticky;
+  inset-block: max(0px, 50vh - 10rem);
+  align-self: center;
   display: grid;
   align-content: center;
   justify-items: center;

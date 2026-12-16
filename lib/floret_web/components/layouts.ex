@@ -12,7 +12,7 @@ defmodule FloretWeb.Layouts do
     "flex items-center gap-1.25 rounded-control border border-[#e0e0e9] bg-white p-2 font-medium text-inherit no-underline shadow-[0_2px_4px_#21204208] hover:border-blush-dark hover:text-berry md:gap-2 md:px-3.75 md:py-2.5"
   end
 
-  attr(:page, :atom, required: true, values: [:home, :guide, :playground])
+  attr(:page, :atom, required: true, values: [:home, :playground])
   slot(:actions)
   slot(:inner_block, required: true)
 
@@ -58,13 +58,16 @@ defmodule FloretWeb.Layouts do
         aria-label="Floret"
       >
         {render_slot(@actions)}
-        <.link
+        <a
           :if={@page == :home}
-          class="guide-link inline-flex items-center py-3 font-[560] text-inherit no-underline hover:text-berry"
-          patch={Router.guide_path()}
+          href={Router.learn_path()}
+          target="_blank"
+          rel="noopener"
+          title="Open Learn in a new tab"
+          class="inline-flex items-center gap-1 py-3 font-[560] text-inherit no-underline hover:text-berry"
         >
-          Guide
-        </.link>
+          Learn <.icon name="tabler-arrow-up-right" class="size-[1.1em] max-sm:hidden" />
+        </a>
         <a
           href={Router.docs_path()}
           target="_blank"
@@ -94,22 +97,16 @@ defmodule FloretWeb.Layouts do
         >
           Open playground <.icon class="max-tablet:hidden" name="tabler-arrow-right" />
         </.link>
-        <.link
+        <a
           :if={@page == :playground}
-          id="guide"
+          href={Router.learn_path()}
+          target="_blank"
+          rel="noopener"
+          title="Open Learn in a new tab"
           class={page_link_class()}
-          patch={Router.guide_path()}
         >
-          <.icon name="tabler-book" class="max-xs:hidden" /> Guide
-        </.link>
-        <.link
-          :if={@page == :guide}
-          id="back-to-playground"
-          class={page_link_class()}
-          patch={Router.playground_path()}
-        >
-          <.icon name="tabler-arrow-left" /> Playground
-        </.link>
+          <.icon name="tabler-book" class="max-xs:hidden" /> Learn
+        </a>
       </nav>
     </header>
     {render_slot(@inner_block)}

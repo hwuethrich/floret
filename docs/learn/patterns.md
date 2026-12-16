@@ -79,14 +79,14 @@ nearby samples similar heights, so the points form a ridge. Two extra
 corners close the shape along the bottom.
 
 ```floret
-# A mountain ridge with a different skyline for each seed
+# A new skyline for each seed
 import Floret
 
-seed = value(slider(:seed, 1..12, default: 5))
+seed = slider(:seed, 1..12, default: 5)
 
 ridge =
   for x <- 0..60 do
-    n = noise(x / 10, seed: seed)
+    n = noise(x / 10, seed: value(seed))
     {x, 20 * n}
   end
 
@@ -94,7 +94,11 @@ corners = ridge ++ [{60, 24}, {0, 24}]
 
 corners
 |> path(closed: true)
-|> colored(from: :cyan, to: :slateblue, angle: 90)
+|> colored(
+  from: :cyan,
+  to: :slateblue,
+  angle: 90
+)
 |> show(margin: 2)
 ```
 

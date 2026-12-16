@@ -4,7 +4,6 @@ import { test } from "node:test";
 import { chromium } from "playwright-core";
 import { flower } from "./flower.mjs";
 import { checkEditor } from "./editor.mjs";
-import { checkGuide, checkGuideEntry } from "./guide.mjs";
 import { checkHome } from "./home.mjs";
 
 // BEAM and V8 can differ in the last bits of sin/cos.
@@ -235,8 +234,6 @@ test("Floret static build", { timeout: 90000 }, async t => {
   await page.keyboard.press("Escape");
   await context.setOffline(true);
   requests.length = 0;
-  await checkGuide(page);
-  assert.deepEqual(requests, []);
   await page.click("#examples");
   const showcase = page.getByRole("region", { name: "Asobi showcase" });
   const animations = await showcase.locator("[data-example]").evaluateAll(
@@ -426,8 +423,6 @@ test("Floret static build", { timeout: 90000 }, async t => {
   await standalone.close();
   await sketch("circle()");
   assert.equal(await controls.count(), 0);
-  await context.setOffline(false);
-  await checkGuideEntry(page, url, checkReady);
   await context.setOffline(false);
   await checkHome(page, url);
   assert.deepEqual(sockets, []);

@@ -7,6 +7,9 @@ import { bindKeys } from "./player/keyboard.js";
 import { listen } from "./player/microphone.js";
 import { bindPointer, playback, preparePreview } from "./player/preview.js";
 
+// ExDoc swaps #main on chapter and API navigation without reloading the page.
+const cleanup = [];
+
 function slider(spec, change) {
   const label = document.createElement("label");
   const range = document.createElement("input");
@@ -75,6 +78,7 @@ function audioControl(element, idle, playing, start) {
     if (!entries.at(-1).isIntersecting) session?.abort();
   });
   visibility.observe(element);
+  cleanup.push(() => visibility.disconnect());
 }
 
 function mountPlayer(element, reel, image) {
@@ -110,6 +114,10 @@ function mountPlayer(element, reel, image) {
     else if (!player) start();
   });
   visibility.observe(element);
+  cleanup.push(() => {
+    visibility.disconnect();
+    stop();
+  });
 }
 
 function screenEffects(element, read) {
@@ -124,6 +132,10 @@ function screenEffects(element, read) {
     if (!entries.at(-1).isIntersecting) screen.free();
   });
   visibility.observe(element);
+  cleanup.push(() => {
+    visibility.disconnect();
+    screen.free();
+  });
   return screen;
 }
 
@@ -162,6 +174,7 @@ function mount(element) {
   const positions = new Map();
   const pointer = { mouse_x: 0.5, mouse_y: 0.5 };
   const keys = reacts.some(r => r.key) && keyboard(element, canvas, reacts, paint);
+  if (keys) cleanup.push(() => keys.destroy());
   const screen = reel.screen && screenEffects(element, read);
   let time = 0;
   function read(signal) {
@@ -194,7 +207,8 @@ function mount(element) {
     // Glitch starts with an undistorted frame. Pick a visible burst for
     // readers who start paused, without changing the timing of moving art.
     const offset = !moving && reel.screen?.glitch ? 5.5 : 0;
-    playback(element, button, seconds => paint(seconds + offset));
+    const player = playback(element, button, seconds => paint(seconds + offset));
+    cleanup.push(() => player.destroy());
   } else {
     paint();
   }
@@ -205,12 +219,21 @@ function mount(element) {
 // pausing and resuming the mounted canvas as it enters and leaves the viewport.
 const observer = new IntersectionObserver(entries => {
   for (const { target, isIntersecting } of entries) {
-    if (!isIntersecting) continue;
+    if (!isIntersecting || !target.isConnected) continue;
     observer.unobserve(target);
     mount(target);
   }
 }, { rootMargin: "400px" });
 
-for (const element of document.querySelectorAll(".floret-preview:is([data-reel], [data-stills])")) {
-  observer.observe(element);
-}
+let current;
+window.addEventListener("exdoc:loaded", () => {
+  const main = document.getElementById("main");
+  if (main === current) return;
+  current = main;
+  activeAudio?.abort();
+  observer.disconnect();
+  for (const dispose of cleanup.splice(0)) dispose();
+  for (const element of main.querySelectorAll(".floret-preview:is([data-reel], [data-stills])")) {
+    observer.observe(element);
+  }
+});

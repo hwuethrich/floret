@@ -1,14 +1,13 @@
 # Your first flower
 
-Start with one petal. By the end of this page you’ll have a flower you can
-spin, change and save. The previews run here. Choose **Open in playground**
-on any example to edit it in a new tab.
+Turn one petal into a spinning flower. Drag the slider to change the petal
+count, or choose **Open in playground** to edit any example in a new tab.
 
 ## Draw one petal
 
-A Floret sketch is an Elixir expression that returns a picture. The first
-line brings Floret’s functions into scope. The last line makes a petal 34
-units long and 12 units wide.
+A Floret sketch is an Elixir expression that returns a picture. `import Floret`
+brings the drawing functions into scope. `petal(34, 12)` makes a petal
+34 units long and 12 units wide. `colored(:coral)` fills it with coral.
 
 ```floret
 # A single coral petal

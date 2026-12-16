@@ -1,8 +1,7 @@
-export function syncSlider(input) {
+function syncSlider(input) {
   const progress = (input.valueAsNumber - input.min) / (input.max - input.min);
   input.style.setProperty("--fill", progress * 100 + "%");
   input.nextElementSibling.value = input.value;
-  return progress;
 }
 
 // Show the value immediately, then send at most one snapshot per browser frame.

@@ -45,7 +45,7 @@ defmodule FloretWeb.HomeLive do
           class="flex flex-wrap gap-x-7 gap-y-3.5 text-[15px] *:text-berry-dark *:underline-offset-3"
           aria-label="Explore Floret"
         >
-          <.link patch={Router.guide_path()}>Read the guide</.link>
+          <a href={Router.learn_path()} target="_blank" rel="noopener">Learn Floret</a>
           <a download="floret-examples.zip" href={Gallery.archive()}>Download example code</a>
           <.link patch={Router.playground_path()}>Open playground</.link>
         </nav>
@@ -153,8 +153,7 @@ defmodule FloretWeb.HomeLive do
       </div>
       <div class="relative row-start-2 self-center max-tablet:grid max-tablet:h-36 max-tablet:w-[min(100%,450px)] max-tablet:items-center tablet:col-start-1 tablet:row-span-2 tablet:row-start-1">
         <.sketch_preview
-          id="row"
-          image_class="block max-h-36 w-full object-contain tablet:max-h-[305px]"
+          class="block max-h-36 w-full object-contain tablet:max-h-[305px]"
           picture={@numbers.scene}
           alt={"A row drawn from #{Enum.join(tl(@numbers.values), ", ")}"}
         />

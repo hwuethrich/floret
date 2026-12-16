@@ -207,6 +207,7 @@ export async function checkHome(page, url) {
   const checkExternalLinks = async () => {
     const nav = page.getByRole("navigation", { name: "Floret", exact: true });
     for (const [name, href] of [
+      ["Learn", "doc/your-first-flower.html"],
       ["API docs", "doc/index.html"],
       ["GitHub", "https://github.com/hwuethrich/floret"]
     ]) {
@@ -219,10 +220,6 @@ export async function checkHome(page, url) {
   await checkExternalLinks();
   await page.click("#masthead .wordmark");
   await checkExternalLinks();
-  await page.click("#home-masthead .guide-link");
-  await page.waitForSelector("#flower-demo");
-  await checkExternalLinks();
-  await page.click("#guide-masthead .wordmark");
   await page.click("#home-masthead .launch-link");
   await source.waitFor();
   assert.equal(await page.evaluate(() => window.submissions), 3);

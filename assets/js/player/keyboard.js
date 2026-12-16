@@ -1,4 +1,4 @@
-// The guide and API reference share the same controls. Keep events inside
+// Learn and the API reference share the same controls. Keep events inside
 // the focused example so the same letter can appear in multiple sketches.
 export function bindKeys(element, reacts, redraw) {
   const keys = new Map();

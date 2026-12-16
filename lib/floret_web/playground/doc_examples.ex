@@ -6,10 +6,8 @@ defmodule FloretWeb.Playground.DocExamples do
 
   def modules, do: [Floret, Floret.Drawable, Floret.Picture, Floret.Input]
 
-  def guides do
-    ~w(docs/learn/your-first-flower.md docs/learn/patterns.md docs/learn/motion.md
-       docs/learn/interaction.md docs/learn/drawing-with-data.md)
-  end
+  @chapters ~w(your-first-flower patterns motion interaction drawing-with-data)
+  def guides, do: Enum.map(@chapters, &"docs/learn/#{&1}.md")
 
   def build do
     api = for module <- modules(), %{"en" => markdown} <- docs(module), do: markdown

@@ -29,10 +29,10 @@ jobs:
           mix assets.setup
           MIX_ENV=prod mix floret.build
           mix docs --warnings-as-errors
-      - name: Check startup without host isolation headers
+      - name: Check Pages startup and Learn chapters
         run: |
           npm ci
-          node --test test/pages.test.mjs
+          node --test test/pages.test.mjs test/learn.test.mjs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: public

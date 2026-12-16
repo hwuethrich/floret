@@ -30,7 +30,7 @@ export const CodeExample = {
   },
 
   colorize() {
-    // Keep the LiveComponent's live <mark> intact.
+    // Keep the homepage’s interactive values intact.
     const code = this.el.querySelector("pre code");
     for (const node of Array.from(code.childNodes)) {
       if (node.nodeType === Node.TEXT_NODE) node.replaceWith(highlight(node.data).fragment);

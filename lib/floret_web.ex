@@ -14,14 +14,6 @@ defmodule FloretWeb do
     end
   end
 
-  def live_component do
-    quote do
-      use Phoenix.LiveComponent
-
-      unquote(html_helpers())
-    end
-  end
-
   def html do
     quote do
       use Phoenix.Component
@@ -39,7 +31,7 @@ defmodule FloretWeb do
     end
   end
 
-  defmacro __using__(which) when which in [:live_view, :live_component, :html] do
+  defmacro __using__(which) when which in [:live_view, :html] do
     apply(__MODULE__, which, [])
   end
 end

@@ -63,7 +63,7 @@ defmodule FloretWeb.HomeComponents do
       ]}><.part :for={part <- @sketch.parts} part={part} sketch={@sketch} /></code></pre>
       <div class="mt-4 flex items-center gap-3.5 tablet:mt-6.5">
         <.sketch_link path={Router.demo_path(@sketch)}>Edit in playground</.sketch_link>
-        <.copy_code_button inline />
+        <.copy_code_button />
       </div>
     </div>
     """

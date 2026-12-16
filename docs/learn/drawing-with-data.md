@@ -1,8 +1,8 @@
 # Drawing with data
 
-The same list can be a row of discs, a bar chart or a group of
-jellyfish. Start with a few numbers and decide what each value should
-look like.
+Draw a list of numbers twice, first as discs and then as a bar chart.
+Once you can choose how to draw a number, you can give your own data
+types a picture too. We’ll use a jellyfish.
 
 ## Draw the values directly
 
@@ -57,7 +57,7 @@ Read the last few lines first. They create three jellyfish and draw the
 list. The function above them describes how to draw **one** jellyfish.
 
 ```floret
-# Three jellyfish swimming at different speeds
+# Three jellyfish, three speeds
 import Floret
 
 defmodule Jelly do

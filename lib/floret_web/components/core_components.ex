@@ -2,21 +2,16 @@ defmodule FloretWeb.CoreComponents do
   @moduledoc "Shared icons, code controls and sketch previews."
   use Phoenix.Component
 
-  attr :inline, :boolean, default: false
-
   def copy_code_button(assigns) do
     ~H"""
     <button
       type="button"
-      class={[
-        "copy-example p-2 text-xs leading-none text-[#686579]",
-        if(@inline, do: "relative", else: "absolute top-2 right-2 flex-row-reverse")
-      ]}
+      class="copy-example relative p-2 text-xs leading-none text-[#686579]"
       title="Copy code"
       aria-label="Copy code"
     >
       <.icon name="tabler-copy" class="size-4" />
-      <span class={["empty:hidden", !@inline && "bg-sample"]} role="status"></span>
+      <span class="empty:hidden" role="status"></span>
     </button>
     """
   end
@@ -41,31 +36,24 @@ defmodule FloretWeb.CoreComponents do
       phx-hook="SketchControls"
       data-revision={@revision}
     >
-      <.slider_control
-        :for={slider <- @sliders}
-        control={slider}
-        placement={if @trio, do: :trio, else: :preview}
-      />
+      <.slider_control :for={slider <- @sliders} control={slider} trio={@trio} />
     </div>
     """
   end
 
   attr :control, :map, required: true
-  attr :placement, :atom, values: [:guide, :preview, :trio], default: :guide
+  attr :trio, :boolean, required: true
 
-  def slider_control(assigns) do
+  defp slider_control(assigns) do
     assigns = assign(assigns, :label, assigns.control.name |> String.replace("_", " ") |> String.capitalize())
 
     ~H"""
     <label class={[
       "slider-control flex items-center gap-3.5 self-center bg-white font-[system-ui,sans-serif] text-[14px] leading-[1.35] font-[550] text-[#493d69]",
-      if(@placement == :guide,
-        do: "w-full rounded-control border border-edge px-3 py-0.5",
-        else: "w-[min(100%,350px)] justify-self-center rounded-card px-4 py-1"
-      ),
-      @placement == :trio && "xl:gap-1.75 xl:px-2.75"
+      "w-[min(100%,350px)] justify-self-center rounded-card px-4 py-1",
+      @trio && "xl:gap-1.75 xl:px-2.75"
     ]}>
-      <span class={@placement != :guide && "max-w-[38%] truncate"} title={@control.name}>{@label}</span>
+      <span class="max-w-[38%] truncate" title={@control.name}>{@label}</span>
       <input
         class={[
           "m-0 h-9 min-w-0 flex-1 cursor-pointer appearance-none rounded-[5px] bg-transparent bg-track bg-size-[100%_5px] bg-center bg-no-repeat",
@@ -85,33 +73,13 @@ defmodule FloretWeb.CoreComponents do
     """
   end
 
-  attr :id, :string, required: true
   attr :picture, :any, required: true
   attr :alt, :string, required: true
-  attr :animated, :boolean, default: false
-  attr :controls, :boolean, default: true
-  attr :image_class, :string, default: "block h-[clamp(174px,28cqi,224px)] w-full object-contain"
-  attr :width, :integer, default: 720
-  attr :height, :integer, default: 360
+  attr :class, :string, required: true
 
   def sketch_preview(assigns) do
     ~H"""
-    <div
-      :if={@animated}
-      id={@id}
-      class="motion-preview sticky inset-y-[max(12px,50vh-130px)] grid w-full place-items-center gap-3 @max-demo:max-w-[310px]"
-      phx-hook={if @controls, do: "MotionPreview"}
-      phx-update="ignore"
-      data-reel={JSON.encode!(Floret.Asobi.to_reel(@picture))}
-    >
-      <canvas class="block w-full" role="img" aria-label={@alt} width={@width} height={@height}></canvas>
-      <button
-        :if={@controls}
-        type="button"
-        class="bg-[#29253f] px-3.5 py-1.5 text-[13px] text-white hover:bg-[#423967]"
-      >Play</button>
-    </div>
-    <img :if={!@animated} class={@image_class} alt={@alt} src={svg_url(@picture)} />
+    <img class={@class} alt={@alt} src={svg_url(@picture)} />
     """
   end
 

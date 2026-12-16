@@ -60,13 +60,13 @@ The pupil starts six units left of center and can travel twelve units
 right. At the halfway point it looks straight ahead. Both eyes use the
 same pupil, so they always agree.
 
-## Hold a key or flip a switch
+## Tap a key or flip a switch
 
-Focus the picture, then hold **A** and let go. Tap **S** twice.
+Focus the picture and press **A**. Then tap **S** twice.
 The buttons below the hearts work on touchscreens too.
 
 ```floret
-# A momentary heart and a latched heart
+# A quick pulse and a lasting change
 import Floret
 
 beat = heart(18) |> pulse(to: 1.8)
@@ -80,13 +80,14 @@ beat = heart(18) |> pulse(to: 1.8)
 |> show(size: {84, 50})
 ```
 
-`Floret.key/1` follows the key while you hold it. `Floret.toggle/1`
-remembers its state between presses. Both hearts use the same motion.
+`Floret.key/1` gives the coral heart a quick pulse, even if you keep
+holding **A**. `Floret.toggle/1` keeps the turquoise heart large until
+you press **S** again. Both hearts use the same motion.
 
 ## Turn the petals into an instrument
 
-Tap the petals in order to play a scale. Each petal
-has its own note. `Floret.when_clicked/2` starts a short pulse, and
+Start at the top and tap the petals in order to play a scale. Each
+petal has its own note. `Floret.when_clicked/2` starts a short pulse, and
 `Floret.sounding/2` plays the note on the same tap.
 
 ```floret

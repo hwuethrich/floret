@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://floret.5px.ch/">Home</a> ·
   <a href="https://floret.5px.ch/?page=playground"><strong>Playground</strong></a> ·
-  <a href="https://floret.5px.ch/?page=guide">Guide</a> ·
+  <a href="https://floret.5px.ch/doc/your-first-flower.html">Learn</a> ·
   <a href="https://floret.5px.ch/doc/">API reference</a>
 </p>
 
@@ -32,7 +32,7 @@ petal(32, 14)
 
 `repeat(8)` returns a list of eight petals. `in_fan()` arranges them around a common center, and `spin(every: 8)` turns the flower once every eight seconds. Change the period to `every: 2` to speed it up, or append `|> save("flower.html")` to download the animation.
 
-Try [adjusting the flower with sliders](https://floret.5px.ch/?page=playground&example=controls), [drawing a list of values](https://floret.5px.ch/?page=guide&topic=data), or [changing the spacing in the spiral above](https://floret.5px.ch/?page=playground&example=phyllotaxis). In the [API reference](https://floret.5px.ch/doc/), choose **Open in playground** to edit any visual example.
+Try [adjusting the flower with sliders](https://floret.5px.ch/?page=playground&example=controls), [drawing a list of values](https://floret.5px.ch/doc/drawing-with-data.html), or [changing the spacing in the spiral above](https://floret.5px.ch/?page=playground&example=phyllotaxis). In [Learn](https://floret.5px.ch/doc/your-first-flower.html) and the [API reference](https://floret.5px.ch/doc/), choose **Open in playground** to edit any visual example.
 
 **Run only code you trust.** Sketches can call JavaScript in the page. Save your work before reloading.
 
