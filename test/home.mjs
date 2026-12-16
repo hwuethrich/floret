@@ -204,9 +204,17 @@ export async function checkHome(page, url) {
   await page.locator("#garden .edit-sketch").click();
   await page.waitForFunction(() => document.querySelector("#source").value.includes("Enum.with_index(seeds"));
   await page.locator("#status[data-state=ready]").waitFor();
+  const checkDocsLink = async () => {
+    const link = page.getByRole("navigation", { name: "Floret" }).getByRole("link", { name: "API docs" });
+    assert.equal(await link.getAttribute("href"), "doc/index.html");
+    assert.equal(await link.getAttribute("target"), "_blank");
+  };
+  await checkDocsLink();
   await page.click("#masthead .wordmark");
+  await checkDocsLink();
   await page.click("#home-masthead .guide-link");
   await page.waitForSelector("#flower-demo");
+  await checkDocsLink();
   await page.click("#guide-masthead .wordmark");
   await page.click("#home-masthead .launch-link");
   await source.waitFor();

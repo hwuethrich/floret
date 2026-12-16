@@ -52,7 +52,7 @@ defmodule FloretWeb.Layouts do
           if(@page == :home,
             do:
               "gap-2.25 text-[12px] xs:gap-3.75 xs:text-[13px] tablet:gap-[clamp(18px,2.6vw,34px)] tablet:text-[14px]",
-            else: "gap-3.5 text-[14px]"
+            else: "gap-3.5 text-[14px] max-sm:gap-2 max-xs:text-[13px]"
           )
         ]}
         aria-label="Floret"
@@ -65,6 +65,17 @@ defmodule FloretWeb.Layouts do
         >
           Guide
         </.link>
+        <a
+          href={Router.docs_path()}
+          target="_blank"
+          rel="noopener"
+          aria-label="API docs"
+          title="Open API docs in a new tab"
+          class="inline-flex items-center gap-1 py-3 font-[560] text-inherit no-underline hover:text-berry"
+        >
+          <span>API<span class="max-sm:hidden"> docs</span></span>
+          <.icon name="tabler-arrow-up-right" class="size-[1.1em] max-sm:hidden" />
+        </a>
         <.link
           :if={@page == :home}
           class="launch-link inline-flex items-center gap-[.55em] rounded-full bg-forest p-2.5 font-[560] text-white no-underline hover:bg-berry xs:px-3.5 tablet:px-5 tablet:py-3.25"
@@ -78,7 +89,7 @@ defmodule FloretWeb.Layouts do
           class={page_link_class()}
           patch={Router.guide_path()}
         >
-          <.icon name="tabler-book" /> Guide
+          <.icon name="tabler-book" class="max-xs:hidden" /> Guide
         </.link>
         <.link
           :if={@page == :guide}

@@ -10,6 +10,7 @@ defmodule FloretWeb.Router do
 
   def home_path, do: "?page=home"
   def playground_path, do: "?page=playground"
+  def docs_path, do: "doc/index.html"
 
   def demo_path(sketch) do
     playground_path() <> "&" <> URI.encode_query(demo: sketch.name, values: Enum.join(sketch.values, ","))
