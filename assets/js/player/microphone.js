@@ -1,5 +1,4 @@
-// Use the pinned asobi analyser, but own the stream here. The full player
-// keeps its shared microphone open for 30 seconds after the last unmount.
+// Each documentation example owns its stream and uses the pinned asobi analyser.
 export async function listen(session, draw, status) {
   const { signal } = session;
   const AudioContext = window.AudioContext || window.webkitAudioContext;

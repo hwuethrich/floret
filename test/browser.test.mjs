@@ -40,6 +40,27 @@ async function animates(page) {
   await page.waitForFunction(() => document.querySelector("#stage canvas").toDataURL() !== window.frame);
 }
 
+async function checkSinging(page) {
+  // Feed a generated tone to the real analyser without using the device mic.
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const context = new AudioContext();
+      const sound = context.createOscillator();
+      const output = context.createMediaStreamDestination();
+      sound.connect(output);
+      sound.start();
+      window.tone = sound;
+      window.track = output.stream.getAudioTracks()[0];
+      return output.stream;
+    };
+  });
+  await page.locator("#stage canvas").first().click();
+  await page.waitForFunction(() => AsobiPlayer._internals.sound().mic.volume > 0);
+  await page.getByRole("button", { name: "Stop mic", exact: true }).click();
+  await page.waitForFunction(() => window.track.readyState === "ended");
+  await page.evaluate(() => window.tone.context.close());
+}
+
 // Count copies on the stage and its offscreen layers during one real frame.
 // This catches per-dot or per-letter compositing independently of frame rate.
 async function canvasCopies(page) {
@@ -111,12 +132,20 @@ test("Floret static build", { timeout: 90000 }, async t => {
   assert.equal(await page.locator("#editor-view-host").getAttribute("data-pop-view"), "FloretWeb.PlaygroundLive");
   assert.equal(await page.locator("#editor").getAttribute("phx-submit"), "run");
   assert.equal(await page.evaluate(() => window.submissions), 1);
-  const original = await source.inputValue();
-  assert.equal(original.split("\n")[0], "import Floret");
+  assert.match(await source.inputValue(), /heart\(72\)/);
+  // Keep the independent reference reel separate from the changing catalogue.
+  const original = `import Floret
+count = 4 * 2
+ellipse(12, 38)
+|> move(0, -45)
+|> repeat(count)
+|> in_fan()
+|> colored(["#ff5c7d", "#44d5ff"])
+|> spin(every: 8)`;
   const variant = original.replace("4 * 2", "Enum.sum([5, 7])").replace("every: 8", "every: 2");
-  await hasColors(page, [0xff5c7d, 0x44d5ff]);
+  await hasColors(page, [0xffd700, 0xfff8eb]);
   await animates(page);
-  assert.equal(await page.locator("#details").innerText(), "8 shapes · 8s loop");
+  assert.equal(await page.locator("#details").innerText(), "9 shapes · 12s loop");
   assert.ok(requests.every(([method, path]) => method === "GET" && path.startsWith(url)));
   // The source tree is absent from a deployment. Only runtime modules live outside the bundles.
   const bundles = requests
@@ -138,6 +167,7 @@ test("Floret static build", { timeout: 90000 }, async t => {
   });
 
   await context.setOffline(true);
+  await source.fill(original);
   await checkEditor(page);
   for (const [code, expected, shortcut] of [
     [original, flower(), "Control+Enter"],
@@ -235,23 +265,25 @@ test("Floret static build", { timeout: 90000 }, async t => {
   await context.setOffline(true);
   requests.length = 0;
   await page.click("#examples");
-  const showcase = page.getByRole("region", { name: "asobi showcase" });
-  const animations = await showcase.locator("[data-example]").evaluateAll(
+  const groups = page.locator("#choices section");
+  assert.deepEqual(await groups.locator("h2").allInnerTexts(),
+    ["Getting started", "Generative art", "Play with it", "Going further"]);
+  const examples = await groups.locator("[data-example]").evaluateAll(
     buttons => buttons.map(b => b.dataset.example)
   );
-  assert.equal(new Set(animations).size, 12);
+  assert.equal(new Set(examples).size, 20);
   assert.ok(await page.locator("#choices").evaluate(menu => {
     const rect = menu.getBoundingClientRect();
     return rect.left >= 0 && rect.right <= innerWidth && menu.scrollWidth <= menu.clientWidth;
   }));
-  await page.click('[data-example="bubble_sort"]');
-  assert.match(await source.inputValue(), /Enum.split/);
+  await page.click('[data-example="cellular_automata"]');
+  assert.match(await source.inputValue(), /Stream.iterate/);
   await page.click("#examples");
-  await page.click('[data-example="sun"]');
+  await page.click('[data-example="boing"]');
   assert.equal(await page.evaluate(() => window.submissions), 1);
   await run.click();
   await checkReady();
-  await hasColors(page, [0xffc64b, 0xff754a]);
+  await hasColors(page, [0xffd700, 0xff7f50]);
   await page.click("#examples");
   await page.click("#restore");
   assert.equal(await source.inputValue(), edited);
@@ -259,41 +291,59 @@ test("Floret static build", { timeout: 90000 }, async t => {
   assert.ok(requests.every(([method, path]) => method === "GET" && path.startsWith(url)));
   requests.length = 0;
   await context.setOffline(true);
-  for (const id of await page.locator("[data-example]").evaluateAll(nodes => nodes.map(b => b.dataset.example))) {
+  const animations = ["hello_floret", "inchworm", "boing", "fireflies", "sunflower", "paper_butterfly",
+    "kaleidoscope", "orrery", "fireworks", "disco_garden"];
+  for (const id of examples) {
     await page.click("#examples");
     await page.click(`[data-example="${id}"]`);
     await run.click();
     await wait();
     assert.equal(await page.locator("#error").textContent(), "", id + ": " + await page.locator("#error").textContent());
-    if (animations.includes(id) || id === "fireworks") await animates(page);
-    if (id === "led_wall" || id === "fireworks") {
-      // Stagger copies of one sampled animation, sharing the frame table.
+    if (animations.includes(id)) await animates(page);
+    if (id === "fireworks") {
       assert.equal(await page.evaluate(() => window.reel.frames.length), 1);
     }
-    if (id === "led_wall") {
-      assert.equal(await page.locator("#details").innerText(), "2040 shapes · 2s loop");
-      assert.equal(await page.locator("#preview-footer #swatches").count(), 0);
-    }
-    if (id === "led_wall" || id === "poster") {
+    if (["sunflower", "cellular_automata", "paper_butterfly", "fireworks"].includes(id)) {
       const copies = await canvasCopies(page);
       assert.ok(copies < 20, `${id} used ${copies} canvas copies in one frame`);
     }
-    if (id === "bubble_sort") {
-      assert.equal(await page.locator("#details").innerText(), "28 shapes · 8s loop");
-      const heights = await page.evaluate(() => {
-        const { frames, shapes } = window.reel;
-        const [[, bars]] = frames[0].at(-1);
-        // Each placed bar is ["move", x, y, ["draw", shapeId, lookId]].
-        return bars.map(([, , , draw]) => shapes[draw[1]].at(-1));
-      });
-      assert.deepEqual(heights, Array.from({ length: 28 }, (_, i) => (i + 1) * 4));
+    if (id === "truchet_tiles") assert.equal(await page.getAttribute("#download", "download"), "tiles.svg");
+    if (id === "kaleidoscope") assert.equal(await page.locator("#preview input[type=range]").count(), 3);
+    if (id === "whos_there") {
+      const canvas = page.locator("#stage canvas").first();
+      await canvas.hover({ position: { x: 30, y: 30 } });
+      const left = await canvas.evaluate(c => c.toDataURL());
+      await canvas.hover({ position: { x: 200, y: 60 } });
+      await page.waitForFunction(before => document.querySelector("#stage canvas").toDataURL() !== before, left);
     }
-    if (id === "discs") {
-      assert.deepEqual(await page.evaluate(() => window.reel.shapes), [["circle", 1], ["circle", 2], ["circle", 3]]);
-      await hasColors(page, [0xffffff]);
+    if (id === "lights_out") {
+      const canvas = page.locator("#stage canvas").first();
+      const { width, height } = await canvas.boundingBox();
+      const scale = Math.min(width / 240, height / 174);
+      // Middle window on the top floor of the tallest building.
+      await canvas.click({ position: { x: width / 2 - 28 * scale, y: height / 2 - 11 * scale } });
+      await animates(page);
+      await page.keyboard.press("l");
+      await hasColors(page, [0xffe78b]);
     }
-    if (id === "slider") assert.equal(await page.locator("#stage input[type=range]").count(), 1);
+    if (id === "pocket_drums") {
+      const canvas = page.locator("#stage canvas").first();
+      const { width, height } = await canvas.boundingBox();
+      await canvas.click({ position: { x: width * 0.15, y: height * 0.45 } });
+      await page.keyboard.press("s");
+      assert.deepEqual(await page.evaluate(() => AsobiPlayer._internals.sound().played.map(p => p.sound)),
+        ["kick", "snare"]);
+    }
+    if (id === "sing_to_me") await checkSinging(page);
+    if (id === "disco_garden") {
+      assert.equal(await page.evaluate(() => AsobiPlayer._internals.sound().song.playing), false);
+      await page.locator("#stage canvas").first().click();
+      await page.waitForFunction(() => window.AsobiPlayer._internals.sound().song?.time > 0);
+      await page.getByRole("button", { name: "Stop music", exact: true }).click();
+      assert.equal(await page.evaluate(() => AsobiPlayer._internals.sound().song.playing), false);
+    }
   }
+  assert.equal(await page.locator("#preview-footer #swatches").count(), 0);
   assert.deepEqual(requests, []);
   async function sketch(code) {
     await source.fill("import Floret\n\n" + code);

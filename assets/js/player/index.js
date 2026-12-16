@@ -1,3 +1,4 @@
+import groove from "../../audio/groove.mp3";
 import { configureKnobs } from "./knobs.js";
 
 // asobi keeps its clock running between updates. Offset an outer loop so
@@ -17,14 +18,35 @@ function loopDelay(player, previous, period) {
 export function mountPlayer(preview) {
   const stage = preview.querySelector("#stage");
   const download = preview.querySelector("#download");
+  const stop = preview.querySelector("#stop-audio");
   const player = window.AsobiPlayer.mount(stage, {
-    controls: false, keys: false, code: false, knobs: true, sound: true
+    controls: false, keys: false, code: false, knobs: true, sound: true,
+    // The playground's sample can start even after the tab goes offline.
+    song: src => src === "assets/groove.mp3" ? groove : src,
+    onAudioStart(microphone) {
+      stop.querySelector("#audio-label").textContent = microphone ? "Stop mic" : "Stop music";
+      stop.hidden = false;
+    }
   });
+
+  function stopAudio() {
+    player.stopAudio();
+    stop.hidden = true;
+  }
+
+  // LiveView keeps the editor mounted while the homepage is visible.
+  const page = preview.closest("#playground-page");
+  const visibility = new MutationObserver(() => {
+    if (page.hidden) stopAudio();
+  });
+  visibility.observe(page, { attributes: true, attributeFilter: ["hidden"] });
+  stop.onclick = stopAudio;
 
   let previous, lastRevision;
 
   function present({ reel, file, knobs, interactive, revision }) {
     const checked = window.AsobiCheck.reel(reel);
+    if (lastRevision !== revision) stopAudio();
     const [kind, word] = checked.scene;
     const loop = interactive && kind === "word" && !word.delay;
     if (loop && previous && previous.revision === revision && previous.is === word.is) {
@@ -52,6 +74,9 @@ export function mountPlayer(preview) {
   return {
     present,
     destroy() {
+      visibility.disconnect();
+      stop.onclick = null;
+      stopAudio();
       if (download.href) URL.revokeObjectURL(download.href);
       player.destroy();
     }

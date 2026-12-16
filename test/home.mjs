@@ -230,7 +230,7 @@ export async function checkHome(page, url) {
   await page.getByRole("link", { name: "Download example code" }).click();
   assert.equal((await download).suggestedFilename(), "floret-examples.zip");
 
-  for (const id of ["lace", "type_rings", "tunnel"]) {
+  for (const id of ["alpine_dusk", "paper_butterfly", "disco_garden"]) {
     const previous = await page.locator("#details").innerText();
     if (!await home.isVisible()) await page.click("#masthead .wordmark");
     const sketch = page.locator("#gallery-" + id);
@@ -242,6 +242,12 @@ export async function checkHome(page, url) {
     assert.equal(await source.inputValue(), await example.getAttribute("data-source"));
   }
   assert.equal(await page.evaluate(() => window.submissions), 6);
+  await page.locator("#stage canvas").first().click();
+  await page.waitForFunction(() => window.AsobiPlayer._internals.sound().song?.playing);
+  await page.click("#masthead .wordmark");
+  await home.waitFor();
+  await page.waitForFunction(() => !window.AsobiPlayer._internals.sound().song?.playing);
+  await page.click("#home-masthead .launch-link");
   await page.click("#examples");
   await page.click("#restore");
   assert.equal(await source.inputValue(), draft);

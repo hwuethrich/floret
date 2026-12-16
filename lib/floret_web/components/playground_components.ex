@@ -20,17 +20,20 @@ defmodule FloretWeb.PlaygroundComponents do
         id="choices"
         hidden
         class={[
-          "absolute top-[calc(100%+6px)] right-0 z-2 grid max-h-[75dvh] w-[min(360px,100vw-2*var(--margin))] grid-cols-2 overflow-y-auto rounded-[13px] border border-[#e0e0e9] bg-white p-1.5 shadow-[0_8px_24px_#28244917]",
+          "absolute top-[calc(100%+6px)] right-0 z-2 grid max-h-[75dvh] w-[min(396px,100vw-2*var(--margin))] grid-cols-2 gap-y-1.5 overflow-y-auto rounded-[13px] border border-[#e0e0e9] bg-white p-1.5 shadow-[0_8px_24px_#28244917]",
           "[&_button]:w-full [&_button:hover]:bg-blush [&_button:hover]:text-berry max-md:[&_button]:min-h-10 max-md:[&_button]:gap-1.25 max-md:[&_button]:p-2"
         ]}
       >
         <button id="restore" class="col-span-full text-berry" hidden>Restore my sketch</button>
         <section
           :for={group <- @groups}
-          class="not-first-of-type:border-l not-first-of-type:border-rule not-first-of-type:pl-1.5"
+          class="border-rule nth-of-type-[even]:border-l nth-of-type-[even]:pl-1.5 nth-of-type-[n+3]:border-t"
           aria-labelledby={"#{group.id}-title"}
         >
-          <h2 id={"#{group.id}-title"} class="flex items-center p-2.5 text-[12px] text-muted">
+          <h2
+            id={"#{group.id}-title"}
+            class="flex items-center p-2.5 text-[12px] font-semibold text-berry-dark"
+          >
             {group.title}
           </h2>
           <button
@@ -188,6 +191,10 @@ defmodule FloretWeb.PlaygroundComponents do
         <h2 id="preview-title" class="flex items-center gap-2.5 text-[15px] font-[550]">
           <.icon name="tabler-eye" class="size-5 text-hint" /> Preview
         </h2>
+        <button id="stop-audio" type="button" class="ml-auto hover:bg-white/10" hidden>
+          <.icon name="tabler-player-stop-filled" class="size-4" />
+          <span id="audio-label">Stop audio</span>
+        </button>
         <button
           id="expand"
           class="group hover:bg-white/10"

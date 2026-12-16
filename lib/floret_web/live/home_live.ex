@@ -216,6 +216,12 @@ defmodule FloretWeb.HomeLive do
       >
         Keep <em class="text-berry">playing.</em>
       </h2>
+      <p class="mt-3 mb-0 text-[17px] leading-normal max-tablet:text-center">
+        Open a sketch to change the code, or try all {Gallery.count()} in the <.link
+          patch={Router.playground_path()}
+          class="text-berry-dark underline-offset-3"
+        >playground</.link>.
+      </p>
       <div class="sketches mx-auto mt-7.5 grid max-w-[440px] grid-cols-1 gap-8 tablet:mt-9.5 tablet:max-w-none tablet:grid-cols-3 tablet:gap-3.5 desktop:gap-6">
         <article
           :for={sketch <- @gallery}
@@ -232,6 +238,11 @@ defmodule FloretWeb.HomeLive do
             <canvas class="block w-full rounded-xl" width="640" height="360" aria-hidden="true"></canvas>
             <span class="mt-3 flex items-center gap-1.5 font-[550]">
               {sketch.label} <.icon name="tabler-arrow-up-right" class="size-[1.1em]" />
+              <.icon
+                :if={sketch.music}
+                name="tabler-music"
+                class="ml-auto size-[1.1em]"
+              />
             </span>
           </.link>
           <.motion_button class="right-2.5 bottom-12.5 size-8.25 bg-[#16142dc2] text-white hover:bg-[#5035a8]" />
@@ -291,12 +302,13 @@ defmodule FloretWeb.HomeLive do
             (<code>|&gt;</code>) connects those steps.
           </p>
           <p>
-            The three sketches above are Elixir adaptations of <a
+            asobi’s animation player draws the spinning flower, the swaying wildflowers and the
+            sketches above. The
+            <a
               href="https://github.com/Hayato1031/asobi/tree/5e56244b51f1d242efc4e7007d73fcd65a5108d2/examples/showcase"
               target="_blank"
               rel="noopener"
-            >asobi’s originals</a>.
-            asobi’s animation player draws them here, along with the spinning logo and the swaying wildflowers.
+            >original asobi examples</a> are worth exploring too.
           </p>
         </div>
         <div>

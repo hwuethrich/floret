@@ -3,35 +3,37 @@ defmodule FloretWeb.Playground.Examples do
 
   @directory Path.expand("../../../priv/examples", __DIR__)
   @sections [
-    {:basics, "Floret",
+    {:basics, "Getting started",
      [
-       flower: "Spinning flower",
-       controls: "Flower sliders",
-       garden: "Wildflower garden",
-       discs: "Data to discs",
-       fireworks: "Fireworks",
-       spiral: "Sine spiral",
-       bars: "Dancing bars",
-       letters: "Type wave",
-       slider: "Kaleidoscope",
-       sun: "Sunburst",
-       orbit: "Orbit",
-       still: "Still bloom"
+       hello_floret: "Hello, Floret",
+       inchworm: "Inchworm",
+       color_theory: "Color theory",
+       boing: "Boing!",
+       fireflies: "Fireflies"
      ]},
-    {:showcase, "asobi showcase",
+    {:patterns, "Generative art",
      [
-       galaxy: "Spiral galaxy",
-       tunnel: "Neon tunnel",
-       orbits: "Planetary orbits",
-       lace: "Folding lace",
-       seigaiha: "Seigaiha waves",
-       spectrum: "Radial spectrum",
-       led_wall: "LED wall",
-       type_rings: "Type rings",
-       poster: "Kinetic poster",
-       moire: "Moiré",
-       phyllotaxis: "Phyllotaxis",
-       bubble_sort: "Bubble sort"
+       sunflower: "Sunflower",
+       truchet_tiles: "Truchet tiles",
+       alpine_dusk: "Alpine dusk",
+       paper_butterfly: "Paper butterfly",
+       string_art: "String art"
+     ]},
+    {:interactive, "Play with it",
+     [
+       whos_there: "Who’s there?",
+       kaleidoscope: "Kaleidoscope",
+       lights_out: "Lights out",
+       pocket_drums: "Pocket drums",
+       sing_to_me: "Sing to me"
+     ]},
+    {:advanced, "Going further",
+     [
+       orrery: "Orrery",
+       fireworks: "Fireworks",
+       cellular_automata: "Cellular automata",
+       off_air: "Off air",
+       disco_garden: "Disco garden"
      ]}
   ]
 

@@ -1345,10 +1345,28 @@
       pointer.x = e.clientX; pointer.y = e.clientY;
       pointer.inside = true; pointer.seen = true;
     }
+    // Floret: let the host stop a loop or microphone without losing the picture.
+    function startAudio() {
+      token.started = true;
+      if (wants.mic || wants.own) {
+        soundStart(wants.mic, wants.own);
+        if (options.onAudioStart && (wants.mic || reel.song)) options.onAudioStart(wants.mic);
+      }
+    }
+    function stopAudio() {
+      if (!token.started) return;
+      token.started = false;
+      if (!wants.mic && !wants.own) return;
+      songWant(token, null);
+      soundWant(token, false, false);
+      if (!sound.wanting.length) soundRelease();
+      // Re-arm the same reel, waiting for a new gesture.
+      update(reel);
+    }
+
     function onPointerDown(e) {
       onPointerMove(e);
-      token.started = true;
-      if (wants.mic || wants.own) soundStart(wants.mic, wants.own);
+      startAudio();
       if (!prep || !prep.has.click || frozen !== null || leader !== null || onKnob(e.target)) return;
       // `click` is unreliable while the picture is replaced many times a second.
       var list = pic ? hitAt(e.clientX, e.clientY) : copiesAt(e.target), c = ck(performance.now());
@@ -1534,8 +1552,7 @@
       // A key is this player's when its keys are on (the only player on the
       // page) or the pointer is over it; only then does it start the sound (L never: the meter).
       if ((useKeys || pointer.inside) && (k !== "l" || takes(e.key))) {
-        token.started = true;
-        if (wants.mic || wants.own) soundStart(wants.mic, wants.own);
+        startAudio();
       }
       if (reactToKey(e) || !useKeys) return;
       if (k === "c") { if (useCode) toggleCode(); }
@@ -1661,6 +1678,7 @@
 
     return {
       update: update,
+      stopAudio: stopAudio,
       takes: takes,
       hold: hold,
       lead: lead,

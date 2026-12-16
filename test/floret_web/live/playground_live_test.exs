@@ -11,17 +11,19 @@ defmodule FloretWeb.PlaygroundLiveTest do
   test "each example has a unique menu entry and matches its Elixir source", %{socket: socket} do
     examples = for section <- socket.assigns.groups, entry <- section.examples, do: entry
     ids = Enum.map(examples, & &1.id)
+    assert Enum.map(socket.assigns.groups, &length(&1.examples)) == [5, 5, 5, 5]
     assert Enum.uniq(ids) == ids
     assert socket.assigns.initial_source == hd(examples).source
 
     sources =
       for section <- socket.assigns.groups, entry <- section.examples do
+        assert FloretWeb.Gallery.source(Atom.to_string(entry.id)) == entry.source
         path = "priv/examples/#{section.id}/#{entry.id}.exs"
         assert entry.source == String.trim_trailing(File.read!(path))
         path
       end
 
-    assert Enum.sort(sources) == Path.wildcard("priv/examples/**/*.exs")
+    assert Enum.sort(["priv/examples/home/garden.exs" | sources]) == Path.wildcard("priv/examples/**/*.exs")
   end
 
   test "a run returns immediately, ignores duplicates and keeps the reel out of assigns", %{

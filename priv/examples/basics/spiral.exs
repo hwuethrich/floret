@@ -1,9 +1,0 @@
-import Floret
-
-1..100
-|> Enum.map(&(:math.sin(&1 / 10) * 20 + 25))
-|> draw()
-|> in_spiral()
-|> colored([:purple, :blue, :cyan])
-|> spin(every: 20)
-|> show()

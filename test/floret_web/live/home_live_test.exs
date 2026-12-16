@@ -6,6 +6,7 @@ defmodule FloretWeb.HomeLiveTest do
   alias FloretWeb.Gallery
   alias FloretWeb.HomeLive
   alias FloretWeb.HomeLive.Sketch
+  alias FloretWeb.Playground.Examples
   alias FloretWeb.PlaygroundLive
   alias FloretWeb.Router
   alias Phoenix.LiveView.Socket
@@ -21,13 +22,17 @@ defmodule FloretWeb.HomeLiveTest do
     {:ok, app} = AppLive.mount(%{}, %{}, %Socket{})
     {:ok, editor} = PlaygroundLive.mount(%{}, %{}, %Socket{})
 
+    assert Enum.map(Gallery.sketches(), & &1.id) == ~w(alpine_dusk paper_butterfly disco_garden)
+
     for sketch <- Gallery.sketches() do
       path = Router.example_path(sketch.id)
       params = URI.decode_query(URI.parse(path).query)
       {:noreply, page} = AppLive.handle_params(params, path, app)
       assert page.assigns.page == :playground
       {:ok, opened} = PlaygroundLive.update(page.assigns.playground, editor)
-      assert opened.assigns.initial_source == String.trim_trailing(File.read!("priv/examples/showcase/#{sketch.id}.exs"))
+      scene = Floret.Script.eval(opened.assigns.initial_source)
+      assert JSON.decode!(sketch.reel) == Asobi.to_reel(%{scene | song: nil})
+      if sketch.id == "disco_garden", do: assert(scene.song["src"] == "assets/groove.mp3")
     end
   end
 
@@ -45,15 +50,18 @@ defmodule FloretWeb.HomeLiveTest do
     contents = Map.new(files)
     assert contents[~c"ASOBI-LICENSE"] =~ "Hayato1031"
     assert String.trim_trailing(contents[~c"home/flower.exs"]) == Sketch.flower().source
-    assert String.trim_trailing(contents[~c"basics/garden.exs"]) == Gallery.source("garden")
+    assert String.trim_trailing(contents[~c"home/garden.exs"]) == Gallery.source("garden")
     assert String.trim_trailing(contents[~c"home/list.exs"]) == Sketch.numbers().source
-    assert String.trim_trailing(contents[~c"showcase/lace.exs"]) == Gallery.source("lace")
+
+    for group <- Examples.groups(), example <- group.examples do
+      assert contents[~c"#{group.id}/#{example.id}.exs"] == example.source <> "\n"
+    end
   end
 
-  test "unknown or unfeatured sketches cannot run through a gallery link" do
+  test "unknown sketches cannot run through a gallery link" do
     {:ok, editor} = PlaygroundLive.mount(%{}, %{}, %Socket{})
 
-    for id <- ["circle(42)", "led_wall", "../logo", nil] do
+    for id <- ["circle(42)", "unknown", "../gallery", nil] do
       assert is_nil(Gallery.source(id))
       {:ok, opened} = PlaygroundLive.update(%{"example" => id}, editor)
       assert opened.assigns.initial_source == editor.assigns.initial_source

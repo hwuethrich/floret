@@ -19,10 +19,11 @@ test("GitHub Pages boots Popcorn with no host headers under a project path", { t
     if (response.request().isNavigationRequest()) navigations.push(response.fromServiceWorker());
   });
 
-  const sketch = url + "?page=playground&example=lace";
+  const sketch = url + "?page=playground&example=paper_butterfly";
   await page.goto(sketch);
   await page.waitForSelector("#stage.loaded");
   assert.equal(page.url(), sketch);
+  assert.match(await page.inputValue("#source"), /mirror\(wing\)/);
   assert.equal(await page.evaluate(() => window.crossOriginIsolated), true);
   assert.deepEqual(navigations, [false, true]);
   assert.equal(await page.locator("#status").textContent(), "Ready");

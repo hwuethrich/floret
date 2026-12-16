@@ -10,7 +10,7 @@ config :esbuild,
   floret: [
     # Phoenix and LocalLiveView come from the same dependencies as the BEAM app.
     env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)},
-    args: ~w(assets/js/app.js --bundle --format=esm
+    args: ~w(assets/js/app.js --bundle --format=esm --loader:.mp3=dataurl
       --entry-names=[name] --outdir=public/assets
       --alias:local_live_view=./deps/local_live_view/local-live-view/assets/local_live_view/index.ts
       --alias:@swmansion/popcorn=../out/index.mjs

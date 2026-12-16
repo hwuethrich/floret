@@ -1,5 +1,6 @@
 import Floret
 
+# Adapted from asobi's hanabi.rb. Change the seed to move the bursts.
 spark = petal(15, 1.8) |> move(up: 28)
 
 burst =
@@ -18,6 +19,6 @@ burst
   |> opacity(1 - t ** 4)
 end)
 |> one_by_one()
-|> trail(4)
+|> trail(1, gap: 0.08)
 |> glowing(3)
 |> show(background: "#070812", size: {360, 200})
