@@ -4,20 +4,17 @@ defmodule FloretWeb.AppLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, visited: MapSet.new(), playground: %{})}
+    {:ok, assign(socket, visited: MapSet.new())}
   end
 
   @impl true
   def handle_params(params, url, socket) do
-    page = Router.page(url)
-
-    # Keep the selected sketch on the homepage so Back preserves any edits.
-    playground = if page == :playground, do: Map.take(params, ~w(example demo values)), else: socket.assigns.playground
+    route = Router.route(params, url)
 
     socket =
       socket
-      |> assign(page: page, playground: playground)
-      |> update(:visited, &MapSet.put(&1, page))
+      |> assign(:route, route)
+      |> update(:visited, &MapSet.put(&1, route.page))
 
     {:noreply, socket}
   end
@@ -28,13 +25,13 @@ defmodule FloretWeb.AppLive do
     <div
       id="pages"
       phx-hook="Navigation"
-      data-page={@page}
+      data-page={@route.page}
       data-mark={Layouts.mark()}
     >
       <div
         id="home-page"
         class="mx-auto max-w-[1110px] text-forest outline-none [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-focus"
-        hidden={@page != :home}
+        hidden={@route.page != :home}
         tabindex="-1"
       >
         <Layouts.local_page
@@ -43,12 +40,17 @@ defmodule FloretWeb.AppLive do
           view={FloretWeb.HomeLive}
         />
       </div>
-      <div id="playground-page" class="focus:outline-none" hidden={@page != :playground} tabindex="-1">
+      <div
+        id="playground-page"
+        class="focus:outline-none"
+        hidden={@route.page != :playground}
+        tabindex="-1"
+      >
         <Layouts.local_page
           :if={MapSet.member?(@visited, :playground)}
           id="editor-view"
           view={FloretWeb.PlaygroundLive}
-          params={@playground}
+          params={@route}
         />
       </div>
     </div>

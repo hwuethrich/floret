@@ -19,6 +19,7 @@ defmodule FloretWeb.CoreComponents do
   attr :id, :string, required: true
   attr :sliders, :list, required: true
   attr :revision, :integer, required: true
+  attr :on_change, :string, required: true
 
   def slider_controls(assigns) do
     assigns = assign(assigns, :trio, length(assigns.sliders) == 3)
@@ -36,6 +37,7 @@ defmodule FloretWeb.CoreComponents do
       aria-label="Sketch controls"
       phx-hook="SketchControls"
       data-revision={@revision}
+      data-on-change={@on_change}
     >
       <.slider_control :for={slider <- @sliders} control={slider} trio={@trio} />
     </div>

@@ -12,7 +12,7 @@
   <a href="https://floret.5px.ch/doc/">API reference</a>
 </p>
 
-[![The Floret editor beside a golden spiral of 320 seeds. Open the Sunflower sketch.](docs/playground.png)](https://floret.5px.ch/playground?example=sunflower)
+[![The Floret editor beside a golden spiral of 320 seeds. Open the Sunflower sketch.](docs/playground.png)](https://floret.5px.ch/playground?load=example:sunflower)
 
 Floret is a drawing library and playground for Elixir. [Popcorn](https://github.com/software-mansion/popcorn) runs Elixir and Phoenix LiveView in your browser using WebAssembly. The whole site ships as static files, and you can keep drawing offline once it loads.
 
@@ -36,10 +36,10 @@ petal(32, 14)
 
 In the playground, open the filename dropdown above the editor, pick a sketch and press **Run**. Choose **Restore my sketch** to return to your edits.
 
-- **Getting started** — Combine two rotations in [Comet tails](https://floret.5px.ch/playground?example=comet_tails).
-- **Generative art** — Change the frequency in [Chladni plates](https://floret.5px.ch/playground?example=chladni_plates) to rearrange thousands of grains.
-- **Play with it** — Tap a bead in [Glass harp](https://floret.5px.ch/playground?example=glass_harp), then sweep across the strings.
-- **Going further** — Tap [Afterglow](https://floret.5px.ch/playground?example=afterglow) to start the [original track](assets/audio/afterglow.mp3). Change the ribbon pattern and light trails as the music plays.
+- **Getting started** — Combine two rotations in [Comet tails](https://floret.5px.ch/playground?load=example:comet_tails).
+- **Generative art** — Change the frequency in [Chladni plates](https://floret.5px.ch/playground?load=example:chladni_plates) to rearrange thousands of grains.
+- **Play with it** — Tap a bead in [Glass harp](https://floret.5px.ch/playground?load=example:glass_harp), then sweep across the strings.
+- **Going further** — Tap [Afterglow](https://floret.5px.ch/playground?load=example:afterglow) to start the [original track](assets/audio/afterglow.mp3). Change the ribbon pattern and light trails as the music plays.
 
 **Run only code you trust.** Sketches can call JavaScript in the page. Save your work before reloading.
 

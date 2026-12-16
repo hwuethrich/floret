@@ -45,15 +45,15 @@ export function mountPlayer(preview) {
     stop.hidden = true;
   }
 
-  // LiveView keeps the editor mounted while the homepage is visible.
-  const page = preview.closest("#playground-page");
-  const visibility = new MutationObserver(() => {
-    if (page.hidden) stopAudio();
-  });
-  visibility.observe(page, { attributes: true, attributeFilter: ["hidden"] });
   stop.onclick = stopAudio;
+  let previous, lastRevision, downloadUrl;
 
-  let previous, lastRevision;
+  // LiveView owns the label and filename. Blob URLs belong to this player.
+  function sync() {
+    if (preview.dataset.active !== "true") stopAudio();
+    if (downloadUrl) download.href = downloadUrl;
+    else download.removeAttribute("href");
+  }
 
   function present({ reel, file, knobs, interactive, revision }) {
     const checked = window.AsobiCheck.reel(reel);
@@ -68,59 +68,23 @@ export function mountPlayer(preview) {
     configureKnobs(stage, knobs, { reset: lastRevision !== revision, playground: true });
     lastRevision = revision;
     previous = loop ? { revision, is: word.is, every: word.every, delay: word.delay || 0 } : null;
-    if (download.href) URL.revokeObjectURL(download.href);
-    download.removeAttribute("href");
-    download.hidden = !file;
-    if (file) {
-      download.href = URL.createObjectURL(new Blob([file.data], { type: file.mime }));
-      download.download = file.name;
-      download.textContent = file.mime === "text/html" ? "Download HTML" : "Download SVG";
-    }
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = file ? URL.createObjectURL(new Blob([file.data], { type: file.mime })) : null;
+    // A second export with identical metadata may not trigger a DOM patch.
+    sync();
     stage.classList.add("loaded");
-    const details = describe(reel, interactive);
-    preview.querySelector("#details").textContent = details;
-    stage.setAttribute("aria-label", details);
   }
 
   return {
     present,
+    sync,
     destroy() {
-      visibility.disconnect();
       stop.onclick = null;
       stopAudio();
-      if (download.href) URL.revokeObjectURL(download.href);
+      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
       player.destroy();
       preload.abort();
       if (songs.has(track)) URL.revokeObjectURL(songs.get(track));
     }
   };
-}
-
-function describe(reel, interactive) {
-  let count = 0;
-  const periods = new Set();
-  function visit(node) {
-    if (!node) return;
-    switch (node[0]) {
-      case "draw": count++; return;
-      case "group": case "tiles": node[1].forEach(visit); return;
-      case "move": visit(node[3]); return;
-      case "frames":
-        periods.add(node[2]);
-        // A transform track shares a child. For full scenes, describe the
-        // first frame so a shape is never counted once per animation frame.
-        if (node[5]) visit(node[5]);
-        else reel.frames[node[1]][0].forEach(visit);
-        return;
-      case "word": periods.add(node[1].every); break;
-      case "react": interactive = true; break;
-    }
-    visit(node[2]);
-  }
-  visit(reel.scene);
-  const loop = periods.size === 1 ? `${[...periods][0]}s loop` : periods.size ? "Animated" : "Still";
-  const motion = interactive ? "Interactive" : loop;
-  if (!count) return motion;
-  const noun = count === 1 ? "shape" : "shapes";
-  return `${count} ${noun} · ${motion}`;
 }

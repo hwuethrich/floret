@@ -7,6 +7,7 @@ defmodule FloretWeb.HomeLive.Sketch do
   import Floret
 
   @shapes [:droplet, :heart, :triangle, :square]
+
   @gradients [
     [:lavender, :blueviolet],
     [:gold, :crimson],
@@ -15,6 +16,7 @@ defmodule FloretWeb.HomeLive.Sketch do
     [:coral, :mediumvioletred]
   ]
   @gradient_indices 0..(length(@gradients) - 1)
+
   @colors [:slateblue, :coral, :orange, :seagreen, :hotpink, :royalblue, :tomato, :indigo]
 
   def flower, do: build("flower", [1, 72, 48, 8, 12, 4])
@@ -35,12 +37,12 @@ defmodule FloretWeb.HomeLive.Sketch do
     end
   end
 
-  def source(%{"demo" => name, "values" => values}) when is_binary(values) and byte_size(values) <= 32 do
+  def source(name, values) when is_binary(values) and byte_size(values) <= 32 do
     choices = values |> String.split(",") |> Enum.map(&parse/1)
     if sketch = build(name, choices), do: sketch.source
   end
 
-  def source(_), do: nil
+  def source(_, _), do: nil
 
   defp parse(value) do
     case Integer.parse(value) do

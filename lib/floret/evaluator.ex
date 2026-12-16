@@ -4,15 +4,17 @@ defmodule Floret.Evaluator do
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, nil, name: __MODULE__)
 
-  @doc "Evaluate without blocking the local view. The caller receives {:evaluated, result}."
-  def submit(source, values \\ %{}), do: GenServer.cast(__MODULE__, {:evaluate, self(), source, values})
+  @doc "Evaluate asynchronously. The caller receives {:evaluated, request_id, result}."
+  def submit(source, values \\ %{}, request_id \\ make_ref()) do
+    GenServer.cast(__MODULE__, {:evaluate, self(), request_id, source, values})
+  end
 
   @impl true
   def init(nil), do: {:ok, nil}
 
   @impl true
-  def handle_cast({:evaluate, caller, source, values}, state) do
-    send(caller, {:evaluated, run(source, values)})
+  def handle_cast({:evaluate, caller, request_id, source, values}, state) do
+    send(caller, {:evaluated, request_id, run(source, values)})
     {:noreply, state}
   end
 
@@ -65,10 +67,11 @@ defmodule Floret.Evaluator do
   end
 
   defp render(pic, sliders) do
-    {reel, specs} = Floret.Asobi.compile(pic)
+    {reel, specs, summary} = Floret.Asobi.compile_with_summary(pic)
 
     %{
       "ok" => true,
+      "summary" => summary,
       "reel" => reel,
       "knobs" => Floret.Slider.knobs(specs, sliders),
       "sliders" => sliders

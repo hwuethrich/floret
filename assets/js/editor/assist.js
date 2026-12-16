@@ -34,9 +34,9 @@ function writeDocs(panel, entry) {
 }
 
 export function mountAssist(source, highlight, getCode, signal) {
-  const popup = document.querySelector("#assist");
-  const list = document.querySelector("#functions");
-  const docs = document.querySelector("#function-doc");
+  const popup = source.form.querySelector("#assist");
+  const list = popup.querySelector("#functions");
+  const docs = popup.querySelector("#function-doc");
   const pairs = new Map();
   let menu, anchor, caret, hoverTimer;
   let selected = 0;

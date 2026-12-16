@@ -49,8 +49,7 @@ defmodule Floret.Docs.Markdown do
   defp render(text, _opts), do: text
 
   defp playground_link(script) do
-    # ExDoc checks extensionless links as references to other guides.
-    path = "../" <> Router.playground_path() <> "/index.html?doc=" <> DocExamples.id(script)
+    path = "../" <> Router.doc_example_path(DocExamples.load_key(script))
     attrs = [class: "floret-open", href: path, target: "_blank", rel: "noopener"]
     icon = {:i, [class: "ri-external-link-line", "aria-hidden": "true"], [], %{}}
     {:a, attrs, ["Open in playground", icon], %{}}

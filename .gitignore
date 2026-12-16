@@ -4,6 +4,7 @@
 /deps/
 /doc/
 /node_modules/
+/priv/doc_examples.json
 /public/assets/
 /public/doc/
 /public/out/

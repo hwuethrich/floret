@@ -1,18 +1,16 @@
 import { mountAssist } from "./assist.js";
 import { highlight } from "./highlight.js";
 
-export function mountEditor(source, signal, savedDraft) {
-  const numbers = document.querySelector("#numbers");
-  const highlightLayer = document.querySelector("#highlight");
-  const position = document.querySelector("#position");
+export function mountEditor(source, signal, savedDraft, onEdit) {
+  const numbers = source.form.querySelector("#numbers");
+  const highlightLayer = source.form.querySelector("#highlight");
+  const position = source.form.querySelector("#position");
   const picker = source.form.querySelector("#examples");
   const restore = picker.querySelector("#restore");
 
-  const files = new Map();
-  for (const option of picker.querySelectorAll("[data-source]")) {
-    files.set(option.dataset.source, option.value);
-  }
   let loaded = source.defaultValue;
+  let filename = picker.value;
+  let edited = false;
   let draft = savedDraft;
   let masked;
 
@@ -29,7 +27,7 @@ export function mountEditor(source, signal, savedDraft) {
 
   function render() {
     const code = source.value;
-    picker.value = files.get(code) ?? "";
+    picker.value = code === loaded ? filename : "";
     restore.hidden = draft == null;
     restore.disabled = draft == null;
     const lines = code.split("\n").length;
@@ -42,31 +40,37 @@ export function mountEditor(source, signal, savedDraft) {
     showPosition();
   }
 
-  source.addEventListener("input", render, { signal });
+  picker.addEventListener("change", () => { edited = false; }, { signal });
+  source.addEventListener("input", () => {
+    render();
+    if (!edited) {
+      edited = true;
+      onEdit();
+    }
+  }, { signal });
   source.addEventListener("scroll", syncScroll, { signal });
   source.addEventListener("selectionchange", showPosition, { signal });
   render();
   const closeAssist = mountAssist(source, highlightLayer, () => masked, signal);
 
-  function loadExample(code) {
+  function loadExample({ source: code, example, origin } = {}) {
+    // Typing or another selection can supersede a pending picker response.
+    if (origin !== "link" && picker.value !== (example ?? "restore")) return;
     closeAssist();
     if (code === undefined) {
       source.value = draft;
       draft = undefined;
     } else {
-      // Home demos and docs snippets can be unedited without a catalogue entry.
-      if (source.value !== loaded && !files.has(source.value)) draft = source.value;
+      if (source.value !== loaded) draft = source.value;
       source.value = code;
     }
     loaded = code;
+    filename = example ?? "";
+    edited = false;
     source.setSelectionRange(0, 0);
     source.scrollTo(0, 0);
     render();
   }
-
-  picker.addEventListener("change", () => {
-    loadExample(picker.selectedOptions[0].dataset.source);
-  }, { signal });
 
   return { loadExample, snapshot: () => ({ source: source.value, draft }) };
 }

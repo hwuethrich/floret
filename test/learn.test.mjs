@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { chromium } from "playwright-core";
 import { preview } from "./preview.mjs";
@@ -48,7 +49,7 @@ test("Learn keeps the draft open and serves five interactive ExDoc chapters", { 
   await editor.getByRole("link", { name: "Learn", exact: true }).click();
   const page = await opened;
   page.setDefaultTimeout(6000);
-  const index = await editor.evaluate(async () => (await import("./out/functions.js")).docExamples);
+  const index = JSON.parse(await readFile(new URL("../priv/doc_examples.json", import.meta.url), "utf8"));
   const requests = [];
   page.on("request", req => requests.push(req.url()));
   const examples = [];
@@ -93,8 +94,10 @@ test("Learn keeps the draft open and serves five interactive ExDoc chapters", { 
     for (const { href, code } of links) {
       const target = new URL(href);
       assert.equal(target.origin + target.pathname, url + "playground/index.html");
-      assert.deepEqual([...target.searchParams.keys()], ["doc"]);
-      assert.equal(index[target.searchParams.get("doc")], code);
+      assert.deepEqual([...target.searchParams.keys()], ["load"]);
+      const load = target.searchParams.get("load");
+      assert.match(load, /^doc:/);
+      assert.equal(index[load], code);
       examples.push(code);
     }
     await page.setViewportSize({ width: 375, height: 812 });
@@ -118,11 +121,12 @@ test("Learn keeps the draft open and serves five interactive ExDoc chapters", { 
   await context.setOffline(true);
   await sketch.evaluate(() => {
     window.renders = 0;
-    window.addEventListener("phx:floret:render", () => window.renders++);
+    window.addEventListener("phx:player:render", () => window.renders++);
   });
   for (const code of examples) {
     const count = await sketch.evaluate(() => window.renders);
     await sketch.fill("#source", code);
+    await sketch.waitForURL(url + "playground");
     await sketch.click("#run");
     await sketch.waitForFunction(before =>
       window.renders > before || document.querySelector("#error").textContent, count);

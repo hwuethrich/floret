@@ -54,6 +54,12 @@ defmodule FloretWeb.Playground.Examples do
 
   def groups, do: @groups
 
+  def id_for_source(source) do
+    Enum.find_value(@groups, fn group ->
+      Enum.find_value(group.examples, fn example -> if example.source == source, do: example.id end)
+    end)
+  end
+
   def initial_source do
     [%{examples: [first | _]} | _] = groups()
     first.source

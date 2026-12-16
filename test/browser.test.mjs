@@ -132,11 +132,17 @@ test("Floret static build", { timeout: 90000 }, async t => {
   // a reset. Neither the evaluator nor the renderer is mocked.
   await page.addInitScript(() => {
     window.submissions = 0;
+    window.renders = 0;
     document.addEventListener("submit", e => {
       if (e.target.id === "editor") window.submissions++;
     }, true);
-    window.addEventListener("phx:floret:render", event => {
+    window.addEventListener("phx:player:render", event => {
+      window.renders++;
       window.reel = event.detail.reel;
+      if (window.rejectNextReel) {
+        window.rejectNextReel = false;
+        window.reel.error = "broken";
+      }
     });
   });
   const source = page.getByRole("textbox", { name: "Elixir code" });
@@ -157,10 +163,16 @@ test("Floret static build", { timeout: 90000 }, async t => {
   assert.equal(await page.locator("[data-pop-main]").getAttribute("data-pop-view"), "FloretWeb.AppLive");
   assert.equal(await page.locator("#editor-view-host").getAttribute("data-pop-view"), "FloretWeb.PlaygroundLive");
   assert.equal(await page.locator("#editor").getAttribute("phx-submit"), "run");
-  assert.equal(await page.evaluate(() => window.submissions), 1);
+  assert.equal(await page.locator("#editor").getAttribute("phx-hook"), "Editor");
+  assert.equal(await page.locator("#preview").getAttribute("phx-hook"), "Player");
+  assert.equal(await page.locator("#playground").getAttribute("phx-hook"), null);
+  assert.equal(await page.evaluate(() => window.submissions), 0);
+  assert.equal(await page.evaluate(() => window.renders), 1);
   assert.match(await source.inputValue(), /heart\(72\)/);
   assert.equal(await filename(), "hello_floret.exs");
   assert.equal(await page.locator("#editor #examples").count(), 1);
+  assert.equal(await picker.getAttribute("phx-change"), "select_example");
+  assert.equal(await picker.locator("[data-source]").count(), 0);
   assert.equal(await page.locator("#masthead #examples").count(), 0);
   await checkPreviewBars(page);
   if (await picker.evaluate(el => getComputedStyle(el).appearance === "base-select")) {
@@ -263,7 +275,7 @@ ellipse(12, 38)
   await source.press("Control+Enter");
   await wait();
   assert.match(await page.locator("#error").textContent(), /Timed out/);
-  assert.equal(await page.evaluate(() => window.submissions), 10);
+  assert.equal(await page.evaluate(() => window.submissions), 9);
   assert.deepEqual(requests, []);
   assert.ok(await page.evaluate(() => window.canvas === document.querySelector("#stage canvas")));
 
@@ -277,6 +289,7 @@ ellipse(12, 38)
   await checkReady();
   assert.equal(await source.inputValue(), delayed);
   assert.equal(await page.evaluate(() => window.submissions), 0);
+  assert.equal(await page.evaluate(() => window.renders), 0);
 
   // Also reset with a request in flight. Restoring code must never execute it.
   await run.click();
@@ -285,6 +298,7 @@ ellipse(12, 38)
   await checkReady();
   assert.equal(await source.inputValue(), delayed);
   assert.equal(await page.evaluate(() => window.submissions), 0);
+  assert.equal(await page.evaluate(() => window.renders), 0);
   await source.fill(edited);
   await run.click();
   await checkReady();
@@ -308,6 +322,7 @@ ellipse(12, 38)
   const examples = await groups.locator("option").evaluateAll(options => options.map(o => o.value));
   assert.equal(new Set(examples).size, 24);
   await picker.selectOption("cellular_automata");
+  await page.waitForURL(url + "playground?load=example:cellular_automata");
   assert.match(await source.inputValue(), /Stream.iterate/);
   assert.equal(await filename(), "cellular_automata.exs");
   for (const width of [320, 390, 801, 1001]) {
@@ -319,6 +334,7 @@ ellipse(12, 38)
     }));
   }
   await picker.selectOption("boing");
+  await page.waitForURL(url + "playground?load=example:boing");
   assert.equal(await page.evaluate(() => window.submissions), 1);
   await run.click();
   await checkReady();
@@ -326,9 +342,11 @@ ellipse(12, 38)
   assert.equal(await filename(), "boing.exs");
   // Native select type-ahead keeps focus in the picker.
   await picker.press("f");
+  await page.waitForURL(url + "playground?load=example:fireflies");
   assert.equal(await filename(), "fireflies.exs");
   assert.ok(await picker.evaluate(select => select === document.activeElement));
   await picker.selectOption({ label: "Restore my sketch" });
+  await page.waitForURL(url + "playground");
   assert.equal(await filename(), "sketch.exs");
   assert.equal(await source.inputValue(), edited);
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -339,6 +357,7 @@ ellipse(12, 38)
     "paper_butterfly", "kaleidoscope", "orrery", "fireworks", "disco_garden", "afterglow"];
   for (const id of examples) {
     await picker.selectOption(id);
+    await page.waitForURL(url + "playground?load=example:" + id);
     assert.equal(await filename(), id + ".exs");
     await run.click();
     await wait();
@@ -469,6 +488,8 @@ ellipse(12, 38)
   assert.match(svg, /&lt;Floret &amp; you&gt;/);
   assert.equal(await page.evaluate(s => new DOMParser().parseFromString(s, "image/svg+xml")
     .documentElement.localName, svg), "svg");
+  await sketch('text("Second export") |> save("type.svg")');
+  assert.match(await getFile(), /Second export/);
   // Numbers only depend on the last submitted source. Draft edits must
   // never be run when the user changes a slider.
   await sketch(`
@@ -501,6 +522,30 @@ ellipse(12, 38)
   await checkReady();
   assert.equal(await source.inputValue(), draft);
   await animates(page);
+
+  // Keep the last good preview, including its slider bindings, after a failure.
+  await run.click();
+  await wait();
+  assert.match(await page.textContent("#error"), /unsubmitted draft/);
+  assert.equal(await count.inputValue(), "16");
+  await count.press("Home");
+  await page.waitForFunction(() => window.reel.scene[2][1].length === 3);
+  await checkReady();
+  assert.equal(await source.inputValue(), draft);
+  assert.equal(await page.locator("#details").innerText(), "3 shapes · Interactive");
+
+  // Corrupt one incoming reel so the real asobi validator rejects it.
+  await page.evaluate(() => { window.rejectNextReel = true; });
+  await source.fill("Floret.circle(7)");
+  await run.click();
+  await wait();
+  assert.match(await page.textContent("#error"), /an error reel/);
+  assert.equal(await page.locator("#details").innerText(), "3 shapes · Interactive");
+  await animates(page);
+  await count.press("End");
+  await page.waitForFunction(() => window.reel.scene[2]?.[1]?.length === 16);
+  await checkReady();
+  assert.equal(await source.inputValue(), "Floret.circle(7)");
 
   // A direct input stays in the player. Reading it in Elixir links that
   // same motion to the one visible numeric control.

@@ -11,7 +11,7 @@ defmodule Floret.EvaluatorTest do
 
   defp evaluate(source) do
     Evaluator.submit(source)
-    assert_receive {:evaluated, result}, 1_000
+    assert_receive {:evaluated, _, result}, 1_000
     result
   end
 
@@ -44,7 +44,7 @@ defmodule Floret.EvaluatorTest do
 
     edited = String.replace(source, "radius", "size")
     Evaluator.submit(edited, %{"size" => 7})
-    assert_receive {:evaluated, %{"reel" => %{"shapes" => [["circle", 7]]}}}, 1_000
+    assert_receive {:evaluated, _, %{"reel" => %{"shapes" => [["circle", 7]]}}}, 1_000
   end
 
   test "unknown struct fields point to the original line in the sketch" do
@@ -88,7 +88,7 @@ defmodule Floret.EvaluatorTest do
     """
 
     Evaluator.submit(source, %{"petals" => 11, "speed" => 3})
-    assert_receive {:evaluated, %{"reel" => reel, "sliders" => controls}}, 1_000
+    assert_receive {:evaluated, _, %{"reel" => reel, "sliders" => controls}}, 1_000
     assert ["word", %{"every" => 3}, ["group", copies], _] = reel["scene"]
     assert length(copies) == 11
     assert [%{value: 11}, %{value: 3}] = controls
@@ -104,7 +104,7 @@ defmodule Floret.EvaluatorTest do
     """
 
     Evaluator.submit(source, %{"size" => 8})
-    assert_receive {:evaluated, result}, 1_000
+    assert_receive {:evaluated, _, result}, 1_000
     assert [%{name: "size", value: 8}] = result["sliders"]
     assert %{"size" => %{position: 0.75, linked: true, step: 0.125}} == result["knobs"]
     assert result["reel"]["values"] == %{"sliders" => ["size"]}

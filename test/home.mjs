@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 export async function checkHome(page, url) {
   await page.setViewportSize({ width: 1280, height: 760 });
@@ -130,18 +131,18 @@ export async function checkHome(page, url) {
 
   await home.locator(".edit-sketch").click();
   await page.waitForSelector("#stage.loaded");
-  const flowerURL = page.url();
-  assert.ok(flowerURL.startsWith(url + "playground?demo=flower&values="));
+  assert.ok(page.url().startsWith(url + "playground?load=flower:"));
   assert.equal(await source.inputValue(), flower);
   assert.equal(await page.evaluate(() => window.reel.scene[2][1][0][1].length), 12);
   const draft = flower + "\n# keep this edit";
   await source.fill(draft);
+  await page.waitForURL(url + "playground");
   await page.click("#masthead .wordmark");
   await home.waitFor();
   assert.equal(page.url(), url);
   await page.goBack();
   await source.waitFor();
-  assert.equal(page.url(), flowerURL);
+  assert.equal(page.url(), url + "playground");
   assert.equal(await source.inputValue(), draft);
   await page.goForward();
   await home.waitFor();
@@ -187,8 +188,12 @@ export async function checkHome(page, url) {
   const bars = await list.locator(".snippet").getAttribute("data-source");
   await list.locator(".edit-sketch").click();
   await page.locator("#details").filter({ hasText: "8 shapes" }).waitFor();
+  assert.ok(page.url().startsWith(url + "playground?load=numbers:"));
   assert.equal(await source.inputValue(), bars);
+  await picker.selectOption("sunflower");
+  await page.waitForURL(url + "playground?load=example:sunflower");
   await picker.selectOption("restore");
+  await page.waitForURL(url + "playground");
   assert.equal(await source.inputValue(), draft);
   await page.click("#masthead .wordmark");
 
@@ -230,7 +235,7 @@ export async function checkHome(page, url) {
   await checkExternalLinks();
   await page.click("#home-masthead .launch-link");
   await source.waitFor();
-  assert.equal(await page.evaluate(() => window.submissions), 3);
+  assert.equal(await page.evaluate(() => window.renders), 3);
 
   await page.click("#masthead .wordmark");
   const download = page.waitForEvent("download");
@@ -244,12 +249,14 @@ export async function checkHome(page, url) {
     await sketch.getByRole("button", { name: "Play", exact: true }).click();
     await watchMotion(sketch);
     await sketch.getByRole("link").click();
-    const example = picker.locator('option[value="' + id + '"]');
+    const group = id === "disco_garden" ? "advanced" : "patterns";
+    const example = new URL(`../priv/examples/${group}/${id}.exs`, import.meta.url);
     await page.waitForFunction(last => document.querySelector("#details").innerText !== last, previous);
     assert.equal(await picker.inputValue(), id);
-    assert.equal(await source.inputValue(), await example.getAttribute("data-source"));
+    assert.equal(await source.inputValue(), (await readFile(example, "utf8")).trimEnd());
   }
-  assert.equal(await page.evaluate(() => window.submissions), 6);
+  assert.equal(await page.evaluate(() => window.renders), 6);
+  assert.equal(await page.evaluate(() => window.submissions), 0);
   await page.locator("#stage canvas").first().click();
   await page.waitForFunction(() => window.AsobiPlayer._internals.sound().song?.playing);
   await page.click("#masthead .wordmark");
@@ -257,5 +264,6 @@ export async function checkHome(page, url) {
   await page.waitForFunction(() => !window.AsobiPlayer._internals.sound().song?.playing);
   await page.click("#home-masthead .launch-link");
   await picker.selectOption("restore");
+  await page.waitForFunction(code => document.querySelector("#source").value === code, draft);
   assert.equal(await source.inputValue(), draft);
 }

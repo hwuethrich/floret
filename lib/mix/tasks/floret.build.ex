@@ -30,6 +30,8 @@ defmodule Mix.Tasks.Floret.Build do
     root = Path.dirname(out)
     assets_task = if Mix.env() == :prod, do: "assets.deploy", else: "assets.build"
 
+    DocExamples.write_index!()
+
     # Call the original task directly because the popcorn.cook alias points here.
     Cook.run(args)
     Mix.Task.run(assets_task, ["--outdir=#{Path.join(root, "assets")}"])
@@ -47,13 +49,7 @@ defmodule Mix.Tasks.Floret.Build do
   end
 
   defp write_index(path) do
-    File.write!(path, [
-      "export default ",
-      JSON.encode_to_iodata!(FunctionIndex.build()),
-      ";\nexport const docExamples = ",
-      JSON.encode_to_iodata!(DocExamples.build()),
-      ";\n"
-    ])
+    File.write!(path, ["export default ", JSON.encode_to_iodata!(FunctionIndex.build()), ";\n"])
   end
 
   defp copy_licenses(licenses) do

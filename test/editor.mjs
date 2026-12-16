@@ -100,6 +100,6 @@ export async function checkEditor(page) {
   assert.ok(rect.x >= 0 && rect.x + rect.width <= 390 && rect.y >= 0 && rect.y + rect.height <= 844);
   await source.press("Escape");
   await page.setViewportSize({ width: 1280, height: 800 });
-  assert.equal(await page.evaluate(() => window.submissions), 1);
-  assert.equal(await page.evaluate(() => window.calls), 0);
+  assert.equal(await page.evaluate(() => window.submissions), 0);
+  assert.equal(await page.evaluate(() => window.calls), 1, "Only the first edit should notify LiveView");
 }

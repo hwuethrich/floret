@@ -1,84 +1,94 @@
 defmodule FloretWeb.PlaygroundLiveTest do
   use ExUnit.Case
 
+  alias FloretWeb.Gallery
   alias FloretWeb.PlaygroundLive
+  alias Phoenix.LiveView.Socket
+  alias Phoenix.LiveView.Utils
+
+  @home %{page: :home, params: %{}}
+  @example %{page: :playground, params: %{"load" => "example:paper_butterfly"}}
 
   setup do
-    {:ok, socket} = PlaygroundLive.mount(%{}, %{}, %Phoenix.LiveView.Socket{})
+    {:ok, socket} = PlaygroundLive.mount(%{}, %{}, %Socket{transport_pid: self()})
     %{socket: socket}
   end
 
-  test "each example has a unique menu entry and matches its Elixir source", %{socket: socket} do
-    examples = for section <- socket.assigns.groups, entry <- section.examples, do: entry
-    ids = Enum.map(examples, & &1.id)
-    assert Enum.map(socket.assigns.groups, &length(&1.examples)) == [6, 6, 6, 6]
-    assert Enum.uniq(ids) == ids
-    assert socket.assigns.initial_source == hd(examples).source
-
-    sources =
-      for section <- socket.assigns.groups, entry <- section.examples do
-        assert FloretWeb.Gallery.source(Atom.to_string(entry.id)) == entry.source
-        path = "priv/examples/#{section.id}/#{entry.id}.exs"
-        assert entry.source == String.trim_trailing(File.read!(path))
-        path
-      end
-
-    assert Enum.sort(["priv/examples/home/garden.exs" | sources]) == Path.wildcard("priv/examples/**/*.exs")
+  test "startup evaluates the resolved document exactly once, never editor text", %{socket: socket} do
+    {:ok, opened} = PlaygroundLive.update(@example, socket)
+    assert opened.assigns.document.source == Gallery.source("paper_butterfly")
+    params = %{"restored" => false, "source" => "raise \"not trusted\""}
+    {:noreply, running} = PlaygroundLive.handle_event("editor:ready", params, opened)
+    assert running.assigns.session.status == :busy
+    assert {:noreply, ^running} = PlaygroundLive.handle_event("editor:ready", params, running)
+    assert_receive {:evaluated, 1, %{"ok" => true}}, 1_000
+    refute_receive {:evaluated, _, _}
   end
 
-  test "a run returns immediately, ignores duplicates and keeps the reel out of assigns", %{
-    socket: socket
-  } do
-    params = %{"source" => socket.assigns.initial_source}
-    assert {:noreply, running} = PlaygroundLive.handle_event("run", params, socket)
-    assert running.assigns.state == :busy
-    assert {:noreply, ^running} = PlaygroundLive.handle_event("run", params, running)
+  test "recovery and returning from home keep the draft, reopening a link loads and runs it", %{socket: socket} do
+    {:ok, opened} = PlaygroundLive.update(@example, socket)
+    {:noreply, recovered} = PlaygroundLive.handle_event("editor:ready", %{"restored" => true}, opened)
+    {:ok, hidden} = PlaygroundLive.update(@home, recovered)
+    {:ok, returned} = PlaygroundLive.update(put_in(@example.params["ref"], "share"), hidden)
+    assert Utils.get_push_events(returned) == []
+    assert returned.assigns.session.status == :ready
+    refute_receive {:evaluated, _, _}
 
-    assert_receive {:evaluated, %{"ok" => true, "reel" => _}} = result, 1_000
-    assert {:noreply, ready} = PlaygroundLive.handle_info(result, running)
-    assert ready.assigns.state == :ready
-    refute Map.has_key?(ready.assigns, :reel)
-    refute_receive {:evaluated, _}
+    {:noreply, draft} = PlaygroundLive.handle_event("edited", %{}, returned)
+    {:ok, hidden} = PlaygroundLive.update(@home, draft)
+    {:ok, reopened} = PlaygroundLive.update(@example, hidden)
+
+    assert [["editor:load", %{source: source, example: :paper_butterfly, origin: :link}]] =
+             Utils.get_push_events(reopened)
+
+    assert source == opened.assigns.document.source
+    assert_receive {:evaluated, 1, %{"ok" => true}}, 1_000
+  end
+
+  test "picking and editing replace the URL without running the selection", %{socket: socket} do
+    route = %{page: :playground, params: %{"ref" => "share"}, fragment: "preview"}
+    {:ok, ready} = PlaygroundLive.update(route, socket)
+    {:noreply, selected} = PlaygroundLive.handle_event("select_example", %{"example" => "boing"}, ready)
+    assert_receive {:llv, :patch, "playground?ref=share&load=example:boing#preview", true}
+    assert [["editor:load", %{source: source, example: :boing, origin: :picker}]] = Utils.get_push_events(selected)
+    assert source == Gallery.source("boing")
+    {:noreply, edited} = PlaygroundLive.handle_event("edited", %{}, selected)
+    assert_receive {:llv, :patch, "playground?ref=share#preview", true}
+    {:ok, late} = PlaygroundLive.update(put_in(route.params["load"], "example:boing"), edited)
+    assert Utils.get_push_events(late) == Utils.get_push_events(edited)
+    assert is_nil(late.assigns.document.load)
+    assert {:noreply, ^late} = PlaygroundLive.handle_event("edited", %{}, late)
+    assert {:noreply, ^late} = PlaygroundLive.handle_event("select_example", %{"example" => "unknown"}, late)
+    refute_received {:llv, :patch, _, _}
+    refute_receive {:evaluated, _, _}
+  end
+
+  test "a run waits for the player, ignores duplicates and keeps the reel out of assigns", %{socket: socket} do
+    params = %{"source" => socket.assigns.document.source}
+    {:noreply, running} = PlaygroundLive.handle_event("run", params, socket)
+    assert {:noreply, ^running} = PlaygroundLive.handle_event("run", params, running)
+    assert_receive {:evaluated, 1, %{"ok" => true, "reel" => reel}} = result, 1_000
+    {:noreply, rendering} = PlaygroundLive.handle_info(result, running)
+    assert [["player:render", %{request_id: 1, reel: ^reel}]] = Utils.get_push_events(rendering)
+    assert rendering.assigns.session.status == :busy
+    assert rendering.assigns.session.preview.source == nil
+    {:noreply, ready} = PlaygroundLive.handle_event("player:rendered", %{"request_id" => 1}, rendering)
+    assert ready.assigns.session.status == :ready
+    assert ready.assigns.session.preview.source == params["source"]
+    refute Map.has_key?(ready.assigns.session.preview, :reel)
+    refute_receive {:evaluated, _, _}
   end
 
   test "a crashed sketch leaves the dispatcher and the next run usable", %{socket: socket} do
     bad = %{"source" => "Process.exit(self(), :kill)"}
     {:noreply, running} = PlaygroundLive.handle_event("run", bad, socket)
-    assert_receive {:evaluated, %{"ok" => false}} = failure, 1_000
-    assert {:noreply, failed} = PlaygroundLive.handle_info(failure, running)
-    assert failed.assigns.state == :error
-    assert failed.assigns.error =~ "Sketch exited"
-
+    assert_receive {:evaluated, 1, %{"ok" => false}} = failure, 1_000
+    {:noreply, failed} = PlaygroundLive.handle_info(failure, running)
+    assert failed.assigns.session.status == :error
+    assert failed.assigns.session.error =~ "Sketch exited"
     next = %{"source" => "Floret.draw([1, 2, 3])"}
-    assert {:noreply, running} = PlaygroundLive.handle_event("run", next, failed)
-    assert is_nil(running.assigns.error)
-    assert_receive {:evaluated, %{"ok" => true}}, 1_000
-  end
-
-  test "during a drag only the latest pending values are evaluated", %{socket: socket} do
-    source = "import Floret\ncircle(value(slider(:radius, 1..20)))"
-    {:noreply, running} = PlaygroundLive.handle_event("run", %{"source" => source}, socket)
-    assert_receive {:evaluated, _} = initial, 1_000
-    {:noreply, ready} = PlaygroundLive.handle_info(initial, running)
-
-    change = fn socket, n ->
-      params = %{"revision" => ready.assigns.revision, "values" => %{"radius" => n}}
-      {:noreply, changed} = PlaygroundLive.handle_event("adjust", params, socket)
-      changed
-    end
-
-    moving = ready |> change.(2) |> change.(5) |> change.(9)
-    assert_receive {:evaluated, %{"sliders" => [%{value: 2}]}} = first, 1_000
-    {:noreply, moving} = PlaygroundLive.handle_info(first, moving)
-    assert_receive {:evaluated, %{"sliders" => [%{value: 9}]}} = last, 1_000
-    {:noreply, ready} = PlaygroundLive.handle_info(last, moving)
-    assert [%{value: 9}] = ready.assigns.sliders
-
-    {:noreply, next} = PlaygroundLive.handle_event("run", %{"source" => source}, ready)
-    assert_receive {:evaluated, _} = fresh, 1_000
-    {:noreply, next} = PlaygroundLive.handle_info(fresh, next)
-    assert [%{value: 1}] = next.assigns.sliders
-    assert change.(next, 7) == next
-    refute_receive {:evaluated, _}
+    {:noreply, running} = PlaygroundLive.handle_event("run", next, failed)
+    assert is_nil(running.assigns.session.error)
+    assert_receive {:evaluated, 2, %{"ok" => true}}, 1_000
   end
 end

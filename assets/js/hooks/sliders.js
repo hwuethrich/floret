@@ -16,8 +16,8 @@ export const SketchControls = {
       this.frame = requestAnimationFrame(() => {
         this.frame = null;
         const inputs = Array.from(this.el.querySelectorAll("input"));
-        this.pushEvent("adjust", {
-          revision: Number(this.el.dataset.revision),
+        this.pushEvent(this.el.dataset.onChange, {
+          revision: this.revision,
           values: Object.fromEntries(inputs.map(node => [node.name, node.valueAsNumber]))
         });
       });
@@ -25,6 +25,12 @@ export const SketchControls = {
   },
 
   updated() {
+    const revision = Number(this.el.dataset.revision);
+    if (this.revision !== revision) {
+      cancelAnimationFrame(this.frame);
+      this.frame = null;
+      this.revision = revision;
+    }
     for (const input of this.el.querySelectorAll("input")) syncSlider(input);
   },
 

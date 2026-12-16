@@ -1,8 +1,11 @@
-defmodule FloretWeb.PlaygroundComponents do
-  @moduledoc "The example picker, sketch editor and canvas preview."
+defmodule FloretWeb.Editor do
+  @moduledoc "The source editor, example picker and evaluation diagnostics."
   use FloretWeb, :html
 
-  attr :groups, :list, required: true
+  alias FloretWeb.Playground.Examples
+
+  attr :selected, :atom, required: true
+  attr :on_change, :string, required: true
 
   defp example_picker(assigns) do
     ~H"""
@@ -13,6 +16,8 @@ defmodule FloretWeb.PlaygroundComponents do
       />
       <select
         id="examples"
+        name="example"
+        phx-change={@on_change}
         title="Choose an example"
         aria-label="Examples"
         class={[
@@ -20,13 +25,13 @@ defmodule FloretWeb.PlaygroundComponents do
           "hover:border-blush-dark hover:bg-paper focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
         ]}
       >
-        <option value="" hidden disabled>sketch.exs</option>
+        <option value="" hidden disabled selected={is_nil(@selected)}>sketch.exs</option>
         <option id="restore" value="restore" hidden disabled>Restore my sketch</option>
-        <optgroup :for={group <- @groups} label={group.title}>
+        <optgroup :for={group <- Examples.groups()} label={group.title}>
           <option
             :for={example <- group.examples}
             value={example.id}
-            data-source={example.source}
+            selected={example.id == @selected}
           >
             {example.id}.exs
           </option>
@@ -44,16 +49,25 @@ defmodule FloretWeb.PlaygroundComponents do
   defp toolbar_class, do: "flex h-(--bar) shrink-0 items-center justify-between pr-2.5 pl-3.75 md:pl-5.5"
   defp footer_class, do: "flex h-11 shrink-0 items-center justify-between gap-4.5 px-3.75 text-[13px] md:px-5.5"
 
-  attr :groups, :list, required: true
-  attr :initial_source, :string, required: true
-  attr :state, :atom, required: true, values: [:ready, :busy, :error]
+  attr :id, :string, required: true
+  attr :active, :boolean, required: true
+  attr :document, FloretWeb.Playground.Document, required: true
+  attr :status, :atom, required: true, values: [:ready, :busy, :error]
   attr :error, :string, default: nil
+  attr :on_ready, :string, required: true
+  attr :on_edit, :string, required: true
+  attr :on_select_example, :string, required: true
+  attr :on_run, :string, required: true
 
   def editor(assigns) do
     ~H"""
     <form
-      id="editor"
-      phx-submit="run"
+      id={@id}
+      phx-hook="Editor"
+      data-active={to_string(@active)}
+      data-on-ready={@on_ready}
+      data-on-edit={@on_edit}
+      phx-submit={@on_run}
       class={[
         panel_class(),
         "h-[375px] border border-[#e1e1ea] bg-white focus-within:border-blush-dark sm:h-[400px] md:h-auto max-md:has-[#error:not([hidden])]:h-[510px]"
@@ -61,7 +75,7 @@ defmodule FloretWeb.PlaygroundComponents do
       aria-label="Sketch editor"
     >
       <div class={[toolbar_class(), "@container gap-2 border-b border-rule md:pr-4"]}>
-        <.example_picker groups={@groups} />
+        <.example_picker selected={@document.example} on_change={@on_select_example} />
         <button
           id="run"
           class={[
@@ -69,7 +83,7 @@ defmodule FloretWeb.PlaygroundComponents do
             "enabled:hover:bg-berry-dark enabled:active:translate-y-px"
           ]}
           type="submit"
-          disabled={@state == :busy}
+          disabled={@status == :busy}
           aria-keyshortcuts="Control+Enter Meta+Enter"
         >
           <.icon name="tabler-player-play-filled" class="size-4.5 @max-[290px]:hidden" /> Run
@@ -108,7 +122,7 @@ defmodule FloretWeb.PlaygroundComponents do
           aria-controls="functions"
           aria-keyshortcuts="Control+Space Control+Shift+Space"
           aria-describedby="error"
-        >{@initial_source}</textarea>
+        >{@document.source}</textarea>
         <div
           id="assist"
           class="fixed z-2 flex w-[min(380px,100vw-20px)] flex-col overflow-hidden rounded-xl border border-[#dad7e8] bg-white shadow-popover"
@@ -149,79 +163,18 @@ defmodule FloretWeb.PlaygroundComponents do
             "data-[state=error]:before:bg-[#e53c60] data-[state=error]:before:shadow-[0_0_0_4px_#e53c6015]"
           ]}
           role="status"
-          data-state={@state}
-        >{label(@state)}</span>
-        <span id="position" class="border-l border-rule pl-4.5 tabular-nums max-lg:hidden">Ln 1, Col 1</span>
+          data-state={@status}
+        >{label(@status)}</span>
+        <span
+          id="position"
+          phx-update="ignore"
+          class="border-l border-rule pl-4.5 tabular-nums max-lg:hidden"
+        >Ln 1, Col 1</span>
         <button id="reset" type="button" class="ml-auto -mr-2.25 hover:bg-[#f5f5fa]">
           <.icon name="tabler-refresh" class="size-4" /> Reset runtime
         </button>
       </footer>
     </form>
-    """
-  end
-
-  attr :sliders, :list, required: true
-  attr :revision, :integer, required: true
-
-  def preview(assigns) do
-    ~H"""
-    <section
-      id="preview"
-      class={[
-        panel_class(),
-        "preview relative bg-stage text-[#ededfb] max-md:h-[clamp(350px,108vw,64vh)]",
-        "can-hover:grid can-hover:grid-cols-1 can-hover:grid-rows-[minmax(0,1fr)_auto]",
-        "[&.expanded]:fixed [&.expanded]:inset-0 [&.expanded]:z-3 [&.expanded]:h-dvh [&.expanded]:rounded-none"
-      ]}
-      aria-labelledby="preview-title"
-    >
-      <div
-        class="preview-bar top-0 flex h-(--bar) shrink-0 items-center justify-between px-3.5"
-        id="preview-toolbar"
-        phx-update="ignore"
-      >
-        <h2 id="preview-title" class="flex items-center gap-2.5 text-[15px] font-[550]">
-          <.icon name="tabler-eye" class="size-5 text-hint" /> Preview
-        </h2>
-        <button id="stop-audio" type="button" class="ml-auto hover:bg-white/10" hidden>
-          <.icon name="tabler-player-stop-filled" class="size-4" />
-          <span id="audio-label">Stop audio</span>
-        </button>
-        <button
-          id="expand"
-          class="group hover:bg-white/10"
-          aria-label="Expand preview"
-          title="Expand preview"
-        >
-          <.icon
-            name="tabler-maximize"
-            class="size-5 text-hint group-hover:text-white in-[.expanded]:hidden"
-          />
-          <.icon
-            name="tabler-minimize"
-            class="hidden size-5 text-hint group-hover:text-white in-[.expanded]:inline-block"
-          />
-        </button>
-      </div>
-      <div id="player" class="contents [&_svg]:text-hint" phx-update="ignore">
-        <div
-          id="stage"
-          class="invisible size-full min-h-0 flex-1 [&.loaded]:visible can-hover:[&_.asobi-corner]:bottom-13! can-hover:[&_.asobi-listen]:bottom-14!"
-          role="img"
-          aria-label="Sketch preview"
-        >
-        </div>
-      </div>
-      <.slider_controls id="sketch-controls" sliders={@sliders} revision={@revision} />
-      <footer
-        class="preview-bar bottom-0 flex h-11 shrink-0 items-center px-3.5 text-hint md:h-13.5"
-        id="preview-footer"
-        phx-update="ignore"
-      >
-        <a id="download" class="shrink-0 text-white underline-offset-3" hidden>Download</a>
-        <span id="details" class="ml-auto shrink-0 font-mono"></span>
-      </footer>
-    </section>
     """
   end
 

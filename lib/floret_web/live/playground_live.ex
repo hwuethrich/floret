@@ -1,96 +1,121 @@
 defmodule FloretWeb.PlaygroundLive do
-  @moduledoc "The playground running in the browser's Popcorn VM."
+  @moduledoc "Coordinates document navigation, evaluation and the two playground panels."
   use FloretWeb, :live_view
 
-  import FloretWeb.PlaygroundComponents
-
   alias Floret.Evaluator
-  alias FloretWeb.Gallery
-  alias FloretWeb.HomeLive.Sketch
-  alias FloretWeb.Playground.Examples
+  alias FloretWeb.Editor
+  alias FloretWeb.Player
+  alias FloretWeb.Playground.Document
+  alias FloretWeb.Playground.Session
+  alias Phoenix.LiveView.JS
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok,
-     assign(socket,
-       state: :ready,
-       error: nil,
-       revision: 0,
-       sketch: nil,
-       sliders: [],
-       pending: nil,
-       groups: Examples.groups(),
-       initial_source: Examples.initial_source()
-     )}
+    {:ok, assign(socket, document: Document.initial(), session: %Session{}, route: nil, initialized: false)}
   end
 
   @impl true
-  def update(params, socket) do
-    source = Sketch.source(params) || Gallery.source(params["example"])
+  def update(%{page: :playground} = route, socket) do
+    # Only entering the playground opens a link. A patch while editing
+    # acknowledges a local change and may arrive after the next edit.
+    load = route.params["load"]
+    %{route: previous, document: document} = socket.assigns
+    socket = assign(socket, :route, route)
 
-    cond do
-      !socket.assigns[:initialized] ->
-        {:ok, assign(socket, initialized: true, initial_source: source || Examples.initial_source())}
-
-      source ->
-        {:ok, push_event(socket, "floret:example", %{source: source})}
-
-      true ->
-        {:ok, socket}
+    if is_nil(previous) and load != document.load do
+      {:ok, open_link(socket, Document.open(load))}
+    else
+      {:ok, socket}
     end
   end
 
+  def update(%{page: _}, socket), do: {:ok, assign(socket, :route, nil)}
+
+  defp open_link(socket, nil), do: socket
+  defp open_link(%{assigns: %{initialized: false}} = socket, document), do: assign(socket, :document, document)
+
+  defp open_link(socket, document) do
+    socket
+    |> load_document(document, :link)
+    |> transition(Session.open(socket.assigns.session, document.source))
+  end
+
+  defp load_document(socket, document, origin) do
+    socket
+    |> assign(:document, document)
+    |> push_event("editor:load", %{source: document.source, example: document.example, origin: origin})
+  end
+
+  defp replace_load(%{assigns: %{route: nil}} = socket, _load), do: socket
+  defp replace_load(%{assigns: %{document: %{load: load}}} = socket, load), do: socket
+
+  defp replace_load(socket, load) do
+    socket
+    |> update(:document, &%{&1 | load: load})
+    |> push_patch(to: Router.playground_path(socket.assigns.route, load), replace: true)
+  end
+
   @impl true
-  def handle_event("run", _, %{assigns: %{state: :busy}} = socket), do: {:noreply, socket}
+  def handle_event("editor:ready", %{"restored" => restored}, %{assigns: %{initialized: false}} = socket) do
+    socket = assign(socket, :initialized, true)
+
+    # A recovered draft can contain the very code that caused a reset.
+    if restored do
+      {:noreply, socket}
+    else
+      {:noreply, transition(socket, Session.run(socket.assigns.session, socket.assigns.document.source))}
+    end
+  end
+
+  def handle_event("editor:ready", _, socket), do: {:noreply, socket}
+  def handle_event("edited", _, socket), do: {:noreply, replace_load(socket, nil)}
+
+  def handle_event("select_example", %{"example" => "restore"}, socket) do
+    {:noreply, socket |> replace_load(nil) |> push_event("editor:restore", %{})}
+  end
+
+  def handle_event("select_example", %{"example" => id}, socket) do
+    case Document.example(id) do
+      nil -> {:noreply, socket}
+      document -> {:noreply, socket |> replace_load(document.load) |> load_document(document, :picker)}
+    end
+  end
 
   def handle_event("run", %{"source" => source}, socket) do
-    # Only a Run can change the code that a slider is allowed to evaluate.
-    socket =
-      socket
-      |> update(:revision, &(&1 + 1))
-      |> assign(sketch: source, sliders: [])
-      |> evaluate(%{})
-
-    {:noreply, socket}
+    {:noreply, transition(socket, Session.run(socket.assigns.session, source))}
   end
 
   def handle_event("adjust", %{"revision" => revision, "values" => values}, socket) when is_map(values) do
-    cond do
-      revision != socket.assigns.revision or socket.assigns.sliders == [] ->
-        {:noreply, socket}
-
-      socket.assigns.state == :busy ->
-        # A complete snapshot supersedes any earlier positions during a drag.
-        {:noreply, assign(socket, :pending, values)}
-
-      true ->
-        {:noreply, evaluate(socket, values)}
-    end
+    {:noreply, transition(socket, Session.adjust(socket.assigns.session, revision, values))}
   end
 
-  def handle_event("render_error", %{"message" => message}, socket) do
-    {:noreply, assign(socket, state: :error, error: message)}
+  def handle_event("player:rendered", %{"request_id" => id}, socket) do
+    {:noreply, transition(socket, Session.rendered(socket.assigns.session, id))}
+  end
+
+  def handle_event("player:error", %{"request_id" => id, "message" => message}, socket) do
+    {:noreply, transition(socket, Session.render_failed(socket.assigns.session, id, message))}
   end
 
   @impl true
-  def handle_info({:evaluated, result}, %{assigns: %{pending: values}} = socket) when is_map(values) do
-    # Keep a long drag responsive without replacing a newer slider position
-    # with the controls from the previous evaluation.
-    socket = if result["ok"], do: render_result(socket, result), else: socket
-    {:noreply, evaluate(socket, values)}
+  def handle_info({:evaluated, id, result}, socket) do
+    {:noreply, transition(socket, Session.evaluated(socket.assigns.session, id, result))}
   end
 
-  def handle_info({:evaluated, %{"ok" => true} = result}, socket) do
-    socket =
-      socket
-      |> assign(state: :ready, error: nil, sliders: result["sliders"])
-      |> render_result(result)
+  defp transition(socket, {session, action}) do
+    socket = assign(socket, :session, session)
 
-    {:noreply, socket}
-  end
+    case action do
+      :none ->
+        socket
 
-  def handle_info({:evaluated, %{"message" => message}}, socket) do
-    {:noreply, assign(socket, state: :error, error: message)}
+      {:evaluate, id, source, values} ->
+        Evaluator.submit(source, values, id)
+        socket
+
+      {:render, payload} ->
+        push_event(socket, "player:render", payload)
+    end
   end
 
   @impl true
@@ -99,33 +124,35 @@ defmodule FloretWeb.PlaygroundLive do
     <Layouts.app page={:playground}>
       <main
         id="playground"
-        phx-hook="Playground"
         class={[
           "flex min-h-[530px] flex-col gap-3 [--bar:54px]",
           "md:grid md:h-[calc(100dvh-var(--spacing-header)-var(--margin))] md:grid-cols-2 md:gap-[clamp(16px,1.6vw,28px)] md:[--bar:70px]",
           "lg:grid-cols-[minmax(0,.93fr)_minmax(0,1.07fr)]"
         ]}
       >
-        <.editor groups={@groups} initial_source={@initial_source} state={@state} error={@error} />
-        <.preview sliders={@sliders} revision={@revision} />
+        <Editor.editor
+          id="editor"
+          document={@document}
+          status={@session.status}
+          error={@session.error}
+          active={not is_nil(@route)}
+          on_ready="editor:ready"
+          on_edit="edited"
+          on_select_example="select_example"
+          on_run="run"
+        />
+        <Player.player
+          id="preview"
+          preview={@session.preview}
+          active={not is_nil(@route)}
+          on_rendered="player:rendered"
+          on_error="player:error"
+          on_adjust="adjust"
+          on_toggle={JS.toggle_attribute({"inert", ""}, to: "#editor, #masthead")}
+          on_collapse={JS.remove_attribute("inert", to: "#editor, #masthead")}
+        />
       </main>
     </Layouts.app>
     """
-  end
-
-  defp evaluate(socket, values) do
-    Evaluator.submit(socket.assigns.sketch, values)
-    assign(socket, state: :busy, error: nil, pending: nil)
-  end
-
-  # Keep the rendered animation out of assigns on subsequent DOM updates.
-  defp render_result(socket, result) do
-    payload =
-      result
-      |> Map.take(["reel", "file", "knobs"])
-      |> Map.put("revision", socket.assigns.revision)
-      |> Map.put("interactive", result["sliders"] != [])
-
-    push_event(socket, "floret:render", payload)
   end
 end

@@ -4,8 +4,17 @@ defmodule FloretWeb.Router do
   parent directory, so links also work under a GitHub project prefix.
   """
 
-  def page(url) do
-    case Path.basename(URI.parse(url).path || "/") do
+  def route(params, url) do
+    uri = URI.parse(url)
+
+    # LocalLiveView includes the fragment in the last parameter of a URL.
+    # Decode only the query so links such as ?load=example:fireflies#preview work.
+    params = if uri.fragment, do: URI.decode_query(uri.query || ""), else: params
+    %{page: page(uri.path), params: params, fragment: uri.fragment}
+  end
+
+  defp page(path) do
+    case Path.basename(path || "/") do
       "playground" -> :playground
       _ -> :home
     end
@@ -13,13 +22,24 @@ defmodule FloretWeb.Router do
 
   def home_path, do: "./"
   def playground_path, do: "playground"
-  def playground_path(params), do: playground_path() <> "?" <> URI.encode_query(params)
+
+  def playground_path(route, load) do
+    params = Map.delete(route.params, "load")
+    uri = %URI{path: playground_path(), fragment: route[:fragment]}
+    uri = if map_size(params) == 0, do: uri, else: URI.append_query(uri, URI.encode_query(params))
+    uri = if load, do: URI.append_query(uri, "load=" <> load), else: uri
+    URI.to_string(uri)
+  end
+
   def learn_path, do: "doc/your-first-flower.html"
   def docs_path, do: "doc/index.html"
 
-  def demo_path(sketch) do
-    playground_path(demo: sketch.name, values: Enum.join(sketch.values, ","))
+  def example_path(id), do: playground_path() <> "?load=example:" <> URI.encode_www_form(id)
+
+  def demo_path(%{name: name, values: values}) do
+    playground_path() <> "?load=#{name}:#{Enum.join(values, ",")}"
   end
 
-  def example_path(id), do: playground_path(example: id)
+  # ExDoc checks extensionless links as references to other guides.
+  def doc_example_path(key), do: playground_path() <> "/index.html?load=" <> key
 end

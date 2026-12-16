@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { chromium } from "playwright-core";
 import { preview } from "./preview.mjs";
@@ -47,11 +48,14 @@ async function checkPlaygroundLinks(page, url) {
   await link.click();
   const editor = await opened;
   await editor.waitForSelector("#stage.loaded", { timeout: 12000 });
-  const index = await editor.evaluate(async () => (await import("./out/functions.js")).docExamples);
-  const selected = new URL(editor.url()).searchParams.get("doc");
-  assert.equal(editor.url(), url + "playground?doc=" + selected);
+  const index = JSON.parse(await readFile(new URL("../priv/doc_examples.json", import.meta.url), "utf8"));
+  const selected = new URL(editor.url()).searchParams.get("load");
+  assert.match(selected, /^doc:/);
+  assert.equal(editor.url(), url + "playground?load=" + selected);
   assert.equal(await editor.inputValue("#source"), index[selected]);
   assert.match(index[selected], /glitch: amount/);
+  await editor.selectOption("#examples", "fireflies");
+  await editor.waitForURL(url + "playground?load=example:fireflies");
   await editor.close();
 
   // Verify every link against the exact source shown next to it, including
@@ -67,9 +71,11 @@ async function checkPlaygroundLinks(page, url) {
     for (const { href, code } of examples) {
       const target = new URL(href);
       assert.equal(target.origin + target.pathname, url + "playground/index.html");
-      assert.deepEqual([...target.searchParams.keys()], ["doc"]);
+      assert.deepEqual([...target.searchParams.keys()], ["load"]);
+      const load = target.searchParams.get("load");
+      assert.match(load, /^doc:/);
       const source = /^import Floret$/m.test(code) ? code : "import Floret\n\n" + code;
-      assert.equal(index[target.searchParams.get("doc")], source);
+      assert.equal(index[load], source);
     }
   }
 }

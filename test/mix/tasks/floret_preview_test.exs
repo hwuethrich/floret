@@ -14,8 +14,8 @@ defmodule Mix.Tasks.Floret.PreviewTest do
     ExUnit.CaptureIO.capture_io(fn ->
       Preview.serve([port: 0, dir: root], fn url ->
         assert {200, _, "index.html"} = get(url, "/")
-        assert {301, headers, _} = get(url, "/playground?example=sunflower")
-        assert headers["location"] == "/playground/?example=sunflower"
+        assert {301, headers, _} = get(url, "/playground?load=example:sunflower")
+        assert headers["location"] == "/playground/?load=example:sunflower"
         assert {200, headers, "playground/index.html"} = get(url, headers["location"])
         assert headers["cross-origin-opener-policy"] == "same-origin"
         assert headers["cross-origin-embedder-policy"] == "require-corp"

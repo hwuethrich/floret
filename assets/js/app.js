@@ -9,7 +9,8 @@ import "../vendor/asobi/player.js";
 
 import { MotionPreview } from "./hooks/examples.js";
 import { Bloom, Garden, Snippet } from "./hooks/home.js";
-import { Playground } from "./hooks/playground.js";
+import { Editor } from "./hooks/editor.js";
+import { Player } from "./hooks/player.js";
 import { SketchControls } from "./hooks/sliders.js";
 
 const Navigation = {
@@ -24,6 +25,8 @@ const Navigation = {
 
   syncPage(focus) {
     const { page } = this.el.dataset;
+    if (this.page === page) return;
+    this.page = page;
     document.title = {
       home: "Floret",
       playground: "Floret · Elixir playground"
@@ -73,7 +76,7 @@ async function boot() {
   if (typeof SharedArrayBuffer === "undefined") throw new Error("This browser needs SharedArrayBuffer support.");
   normalizePlaygroundPath();
   // LocalLiveView routes this page's channels to Popcorn inside the worker.
-  const hooks = { Playground, SketchControls, Navigation, Bloom, Garden, Snippet, MotionPreview };
+  const hooks = { Editor, Player, SketchControls, Navigation, Bloom, Garden, Snippet, MotionPreview };
   const live = new LiveSocket("/live", Socket, { hooks });
   const assetsUrl = new URL("../out/", import.meta.url).href;
   const engine = LLVEngine.create(live, { assetsUrl });

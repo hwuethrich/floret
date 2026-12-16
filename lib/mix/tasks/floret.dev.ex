@@ -14,7 +14,7 @@ defmodule Mix.Tasks.Floret.Dev do
   alias Mix.Tasks.Floret.Preview
 
   @requirements ["loadpaths"]
-  @sources ~w(lib config priv assets docs/learn mix.exs public/index.html)
+  @sources ~w(lib config priv/examples assets docs/learn mix.exs public/index.html)
 
   @impl Mix.Task
   def run(args) do

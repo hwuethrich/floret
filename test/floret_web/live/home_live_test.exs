@@ -14,7 +14,7 @@ defmodule FloretWeb.HomeLiveTest do
   test "the root opens the interactive sketches without starting an editor" do
     {:ok, socket} = AppLive.mount(%{}, %{}, %Socket{})
     {:noreply, home} = AppLive.handle_params(%{}, "/", socket)
-    assert home.assigns.page == :home
+    assert home.assigns.route.page == :home
     assert home.assigns.visited == MapSet.new([:home])
   end
 
@@ -26,11 +26,12 @@ defmodule FloretWeb.HomeLiveTest do
 
     for sketch <- Gallery.sketches() do
       path = Router.example_path(sketch.id)
+      assert path == "playground?load=example:#{sketch.id}"
       params = URI.decode_query(URI.parse(path).query)
       {:noreply, page} = AppLive.handle_params(params, path, app)
-      assert page.assigns.page == :playground
-      {:ok, opened} = PlaygroundLive.update(page.assigns.playground, editor)
-      scene = Floret.Script.eval(opened.assigns.initial_source)
+      assert page.assigns.route.page == :playground
+      {:ok, opened} = PlaygroundLive.update(page.assigns.route, editor)
+      scene = Floret.Script.eval(opened.assigns.document.source)
       assert JSON.decode!(sketch.reel) == Asobi.to_reel(%{scene | song: nil})
       if sketch.id == "disco_garden", do: assert(scene.song["src"] == "assets/groove.mp3")
     end
@@ -63,8 +64,8 @@ defmodule FloretWeb.HomeLiveTest do
 
     for id <- ["circle(42)", "unknown", "../gallery", nil] do
       assert is_nil(Gallery.source(id))
-      {:ok, opened} = PlaygroundLive.update(%{"example" => id}, editor)
-      assert opened.assigns.initial_source == editor.assigns.initial_source
+      {:ok, opened} = PlaygroundLive.update(%{page: :playground, params: %{"load" => "example:#{id}"}}, editor)
+      assert opened.assigns.document.source == editor.assigns.document.source
     end
   end
 
@@ -117,7 +118,7 @@ defmodule FloretWeb.HomeLiveTest do
           {"numbers", "0,1,10000"},
           {"unknown", "0,4,3"}
         ] do
-      assert is_nil(Sketch.source(%{"demo" => demo, "values" => values}))
+      assert is_nil(Sketch.source(demo, values))
     end
 
     flower = Sketch.flower()
@@ -128,12 +129,13 @@ defmodule FloretWeb.HomeLiveTest do
 
   defp assert_round_trip(sketch) do
     path = Router.demo_path(sketch)
+    assert path == "playground?load=#{sketch.name}:#{Enum.join(sketch.values, ",")}"
     params = URI.decode_query(URI.parse(path).query)
     {:ok, app} = AppLive.mount(%{}, %{}, %Socket{})
     {:noreply, page} = AppLive.handle_params(params, path, app)
     {:ok, editor} = PlaygroundLive.mount(%{}, %{}, %Socket{})
-    {:ok, opened} = PlaygroundLive.update(page.assigns.playground, editor)
-    assert opened.assigns.initial_source == sketch.source
+    {:ok, opened} = PlaygroundLive.update(page.assigns.route, editor)
+    assert opened.assigns.document.source == sketch.source
     assert Floret.Script.eval(sketch.source) == sketch.scene.picture
   end
 end
