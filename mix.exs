@@ -71,7 +71,7 @@ defmodule Floret.MixProject do
       favicon: "assets/images/mark.svg",
       markdown_processor: Floret.Docs.Markdown,
       # ExDoc already loads docs_config.js with defer on every HTML page.
-      assets: %{"_build/floret_docs/site" => "."},
+      assets: %{"_build/floret_docs/site" => ".", "assets/audio" => "assets"},
       before_closing_head_tag: fn :html -> ~s(<link rel="stylesheet" href="docs_config.css">) end
     ]
   end

@@ -49,7 +49,7 @@ defmodule Floret do
                %{
                  title: "Inputs and sound",
                  description:
-                   "Drag a slider here to control a motion. Try the pointer, keyboard and audio examples in the playground."
+                   "Move the pointer, drag a slider or tap a drum here. Choose Play loop to hear a track. Try keyboard and microphone input in the playground."
                },
                "Canvas and export"
              ]
@@ -882,7 +882,21 @@ defmodule Floret do
 
   ```elixir
   beats(4, bpm: 90) # 2.6666666666666665
-  heart() |> pulse(beats: 1, bpm: 90)
+  ```
+
+  The heart pulses four times while the dot makes one trip around it.
+  This works in silence. Use `beat/1` to follow recorded music.
+
+  ```floret
+  # Four heartbeats per orbit
+  bar = beats(4, bpm: 90)
+
+  [
+    heart(20)
+    |> colored(:hotpink)
+    |> pulse(beats: 1, bpm: 90),
+    circle(3) |> orbit(radius: 24, every: bar)
+  ]
   ```
   """
   def beats(count \\ 1, opts \\ []), do: Motion.beats(count, Keyword.validate!(opts, bpm: 120)[:bpm])
@@ -1227,14 +1241,36 @@ defmodule Floret do
   @doc """
   Follow the pointer horizontally with `mouse(:x)` or vertically with `mouse(:y)`.
 
-  The player maps left to right or top to bottom to the interval from
-  zero to one. Try this example in the playground and move the pointer.
+  Left to right and top to bottom each run from zero to one.
+  Move across the picture, drag a finger over it or focus it and
+  use the arrow keys. Each `by/2` controls the motion just before it.
 
-  ```elixir
-  circle(8)
-  |> drift(right: 48)
+  ```floret
+  # Steer a star with both axes
+  star(5, 9)
+  |> colored(:gold)
+  |> move(left: 48, up: 24)
+  |> drift(right: 96)
   |> by(mouse(:x))
-  |> show(margin: 6)
+  |> drift(down: 48)
+  |> by(mouse(:y))
+  |> show(size: {120, 70})
+  ```
+
+  The axes can control any two motions. Move right to turn the petals
+  and down to change their color. Every copy reads the same inputs.
+
+  ```floret
+  # Twist and tint a pinwheel
+  petal(25, 10)
+  |> sway(by: 100)
+  |> by(mouse(:x))
+  |> shift_color([:turquoise, :hotpink])
+  |> by(mouse(:y))
+  |> move(up: 8)
+  |> repeat(12)
+  |> in_fan()
+  |> show(size: {120, 70})
   ```
   """
   defdelegate mouse(axis), to: Input
@@ -1270,13 +1306,23 @@ defmodule Floret do
   @doc """
   Follow microphone volume, or select `:low`, `:mid`, `:high` or `:pitch`.
 
-  Microphone access requires a user gesture and permission in the player.
+  Run this in the playground, click the preview and allow microphone
+  access. Try humming, then clapping. The left ring follows low
+  frequencies and the right one follows high frequencies.
 
   ```elixir
-  circle(12)
-  |> pulse(to: 2)
-  |> by(mic(:low))
+  [:low, :high]
+  |> Enum.map(fn band ->
+    ring(10, 3)
+    |> pulse(to: 2)
+    |> by(mic(band))
+  end)
+  |> in_row(gap: 6)
+  |> colored([:turquoise, :coral])
   ```
+
+  To try this with the sample track, replace `mic(band)` with
+  `music(band)` and finish with `|> play("assets/groove.mp3")`.
   """
   def mic(feature \\ :volume), do: Input.audio(:mic, feature)
 
@@ -1284,11 +1330,23 @@ defmodule Floret do
   @doc """
   Follow a track's volume or select `:low`, `:mid`, `:high` or `:pitch`. Attach the track with `play/3`.
 
-  ```elixir
-  ring(20, 3)
-  |> pulse(to: 1.8)
-  |> by(music(:pitch))
-  |> play("audio/song.wav")
+  Choose **Play loop**. The gold disc grows with the bass while
+  the outer ring responds to higher sounds. Try `music()` for
+  the overall volume or `bands/2` for finer control.
+
+  ```floret
+  # Bass in the center, treble outside
+  [
+    circle(8)
+    |> colored(:gold)
+    |> pulse(to: 2)
+    |> by(music(:low)),
+    ring(19, 2)
+    |> colored(:orchid)
+    |> pulse(to: 1.5)
+    |> by(music(:high))
+  ]
+  |> play("assets/groove.mp3")
   ```
   """
   def music(feature \\ :volume), do: Input.audio(:music, feature)
@@ -1297,12 +1355,17 @@ defmodule Floret do
   @doc """
   Create an input that follows the beat of `:mic` or `:music`.
 
-  Use `on_beat/2` to start an animation on the beat.
+  Each detected beat sends the input to one, then it falls back to zero.
+  The heart jumps to its largest size and shrinks. Compare with
+  `on_beat/2`, which starts a motion at the beginning of its cycle.
 
-  ```elixir
-  star(6, 20)
-  |> pulse(to: 1.4)
-  |> by(beat(:mic))
+  ```floret
+  # A heart that follows the drums
+  heart(24)
+  |> colored(:hotpink)
+  |> pulse(to: 1.6)
+  |> by(beat(:music))
+  |> play("assets/groove.mp3")
   ```
   """
   defdelegate beat(source \\ :mic), to: Input
@@ -1311,16 +1374,21 @@ defmodule Floret do
   @doc """
   Return one input per frequency band. Try `bands(:music, 16)` with `Enum.map/2`. Choose 1 to 64 bands.
 
-  Use the same band count for every audio input in a picture.
+  The inputs run from low to high frequencies. Each bar grows upward
+  from the same baseline. Use the same band count throughout a picture.
 
-  ```elixir
-  bands(:mic, 12)
+  ```floret
+  # A twelve-band spectrum
+  bands(:music, 12)
   |> Enum.map(fn band ->
-    rect(4, 8)
-    |> pulse(height: 4, from: :bottom)
+    rect(5, 4)
+    |> pulse(height: 10, from: :bottom)
     |> by(band)
   end)
   |> in_row(gap: 2)
+  |> colored([:turquoise, :skyblue, :orchid])
+  |> show(margin: 4)
+  |> play("assets/groove.mp3")
   ```
   """
   defdelegate bands(source, count), to: Input
@@ -1351,10 +1419,18 @@ defmodule Floret do
   @doc """
   Trigger the motion on a click. Use `toggle: true` to switch it on and off.
 
-  ```elixir
-  star(6, 28)
-  |> flash(from: 0.3)
+  Tap a ball. Putting the trigger before `repeat/2` lets each ball
+  bounce independently. Put it after `in_row/2` to bounce the whole row.
+
+  ```floret
+  # Three balls that bounce separately
+  circle(10)
+  |> bounce(height: 18, every: 0.6)
   |> when_clicked()
+  |> repeat(3)
+  |> in_row(gap: 8)
+  |> colored([:coral, :gold, :turquoise])
+  |> show(margin: 5)
   ```
   """
   def when_clicked(pic, opts \\ []), do: Input.trigger(pic, %{turn: :click}, opts)
@@ -1363,10 +1439,25 @@ defmodule Floret do
   @doc """
   Run the motion while the pointer is over the picture.
 
-  ```elixir
-  polygon(6, 20)
-  |> spin(every: 3)
+  Hover over a flower or hold a finger on it. The circle behind the
+  petals keeps the flower spinning as the gaps pass under the pointer.
+  Move away to return the flower to its starting angle.
+
+  ```floret
+  # Two spinning flowers
+  petals =
+    petal(20, 10)
+    |> repeat(6)
+    |> in_fan()
+    |> colored([:gold, :coral])
+
+  [colored(circle(21), :indigo), petals]
+  |> group()
+  |> spin(every: 2)
   |> while_hovered()
+  |> repeat(2)
+  |> in_row(gap: 8)
+  |> show(margin: 4)
   ```
   """
   def while_hovered(pic), do: Input.trigger(pic, %{turn: :hover}, [])
@@ -1387,11 +1478,17 @@ defmodule Floret do
   @doc """
   Trigger a motion on the beat of `:mic` or `:music`.
 
-  ```elixir
-  heart(28)
-  |> pulse(to: 1.5)
+  The star makes one short hop per detected beat. The `every:` option
+  sets the length of the hop. A new beat restarts it.
+
+  ```floret
+  # A star hopping to the beat
+  star(5, 12)
+  |> colored(:gold)
+  |> bounce(height: 18, every: 0.3)
   |> on_beat(:music)
-  |> play("audio/song.wav")
+  |> show(margin: 4)
+  |> play("assets/groove.mp3")
   ```
   """
   def on_beat(pic, from \\ :mic) when from in [:mic, :music], do: Input.trigger(pic, %{turn: :beat, from: from}, [])
@@ -1400,15 +1497,43 @@ defmodule Floret do
   @doc """
   Play a sound with a trigger. Use a MIDI note from 0 to 127 or a sound such as `:bell` or `:kick`.
 
-  Follow a trigger with a MIDI note from 0 to 127 or one of
-  `:pop`, `:kick`, `:snare`, `:hat`, `:clap` and `:bell`. Playback starts
-  after a user gesture.
+  Put `sounding/2` directly after `when_clicked/2`, `while_hovered/1`,
+  `when_pressed/3` or `on_beat/2`. The player synthesizes each sound
+  in the browser. Tap the pads from left to right to hear a kick,
+  a clap and a hi-hat. Other sounds include `:pop`, `:snare` and `:bell`.
 
-  ```elixir
-  circle(20)
-  |> bounce()
-  |> when_clicked()
-  |> sounding(:bell)
+  ```floret
+  # Play three drum pads
+  [:kick, :clap, :hat]
+  |> Enum.map(fn sound ->
+    circle(12)
+    |> pulse(to: 1.2, every: 0.2)
+    |> when_clicked()
+    |> sounding(sound)
+  end)
+  |> in_row(gap: 4)
+  |> colored([:coral, :gold, :turquoise])
+  |> show(margin: 4)
+  ```
+
+  Turn the pads into a small instrument by passing note numbers.
+  These five bars play C, D, E, G and A. Add 12 to each note to
+  move the melody up one octave.
+
+  ```floret
+  # Tap a melody on five bars
+  [60, 62, 64, 67, 69]
+  |> Enum.map(fn note ->
+    rect(12, 110 - note)
+    |> flash(from: 0.65, every: 0.4)
+    |> when_clicked()
+    |> sounding(note)
+  end)
+  |> in_row(gap: 3)
+  |> colored([
+    :gold, :coral, :hotpink, :orchid, :skyblue
+  ])
+  |> show(margin: 4)
   ```
   """
   defdelegate sounding(pic, sound), to: Input
@@ -1446,17 +1571,21 @@ defmodule Floret do
 
   @doc group: "Inputs and sound"
   @doc """
-  Attach an audio track. Pass a URL or data URI and optional `volume:` from 0 to 1.
+  Loop an audio track. Pass a path under `assets/` or an audio data URI and optional `volume:` from 0 to 1.
 
-  Place the track in the site's `audio/` directory to use this
-  relative path. Browsers require a user gesture to start audio.
-  Use an audio data URI to make a standalone HTML export portable.
+  Choose **Play loop** to start the four-second sample. In the
+  playground, click the preview to start audio. The same track ships
+  with both pages. For a standalone HTML export, use an audio data URI.
 
-  ```elixir
-  circle(18)
-  |> pulse(to: 1.6)
+  ```floret
+  # The petals grow with the volume
+  petal(16, 6)
+  |> repeat(10)
+  |> in_fan()
+  |> colored([:coral, :gold])
+  |> pulse(to: 1.8)
   |> by(music())
-  |> play("audio/song.wav", volume: 0.5)
+  |> play("assets/groove.mp3", volume: 0.5)
   ```
   """
   defdelegate play(pic, src, opts \\ []), to: Scene

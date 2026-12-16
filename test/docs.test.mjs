@@ -59,10 +59,55 @@ test("ExDoc serves executable examples as a static reference under /doc/", { tim
   await input.getByRole("slider", { name: "twist" }).press("End");
   assert.notEqual(await frame(input), start);
 
+  assert.equal(await example("mouse/1").count(), 2);
+  for (const pointer of await example("mouse/1").all()) {
+    await pointer.scrollIntoViewIfNeeded();
+    const canvas = pointer.locator("canvas");
+    await canvas.hover({ position: { x: 60, y: 60 } });
+    const left = await frame(pointer);
+    await canvas.hover({ position: { x: 210, y: 60 } });
+    const right = await frame(pointer);
+    assert.notEqual(right, left);
+    await canvas.press("ArrowDown");
+    assert.notEqual(await frame(pointer), right);
+  }
+
+  // Percussion and pitched notes are synthesized locally, even offline.
+  const sound = () => page.evaluate(() => window.AsobiPlayer._internals.sound());
+  const pads = example("sounding/2").first();
+  const bars = example("sounding/2").last();
+  await pads.scrollIntoViewIfNeeded();
+  assert.equal((await sound()).context, null);
+  await pads.locator("canvas").click();
+  assert.equal((await sound()).played.at(-1).sound, "clap");
+  await bars.scrollIntoViewIfNeeded();
+  await bars.locator("canvas").click();
+  assert.equal((await sound()).played.at(-1).note, 64);
+  assert.equal(requests.some(path => path.endsWith(".mp3")), false);
+
+  await page.context().setOffline(false);
+  const spectrum = example("bands/2");
+  await spectrum.scrollIntoViewIfNeeded();
+  await spectrum.getByRole("button", { name: "Play loop" }).click();
+  await page.waitForFunction(() => {
+    const { song, music } = window.AsobiPlayer._internals.sound();
+    return song?.time > 0 && music.volume > 0;
+  });
+  assert.ok(requests.includes(url + "doc/assets/groove.mp3"));
+  const barsAtStart = await frame(spectrum);
+  await page.waitForFunction(before =>
+    document.querySelector('[id="bands/2"] canvas').toDataURL() !== before, barsAtStart);
+  await spectrum.getByRole("button", { name: "Stop loop" }).click();
+  assert.equal((await sound()).song, null);
+  await example("play/3").scrollIntoViewIfNeeded();
+  await example("play/3").getByRole("button", { name: "Play loop" }).click();
+  await page.waitForFunction(() => window.AsobiPlayer._internals.sound().song?.time > 0);
+  await draw.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => window.AsobiPlayer._internals.sound().song === null);
+
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await columns(), false);
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
-  await page.context().setOffline(false);
   await page.goto(url + "doc/Floret.Drawable.html");
   await page.locator(".floret-preview img").first().evaluate(img => img.decode());
   for (const request of requests) {

@@ -51,7 +51,7 @@ defmodule Floret.Docs.Markdown do
     image = {:img, [src: url, alt: alt, loading: "lazy"], [], %{}}
 
     attrs =
-      if still.picture == scene.picture do
+      if still.picture == scene.picture and is_nil(scene.song) do
         []
       else
         {reel, sliders} = Floret.Asobi.compile(scene)

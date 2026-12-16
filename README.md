@@ -90,6 +90,8 @@ Run `mix docs` to build the searchable [Floret API](http://127.0.0.1:4000/doc/) 
 
 Each visual example shows Elixir code beside the drawing it produces. Try [draw/1](http://127.0.0.1:4000/doc/Floret.html#draw/1), pause a [spinning windmill](http://127.0.0.1:4000/doc/Floret.html#spin/2), or [twist petals with a slider](http://127.0.0.1:4000/doc/Floret.html#slider/1). ExDoc evaluates the examples at build time. The reference runs without Popcorn.
 
+Move a [star with the pointer](http://127.0.0.1:4000/doc/Floret.html#mouse/1), tap the [drum pads and melody bars](http://127.0.0.1:4000/doc/Floret.html#sounding/2), or choose **Play loop** on the [spectrum](http://127.0.0.1:4000/doc/Floret.html#bands/2). The four-second sample ships with both the reference and the playground, so the same code works in either one.
+
 ## Publish a static page
 
 ```sh

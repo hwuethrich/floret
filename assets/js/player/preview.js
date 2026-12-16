@@ -5,7 +5,29 @@ export function preparePreview(element, reel = JSON.parse(element.dataset.reel))
   const draw = (seconds, read) => picture.draw(context, canvas.width, canvas.height, {
     t: seconds, drive: read && picture.reacts.map(read)
   });
-  return { draw, moving: picture.moving };
+  return { draw, moving: picture.moving, reacts: picture.reacts };
+}
+
+const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+// Only the focused picture owns the arrow keys. Letterboxing is outside its view.
+export function bindPointer(canvas, pointer, redraw) {
+  const clamp = n => Math.min(1, Math.max(0, n));
+  canvas.onpointerdown = canvas.onpointermove = event => {
+    const box = canvas.getBoundingClientRect();
+    const scale = Math.min(box.width / canvas.width, box.height / canvas.height);
+    pointer.mouse_x = clamp(0.5 + (event.clientX - box.left - box.width / 2) / (canvas.width * scale));
+    pointer.mouse_y = clamp(0.5 + (event.clientY - box.top - box.height / 2) / (canvas.height * scale));
+    redraw();
+  };
+  canvas.onkeydown = event => {
+    const delta = arrows[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    pointer.mouse_x = clamp(pointer.mouse_x + delta[0] / 10);
+    pointer.mouse_y = clamp(pointer.mouse_y + delta[1] / 10);
+    redraw();
+  };
 }
 
 // Visited pages stay mounted. Count only time spent playing in a visible preview.

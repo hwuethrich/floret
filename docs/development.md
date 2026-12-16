@@ -27,6 +27,7 @@ Edit the sources in [`assets/`](../assets/). [Tailwind CSS and esbuild](../confi
 | Source directory | Contents |
 | --- | --- |
 | [`css/app.css`](../assets/css/app.css) | Tailwind theme, source paths, base defaults, shared utilities and variants |
+| [`audio/`](../assets/audio/) | The original four-second sample loop for `play/3` |
 | [`images/`](../assets/images/) | The flower mark embedded by `FloretWeb.Layouts` |
 | [`js/hooks/`](../assets/js/hooks/) | LiveView hooks for the homepage, playground, examples and controls |
 | [`js/editor/`](../assets/js/editor/) | Editor state, highlighting, completions and function help |
@@ -83,9 +84,11 @@ petal(30, 10)
 """
 ````
 
-The [Markdown adapter](markdown.exs) extends [ExDoc’s Markdown processor](https://ex-doc.hexdocs.pm/ExDoc.Markdown.html). Each `floret` block runs as trusted Elixir on the build machine with fresh bindings and `import Floret`. Its last expression must produce a picture, a list of pictures, a scene or a prepared export. A leading comment describes the picture for screen readers. A broken example fails the build. Only build documentation from trusted sources. Use an ordinary `elixir` fence for file writes, external media, keyboard input or examples returning other values. Those blocks are highlighted without evaluation.
+The [Markdown adapter](markdown.exs) extends [ExDoc’s Markdown processor](https://ex-doc.hexdocs.pm/ExDoc.Markdown.html). Each `floret` block runs as trusted Elixir on the build machine with fresh bindings and `import Floret`. Its last expression must produce a picture, a list of pictures, a scene or a prepared export. A leading comment describes the picture for screen readers. A broken example fails the build. Only build documentation from trusted sources. Use an ordinary `elixir` fence for file writes, external media, microphone or keyboard input, or examples returning other values. Those blocks are highlighted without evaluation.
 
-Every visual example includes an SVG still. For motion, the adapter also embeds a precomputed scene that the [docs bundle](../assets/js/docs.js) plays with Asobi. The bundle also handles motions driven by `by(slider(...))`. A slider read with `value/1` uses its default during generation. The browser never evaluates Elixir in the reference.
+Every visual example includes an SVG still. For motion, the adapter embeds a precomputed scene that the [docs bundle](../assets/js/docs.js) plays with Asobi. The lightweight previews support `by(slider(...))` and `by(mouse(...))`. A slider read with `value/1` uses its default during generation. The browser never evaluates Elixir in the reference.
+
+Click, hover and audio examples use the playground’s Asobi player. Use `play("assets/groove.mp3")` to attach the bundled track. Both builds copy the files in [`assets/audio/`](../assets/audio/) to their own `assets/` directory. The reference loads the track when you choose **Play loop** and stops it when you scroll away or hide the tab.
 
 ## Editor completions
 
@@ -116,7 +119,7 @@ npm test
 npm run test:docs
 ```
 
-The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, sliders and mobile layout.
+The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, sliders, pointer input, synthesized sounds, track playback and mobile layout.
 
 The browser test needs Node 20+ and Chrome. Set `CHROME_BIN` to use a different Chromium executable. It starts a [loopback preview server](../scripts/preview.mjs), checks the default flower against a reference reel, verifies canvas pixels and runs each example offline. It also checks keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections.
 

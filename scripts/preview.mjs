@@ -7,7 +7,8 @@ import { once } from "node:events";
 const root = fileURLToPath(new URL("../public/", import.meta.url));
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript",
-  ".svg": "image/svg+xml", ".wasm": "application/wasm", ".json": "application/json", ".css": "text/css"
+  ".svg": "image/svg+xml", ".wasm": "application/wasm", ".json": "application/json", ".css": "text/css",
+  ".mp3": "audio/mpeg"
 };
 
 export async function preview(port = 0) {

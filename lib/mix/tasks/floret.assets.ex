@@ -22,6 +22,9 @@ defmodule Mix.Tasks.Floret.Assets do
     {dir, flags} = Keyword.pop(opts, :outdir, "public/assets")
     flags = OptionParser.to_argv(flags)
 
+    # Keep the same relative play/3 paths in the playground and ExDoc.
+    File.cp_r!("assets/audio", dir)
+
     tasks = [
       {"tailwind", ["floret", "--output=#{Path.join(dir, "app.css")}" | flags]},
       {"esbuild", ["floret", "--outdir=#{dir}" | flags]}

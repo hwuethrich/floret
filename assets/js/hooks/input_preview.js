@@ -1,8 +1,7 @@
-import { preparePreview } from "../player/preview.js";
+import { bindPointer, preparePreview } from "../player/preview.js";
 import { syncSlider } from "./sliders.js";
 
 const clamp = n => Math.min(1, Math.max(0, n));
-const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 // Drive Asobi's compiled motions on demand. Keep the guide's keys scoped
 // to the lesson so a hidden tab or an editor shortcut cannot play them.
@@ -26,22 +25,7 @@ export const InputPreview = {
     };
 
     const canvas = this.el.querySelector(".pointer-canvas");
-    if (canvas) {
-      canvas.onpointerdown = canvas.onpointermove = event => {
-        const box = canvas.getBoundingClientRect();
-        this.pointer.mouse_x = clamp((event.clientX - box.left) / box.width);
-        this.pointer.mouse_y = clamp((event.clientY - box.top) / box.height);
-        this.paint();
-      };
-      canvas.onkeydown = event => {
-        const delta = arrows[event.key];
-        if (!delta) return;
-        event.preventDefault();
-        this.pointer.mouse_x = clamp(this.pointer.mouse_x + delta[0] / 10);
-        this.pointer.mouse_y = clamp(this.pointer.mouse_y + delta[1] / 10);
-        this.paint();
-      };
-    }
+    if (canvas) bindPointer(canvas, this.pointer, () => this.paint());
 
     const buttons = this.el.querySelectorAll("[data-key]");
     for (const button of buttons) {
