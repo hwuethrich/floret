@@ -34,7 +34,7 @@ petal(32, 14)
 
 ## Explore the 24 sketches
 
-Open **Examples** in the playground, pick a sketch and press **Run**. Each group has six sketches.
+In the playground, open the filename dropdown above the editor, pick a sketch and press **Run**. Choose **Restore my sketch** to return to your edits.
 
 - **Getting started** — Combine two rotations in [Comet tails](https://floret.5px.ch/?page=playground&example=comet_tails).
 - **Generative art** — Change the frequency in [Chladni plates](https://floret.5px.ch/?page=playground&example=chladni_plates) to rearrange thousands of grains.
