@@ -1,6 +1,6 @@
 # Developing Floret
 
-Start with [local setup](../README.md#run-locally) and the [API reference](../README.md#api-reference).
+Start with [local setup](../README.md#run-locally) and the [API reference](https://floret.5px.ch/doc/).
 
 ## Web application
 
@@ -161,6 +161,8 @@ If startup stalls, check that `window.crossOriginIsolated` is true and `SharedAr
 - For a future Tauri app, verify isolation, shared memory and worker loading in each target webview. Keep privileged native commands inaccessible to sketches.
 
 ## Upstream sources and notices
+
+Floret builds on the work of the Elixir and Erlang/OTP communities. Franciszek Kubis and Mateusz Front [developed the early Local LiveView implementation](https://github.com/software-mansion/popcorn/releases/tag/v0.2.0). Chris McCord and the Phoenix contributors created Phoenix and Phoenix LiveView. The ExDoc contributors built the documentation generator and search interface. Paweł Kuna and the Tabler contributors created the icons.
 
 | Source | What Floret uses |
 | --- | --- |
