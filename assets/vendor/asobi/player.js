@@ -666,7 +666,7 @@
       if (!e.users.length) songStop(e);
     }
     if (!s) return;
-    e = sound.songs[id] || (sound.songs[id] = { id: id, src: s.src, volume: s.volume, users: [],
+    e = sound.songs[id] || (sound.songs[id] = { id: id, src: s.src, resolve: s.resolve, volume: s.volume, users: [],
                                                 el: null, node: null, gain: null, blocked: false, failed: false });
     listSet(e.users, token, true);
     if (e.volume !== s.volume) {
@@ -679,8 +679,11 @@
   function songPlay(e) {
     var g = sound.graph;
     if (!e.el) {
+      // Floret: the offline copy can finish loading between render and tap.
+      var src = e.resolve ? e.resolve(e.src) : e.src;
+      if (!src) return;
       var a = e.el = document.createElement("audio");
-      a.loop = true; a.preload = "auto"; a.src = e.src;
+      a.loop = true; a.preload = "auto"; a.src = src;
       a.addEventListener("error", function () { e.failed = true; });
       e.node = g.ctx.createMediaElementSource(a);
       e.gain = g.ctx.createGain();
@@ -1300,7 +1303,7 @@
         });
       }
       var song = useSound ? songOf(next) : null;
-      if (song && options.song) song.src = options.song(song.src) || (song = null);
+      if (song) song.resolve = options.song;
       wants.mic = useSound && !!(prep && prep.has.mic);
       wants.own = useSound && !!(song || (prep && prep.has.sound));
       soundWant(token, wants.mic, wants.own);

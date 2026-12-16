@@ -19,10 +19,21 @@ export function mountPlayer(preview) {
   const stage = preview.querySelector("#stage");
   const download = preview.querySelector("#download");
   const stop = preview.querySelector("#stop-audio");
+  // Keep the full track out of the homepage bundle. Once the playground
+  // has fetched it, even the first tap can play it offline.
+  const track = "assets/afterglow.mp3";
+  const preload = new AbortController();
+  const songs = new Map([["assets/groove.mp3", groove]]);
+  fetch(track, { priority: "low", signal: preload.signal })
+    .then(response => response.ok ? response.blob() : null)
+    .then(blob => {
+      if (blob && !preload.signal.aborted) songs.set(track, URL.createObjectURL(blob));
+    })
+    .catch(() => {}); // Fall back to streaming from the sketch's URL on tap.
+
   const player = window.AsobiPlayer.mount(stage, {
     controls: false, keys: false, code: false, knobs: true, sound: true,
-    // The playground's sample can start even after the tab goes offline.
-    song: src => src === "assets/groove.mp3" ? groove : src,
+    song: src => songs.get(src) ?? src,
     onAudioStart(microphone) {
       stop.querySelector("#audio-label").textContent = microphone ? "Stop mic" : "Stop music";
       stop.hidden = false;
@@ -79,6 +90,8 @@ export function mountPlayer(preview) {
       stopAudio();
       if (download.href) URL.revokeObjectURL(download.href);
       player.destroy();
+      preload.abort();
+      if (songs.has(track)) URL.revokeObjectURL(songs.get(track));
     }
   };
 }
