@@ -82,7 +82,52 @@
 /* Keep the textarea, highlight layer and line numbers on the same baseline. */
 @utility editor-layer {
   @apply absolute inset-0 m-0 h-full border-0 py-(--inset) font-mono whitespace-pre [font-variant-ligatures:none] [tab-size:2];
-  @apply text-[clamp(12px,3.6vw,15px)] leading-[1.8] md:text-[14px] md:leading-[1.88] lg:text-[clamp(15px,1.22vw,20px)];
+  @apply text-[clamp(12px,3.4vw,14px)] leading-[1.8] md:text-[13px] md:leading-[1.88] lg:text-[clamp(14px,1.12vw,18px)];
+}
+
+@custom-variant can-hover {
+  @media (hover: hover) and (pointer: fine) { @slot; }
+}
+
+/* Keep the platform picker on touchscreens and in browsers without base-select. */
+@utility example-picker {
+  @apply appearance-none;
+  @variant can-hover {
+    @supports (appearance: base-select) {
+      @apply items-center;
+      &, &::picker(select) { appearance: base-select; }
+      &::picker-icon { @apply hidden; }
+      &:open { @apply border-blush-dark text-berry-dark; }
+      &::picker(select) {
+        @apply mt-1.5 max-h-[min(70dvh,560px)] w-[min(510px,90vw)] overflow-y-auto overscroll-contain rounded-card border border-solid border-rule bg-white p-2 shadow-popover;
+      }
+      &:open::picker(select) { @apply grid gap-2 compact:grid-cols-2; }
+      & optgroup {
+        @apply min-w-0 p-1 font-sans text-[13px] leading-7 font-semibold text-berry-dark;
+      }
+      & option {
+        @apply cursor-pointer gap-1 rounded-lg px-2.5 py-2 font-mono text-[13px] leading-4 font-medium text-forest;
+      }
+      & option:hover { @apply bg-sample; }
+      & option:checked { @apply bg-blush font-semibold text-berry-dark; }
+      & option:focus-visible { @apply outline-2 -outline-offset-2 outline-focus; }
+      & option::checkmark { @apply order-last ml-auto; }
+      & #restore { @apply col-span-full font-sans font-semibold text-berry; }
+    }
+  }
+}
+
+/* Let pointer events pass through the overlay to interactive drawings. */
+@utility preview-bar {
+  @variant can-hover {
+    @apply pointer-events-none absolute inset-x-0 z-1 row-start-1 row-end-2 gap-2 opacity-0 motion-safe:transition-opacity motion-safe:duration-200;
+    & > * { @apply rounded-control bg-stage/65 text-white backdrop-blur-sm; }
+    & h2 { @apply px-3 py-2.5; }
+    & :is(a, #details) { @apply px-2.5 py-1.75 text-xs; }
+    & :is(button, a) { @apply pointer-events-auto hover:bg-stage/90; }
+    & .text-hint { @apply text-white; }
+    .preview:hover &, .preview:has(:focus-visible) & { @apply opacity-100; }
+  }
 }
 
 @custom-variant thumb {

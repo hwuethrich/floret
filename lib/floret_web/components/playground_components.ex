@@ -16,7 +16,7 @@ defmodule FloretWeb.PlaygroundComponents do
         title="Choose an example"
         aria-label="Examples"
         class={[
-          "field-sizing-content h-9 min-w-0 cursor-pointer appearance-none rounded-control border border-solid border-rule bg-white pr-7 pl-2 font-mono text-[13px] font-semibold text-ellipsis text-inherit @min-[325px]:pl-9 @min-[350px]:text-[15px] md:h-10",
+          "example-picker peer field-sizing-content h-9 min-w-0 cursor-pointer rounded-control border border-solid border-rule bg-white pr-7 pl-2 font-mono text-[13px] font-semibold text-ellipsis text-inherit @min-[325px]:pl-9 @min-[350px]:text-[15px] md:h-10",
           "hover:border-blush-dark hover:bg-paper focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
         ]}
       >
@@ -34,7 +34,7 @@ defmodule FloretWeb.PlaygroundComponents do
       </select>
       <.icon
         name="tabler-chevron-down"
-        class="pointer-events-none absolute right-2 size-4 text-muted"
+        class="pointer-events-none absolute right-2 size-4 text-muted peer-open:rotate-180"
       />
     </div>
     """
@@ -169,12 +169,17 @@ defmodule FloretWeb.PlaygroundComponents do
       id="preview"
       class={[
         panel_class(),
-        "preview bg-stage text-[#ededfb] max-md:h-[clamp(350px,108vw,64vh)]",
+        "preview relative bg-stage text-[#ededfb] max-md:h-[clamp(350px,108vw,64vh)]",
+        "can-hover:grid can-hover:grid-cols-1 can-hover:grid-rows-[minmax(0,1fr)_auto]",
         "[&.expanded]:fixed [&.expanded]:inset-0 [&.expanded]:z-3 [&.expanded]:h-dvh [&.expanded]:rounded-none"
       ]}
       aria-labelledby="preview-title"
     >
-      <div class={[toolbar_class(), "md:pr-3.75"]} id="preview-toolbar" phx-update="ignore">
+      <div
+        class="preview-bar top-0 flex h-(--bar) shrink-0 items-center justify-between px-3.5"
+        id="preview-toolbar"
+        phx-update="ignore"
+      >
         <h2 id="preview-title" class="flex items-center gap-2.5 text-[15px] font-[550]">
           <.icon name="tabler-eye" class="size-5 text-hint" /> Preview
         </h2>
@@ -201,7 +206,7 @@ defmodule FloretWeb.PlaygroundComponents do
       <div id="player" class="contents [&_svg]:text-hint" phx-update="ignore">
         <div
           id="stage"
-          class="invisible size-full min-h-0 flex-1 [&.loaded]:visible"
+          class="invisible size-full min-h-0 flex-1 [&.loaded]:visible can-hover:[&_.asobi-corner]:bottom-13! can-hover:[&_.asobi-listen]:bottom-14!"
           role="img"
           aria-label="Sketch preview"
         >
@@ -209,7 +214,7 @@ defmodule FloretWeb.PlaygroundComponents do
       </div>
       <.slider_controls id="sketch-controls" sliders={@sliders} revision={@revision} />
       <footer
-        class={[footer_class(), "text-hint md:h-(--bar)"]}
+        class="preview-bar bottom-0 flex h-11 shrink-0 items-center px-3.5 text-hint md:h-13.5"
         id="preview-footer"
         phx-update="ignore"
       >

@@ -40,6 +40,28 @@ async function animates(page) {
   await page.waitForFunction(() => document.querySelector("#stage canvas").toDataURL() !== window.frame);
 }
 
+async function checkPreviewBars(page) {
+  const bars = opacity => page.waitForFunction(expected =>
+    ["preview-toolbar", "preview-footer"].every(id =>
+      getComputedStyle(document.getElementById(id)).opacity === expected
+    ), opacity);
+
+  const stage = page.locator("#stage");
+  const bounds = await stage.boundingBox();
+  await page.mouse.move(0, 0);
+  await bars("0");
+  await stage.hover();
+  await bars("1");
+  assert.deepEqual(await stage.boundingBox(), bounds);
+  await page.mouse.move(0, 0);
+  await bars("0");
+  await page.locator("#reset").press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "expand");
+  await bars("1");
+  await page.keyboard.press("Shift+Tab");
+  await bars("0");
+}
+
 async function checkSinging(page) {
   // Feed a generated tone to the real analyser without using the device mic.
   await page.evaluate(() => {
@@ -140,6 +162,14 @@ test("Floret static build", { timeout: 90000 }, async t => {
   assert.equal(await filename(), "hello_floret.exs");
   assert.equal(await page.locator("#editor #examples").count(), 1);
   assert.equal(await page.locator("#masthead #examples").count(), 0);
+  await checkPreviewBars(page);
+  if (await picker.evaluate(el => getComputedStyle(el).appearance === "base-select")) {
+    await picker.click();
+    const option = picker.locator('option[value="sunflower"]');
+    await option.waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await filename(), "hello_floret.exs");
+  }
   // Keep the independent reference reel separate from the changing catalogue.
   const original = `import Floret
 count = 4 * 2
@@ -325,6 +355,7 @@ ellipse(12, 38)
     if (id === "truchet_tiles") assert.equal(await page.getAttribute("#download", "download"), "tiles.svg");
     if (id === "chladni_plates") {
       const count = await page.textContent("#details");
+      assert.ok(await page.locator("#sketch-controls").evaluate(el => el.scrollHeight <= el.clientHeight));
       await page.getByRole("slider", { name: "Mode" }).press("Home");
       await page.waitForFunction(before => document.querySelector("#details").textContent !== before, count);
       await checkReady();
@@ -523,4 +554,14 @@ ellipse(12, 38)
   await checkHome(page, url);
   assert.deepEqual(sockets, []);
   assert.deepEqual(errors, []);
+
+  const touch = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } });
+  await touch.goto(url + "?page=playground");
+  await touch.waitForSelector("#stage.loaded");
+  for (const bar of ["#preview-toolbar", "#preview-footer"]) {
+    assert.equal(await touch.locator(bar).evaluate(el => getComputedStyle(el).opacity), "1");
+  }
+  await touch.locator("#expand").tap();
+  await touch.waitForSelector(".preview.expanded");
+  await touch.close();
 });
