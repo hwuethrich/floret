@@ -25,8 +25,8 @@ defmodule Floret.Script do
   end
 
   @doc """
-  Compiles trusted Elixir source into a module whose `__run__/0` function
-  returns the sketch's last value. Calling it again is much faster than `eval/2`.
+  Compiles trusted Elixir source into a module for `run/1`, which returns
+  the sketch's last value. Calling it again is much faster than `eval/2`.
 
   Top-level definitions are evaluated once, in source order, with the imports,
   aliases and requires that precede them. Every other top-level expression
@@ -56,6 +56,12 @@ defmodule Floret.Script do
     _, _ -> :error
   end
 
+  @doc "Runs a module returned by `compile/2`."
+  def run(module) do
+    {:sketch, value} = module.__run__()
+    value
+  end
+
   @doc "Removes a module returned by `compile/2` unless a process still runs its code."
   def discard(module) do
     :code.delete(module)
@@ -75,7 +81,9 @@ defmodule Floret.Script do
     end)
 
     module = Module.concat(Floret.Script, "Sketch#{System.unique_integer([:positive])}")
-    definition = quote(do: def(__run__, do: unquote({:__block__, [], body})))
+    # Wrap the value so the last call is not a tail call. Its stack frame
+    # then keeps the sketch line for errors, as in eval/2.
+    definition = quote(do: def(__run__, do: {:sketch, unquote({:__block__, [], body})}))
     Module.create(module, definition, env)
     {:ok, module}
   rescue

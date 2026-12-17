@@ -132,8 +132,7 @@ defmodule Floret.EvaluatorTest do
 
     n = slider(:n, 1..5)
     send(:floret_evaluator_test, {:ran, n})
-    if n == 4, do: raise("too big")
-    circle(SketchCounter.radius(n))
+    circle(SketchCounter.radius(n)) |> spin() |> by(if n == 4, do: n, else: mouse(:x))
     """
 
     assert {:ok, module} = Floret.Script.compile(source, file: "sketch.exs")
@@ -152,8 +151,9 @@ defmodule Floret.EvaluatorTest do
 
     Evaluator.submit(source, %{"n" => 4}, :failed, :rerun)
     assert_receive {:evaluated, :failed, %{"ok" => false, "message" => message}}, 1_000
+    # The failing call is the sketch's last one, not just its last line.
     assert message =~ "sketch.exs:10"
-    assert message =~ "too big"
+    assert message =~ "by/2 needs a live input"
     refute_received :defined
   end
 

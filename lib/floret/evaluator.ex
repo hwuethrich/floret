@@ -93,7 +93,7 @@ defmodule Floret.Evaluator do
       )
   end
 
-  defp call({:ok, module}, _source), do: module.__run__()
+  defp call({:ok, module}, _source), do: Script.run(module)
   defp call(:error, source), do: Script.eval(source, file: "sketch.exs")
 
   defp render(pic, sliders) do
