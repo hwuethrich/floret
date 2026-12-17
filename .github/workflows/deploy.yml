@@ -1,8 +1,16 @@
-name: Publish Floret
+# Publishes a Floret release to GitHub Pages (https://floret.5px.ch): builds the
+# playground and API reference at the release tag, checks them in Chrome, then
+# deploys public/. Runs for every published v* release, whether release-please
+# or a person published it. A person can redeploy or roll back from the Actions
+# tab ("Run workflow", picking a tag or branch) or with
+#   gh workflow run deploy.yml --ref v0.2.0
+# The github-pages environment must allow the v* tags next to main. Actions are
+# pinned by commit SHA, the tag in a comment.
+name: Deploy
 
 on:
-  push:
-    branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +22,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'release' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -148,19 +148,21 @@ Run `mix format` to apply Styler to the application and tests. Phoenix's HTML fo
 Run these checks from the repository root after `mix setup`.
 
 ```sh
-mix format --check-formatted
+mix lint
 mix test --warnings-as-errors
 MIX_ENV=prod mix floret.build
 mix docs --warnings-as-errors
 ```
 
-The Playwright browser tests also run in the GitHub Pages workflow. They require Node.js 20+ and Chrome.
+`mix lint` audits the Hex packages, rejects unused lock entries, checks formatting and compiles with warnings as errors. The Playwright browser tests require Node.js 20+ and Chrome.
 
 ```sh
 npm ci
 npm test
 npm run test:docs
 ```
+
+The [CI workflow](../.github/workflows/ci.yaml) runs all of these checks on every pull request and push to `main`.
 
 The [Learn test](../test/learn.test.mjs) follows all five chapters, exercises the controls and runs the examples offline. The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, screen effects, sliders, pointer and keyboard input, synthesized sounds, track playback and mobile layout. It opens a sketch in the playground and checks each example link against the source in the latest playground build.
 
@@ -175,9 +177,13 @@ See [Browser assets](#browser-assets) for the JavaScript and CSS watcher. `publi
 - The JavaScript bundle includes the Phoenix and LocalLiveView clients from Mix dependencies and the asobi renderer. The Popcorn client and function index stay in `out/` alongside the worker. Third-party licenses and notices go into `out/licenses/`.
 - Tree shaking is disabled so sketches can call modules that aren't referenced by the playground. Protocol consolidation is disabled so sketches can define new `Floret.Drawable` implementations. To run [Orrery](../priv/examples/advanced/orrery.exs) locally in `iex -S mix`, use `File.read!("priv/examples/advanced/orrery.exs") |> Floret.Script.eval()`. This gives `%Planet{}` the same compilation order as in the editor. A single `Code.eval_string/3` call would try to expand the literal before `Planet` exists.
 
+## Releases
+
+[release-please](../.github/workflows/release-please.yml) keeps a release pull request open on `main`. It collects the [Conventional Commits](https://www.conventionalcommits.org/) since the last release into `CHANGELOG.md` and bumps the version in `mix.exs` and [the manifest](../.release-please-manifest.json). Merging the pull request tags `vX.Y.Z` and publishes a GitHub release, which starts the deploy workflow. release-please authenticates with the `RELEASE_PLEASE_TOKEN` secret, a fine-grained personal access token for this repository with read and write access to **Contents** and **Pull requests**. With the default `GITHUB_TOKEN`, the release pull request wouldn't run CI and the release wouldn't start the deploy. The masthead shows the version from `mix.exs` and links to its release notes.
+
 ## Static hosting
 
-The [GitHub Pages workflow](../.github/workflows/pages.yml) deploys `public/` after checking the production build in Chrome. Select **GitHub Actions** as the publishing source in **Settings → Pages**. Set the custom domain to `floret.5px.ch` there, point the `floret` DNS CNAME at `hwuethrich.github.io`, then enable **Enforce HTTPS** once GitHub issues the certificate. Custom workflows use the Pages setting for the domain.
+The [deploy workflow](../.github/workflows/deploy.yml) runs for each published release. It builds the release tag, checks the production build in Chrome and deploys `public/` to GitHub Pages. To redeploy or roll back, run it from the Actions tab on a tag or branch, for example `gh workflow run deploy.yml --ref v0.2.0`. Allow the `v*` tags next to `main` under **Settings → Environments → github-pages → Deployment branches and tags**. Select **GitHub Actions** as the publishing source in **Settings → Pages**. Set the custom domain to `floret.5px.ch` there, point the `floret` DNS CNAME at `hwuethrich.github.io`, then enable **Enforce HTTPS** once GitHub issues the certificate. Custom workflows use the Pages setting for the domain.
 
 Serve the contents of `public/` together, including `assets/`, `out/`, `playground/` and `doc/`. Use a static host that serves `index.html` for directories. The build generates `playground/index.html` from the homepage so direct visits to `/playground` work without server rewrites. The browser removes the trailing slash before LiveView starts. All links are relative to support hosting under a project path.
 

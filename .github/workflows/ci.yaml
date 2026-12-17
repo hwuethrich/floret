@@ -1,0 +1,87 @@
+# Lints and tests every pull request and every push to main: `mix lint` and
+# `mix test` in the test environment, then the production build and API
+# reference with the Playwright browser tests in Chrome (npm test and
+# npm run test:docs, see docs/development.md). Release pull requests run it
+# too, as release-please opens them with a personal access token. Actions are
+# pinned by commit SHA, the tag in a comment.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            deps
+            _build
+          key: ${{ runner.os }}-mix-test-${{ hashFiles('.tool-versions', 'mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-test-
+
+      - run: mix deps.get --check-locked
+
+      # hex.audit, unused dependencies, formatting, warnings as errors
+      - run: mix lint
+
+      - run: mix test --warnings-as-errors
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            deps
+            _build
+          key: ${{ runner.os }}-mix-browser-${{ hashFiles('.tool-versions', 'mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-browser-
+
+      - name: Build playground
+        run: |
+          mix deps.get --check-locked
+          mix assets.setup
+          MIX_ENV=prod mix floret.build
+
+      - run: npm ci
+
+      # Playground, editor and GitHub Pages startup
+      - run: npm test
+
+      # API reference and Learn chapters (builds the reference first)
+      - run: npm run test:docs

@@ -18,7 +18,7 @@ defmodule Floret.MixProject do
   end
 
   # LocalLiveView selects its browser dispatcher at compile time.
-  def cli, do: [default_target: :wasm, preferred_envs: [docs: :docs]]
+  def cli, do: [default_target: :wasm, preferred_envs: [docs: :docs, lint: :test]]
 
   def application do
     [
@@ -58,7 +58,14 @@ defmodule Floret.MixProject do
       "assets.deploy": ["floret.assets --minify"],
       # Serve directory indexes for direct visits to /playground and /doc/.
       "popcorn.dev": ["floret.dev"],
-      "popcorn.cook": ["floret.build"]
+      "popcorn.cook": ["floret.build"],
+      # Runs in the test environment, so CI and `mix test` share one build.
+      lint: [
+        "hex.audit",
+        "deps.unlock --check-unused",
+        "format --check-formatted",
+        "compile --all-warnings --warnings-as-errors"
+      ]
     ]
   end
 
