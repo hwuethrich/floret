@@ -320,7 +320,7 @@ ellipse(12, 38)
   assert.deepEqual(await groups.evaluateAll(groups => groups.map(group => group.label)),
     ["Getting started", "Generative art", "Play with it", "Going further"]);
   const examples = await groups.locator("option").evaluateAll(options => options.map(o => o.value));
-  assert.equal(new Set(examples).size, 25);
+  assert.equal(new Set(examples).size, 26);
   await picker.selectOption("cellular_automata");
   await page.waitForURL(url + "playground?load=example:cellular_automata");
   assert.match(await source.inputValue(), /Stream.iterate/);
@@ -367,7 +367,7 @@ ellipse(12, 38)
       assert.equal(await page.evaluate(() => window.reel.frames.length), 1);
     }
     if (["comet_tails", "sunflower", "chladni_plates", "cellular_automata", "paper_butterfly",
-      "fireworks", "afterglow", "event_horizon"].includes(id)) {
+      "fireworks", "afterglow", "event_horizon", "lit_cube"].includes(id)) {
       const copies = await canvasCopies(page);
       assert.ok(copies < 20, `${id} used ${copies} canvas copies in one frame`);
     }
@@ -386,6 +386,20 @@ ellipse(12, 38)
       const left = await canvas.evaluate(c => c.toDataURL());
       await canvas.hover({ position: { x: 200, y: 60 } });
       await page.waitForFunction(before => document.querySelector("#stage canvas").toDataURL() !== before, left);
+    }
+    if (id === "lit_cube") {
+      // The pointer picks a precomputed view: across turns the cube, down
+      // lowers the eye. Views a quarter turn apart look the same, so avoid
+      // positions 25 frames apart.
+      const canvas = page.locator("#stage canvas").first();
+      const { width, height } = await canvas.boundingBox();
+      await canvas.hover({ position: { x: width * 0.3, y: height * 0.3 } });
+      const before = await canvas.evaluate(c => c.toDataURL());
+      await canvas.hover({ position: { x: width * 0.6, y: height * 0.3 } });
+      await page.waitForFunction(seen => document.querySelector("#stage canvas").toDataURL() !== seen, before);
+      const turned = await canvas.evaluate(c => c.toDataURL());
+      await canvas.hover({ position: { x: width * 0.6, y: height * 0.6 } });
+      await page.waitForFunction(seen => document.querySelector("#stage canvas").toDataURL() !== seen, turned);
     }
     if (id === "lights_out") {
       const canvas = page.locator("#stage canvas").first();
