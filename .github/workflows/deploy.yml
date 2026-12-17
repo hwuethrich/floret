@@ -40,8 +40,8 @@ jobs:
           mix docs --warnings-as-errors
       - name: Check Pages startup and Learn chapters
         run: |
-          npm ci
-          node --test test/pages.test.mjs test/learn.test.mjs
+          MIX_ENV=test mix playwright.install --no-browsers
+          mix test --only browser test/browser/pages_test.exs test/browser/learn_test.exs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: public

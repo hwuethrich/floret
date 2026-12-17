@@ -30,3 +30,7 @@ config :tailwind,
     args: ~w(--input=assets/css/app.css --output=public/assets/app.css),
     cd: Path.expand("..", __DIR__)
   ]
+
+if config_env() == :test do
+  import_config "test.exs"
+end

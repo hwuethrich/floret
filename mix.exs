@@ -12,13 +12,16 @@ defmodule Floret.MixProject do
       elixir: "~> 1.20",
       start_permanent: Mix.env() == :prod,
       consolidate_protocols: false,
+      elixirc_paths: elixirc_paths(Mix.env()),
       aliases: aliases(),
-      deps: deps()
+      deps: deps(),
+      usage_rules: usage_rules()
     ]
   end
 
   # LocalLiveView selects its browser dispatcher at compile time.
-  def cli, do: [default_target: :wasm, preferred_envs: [docs: :docs, lint: :test]]
+  # usage_rules reads the test-only browser test dependencies.
+  def cli, do: [default_target: :wasm, preferred_envs: [docs: :docs, lint: :test, "usage_rules.sync": :test]]
 
   def application do
     [
@@ -27,9 +30,14 @@ defmodule Floret.MixProject do
     ]
   end
 
+  defp elixirc_paths(:test), do: ["lib", "test/support"]
+  defp elixirc_paths(_env), do: ["lib"]
+
   defp deps do
     [
       {:popcorn, "1.0.2"},
+      # LocalLiveView brings Phoenix. Floret's components use it directly.
+      {:phoenix, "~> 1.8"},
       {:local_live_view,
        github: "software-mansion/popcorn",
        sparse: "local-live-view",
@@ -45,7 +53,34 @@ defmodule Floret.MixProject do
        app: false,
        compile: false,
        depth: 1},
-      {:styler, "~> 1.12", only: [:dev, :test], runtime: false}
+      {:styler, "~> 1.12", only: [:dev, :test], runtime: false},
+      # Test-only dependencies stay out of the Popcorn bundle, which packages every compiled app.
+      {:phoenix_test_playwright, "~> 0.20.0-rc.3", only: :test, runtime: false},
+      {:playwright, "~> 1.65", hex: :playwright_ex, only: :test, runtime: false},
+      {:bandit, "~> 1.6", only: :test},
+      {:usage_rules, "~> 1.3", only: :test, runtime: false}
+    ]
+  end
+
+  # Run `mix usage_rules.sync` after updating these dependencies.
+  defp usage_rules do
+    [
+      skills: [
+        location: ".claude/skills",
+        build: [
+          phoenix: [
+            description:
+              "Use when writing or changing Phoenix and LiveView code in lib/floret_web/: LocalLiveViews, function components, HEEx templates, hooks, events and patches.",
+            # Floret has no database, so skip the Ecto rules.
+            usage_rules: [{:phoenix, except: [:ecto]}]
+          ],
+          playwright: [
+            description:
+              "Use when writing, running or debugging the browser tests in test/browser/ (PhoenixTest.Playwright.Case, Playwright.Page, Playwright.Locator, mix playwright.install).",
+            usage_rules: [:phoenix_test_playwright, :playwright]
+          ]
+        ]
+      ]
     ]
   end
 
