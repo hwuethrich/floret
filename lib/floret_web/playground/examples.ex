@@ -37,7 +37,8 @@ defmodule FloretWeb.Playground.Examples do
        cellular_automata: "Cellular automata",
        off_air: "Off air",
        disco_garden: "Disco garden",
-       afterglow: "Afterglow"
+       afterglow: "Afterglow",
+       event_horizon: "Event horizon"
      ]}
   ]
 

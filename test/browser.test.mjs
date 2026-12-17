@@ -320,7 +320,7 @@ ellipse(12, 38)
   assert.deepEqual(await groups.evaluateAll(groups => groups.map(group => group.label)),
     ["Getting started", "Generative art", "Play with it", "Going further"]);
   const examples = await groups.locator("option").evaluateAll(options => options.map(o => o.value));
-  assert.equal(new Set(examples).size, 24);
+  assert.equal(new Set(examples).size, 25);
   await picker.selectOption("cellular_automata");
   await page.waitForURL(url + "playground?load=example:cellular_automata");
   assert.match(await source.inputValue(), /Stream.iterate/);
@@ -354,7 +354,7 @@ ellipse(12, 38)
   requests.length = 0;
   await context.setOffline(true);
   const animations = ["hello_floret", "inchworm", "boing", "fireflies", "comet_tails", "sunflower",
-    "paper_butterfly", "kaleidoscope", "orrery", "fireworks", "disco_garden", "afterglow"];
+    "paper_butterfly", "kaleidoscope", "orrery", "fireworks", "disco_garden", "afterglow", "event_horizon"];
   for (const id of examples) {
     await picker.selectOption(id);
     await page.waitForURL(url + "playground?load=example:" + id);
@@ -367,7 +367,7 @@ ellipse(12, 38)
       assert.equal(await page.evaluate(() => window.reel.frames.length), 1);
     }
     if (["comet_tails", "sunflower", "chladni_plates", "cellular_automata", "paper_butterfly",
-      "fireworks", "afterglow"].includes(id)) {
+      "fireworks", "afterglow", "event_horizon"].includes(id)) {
       const copies = await canvasCopies(page);
       assert.ok(copies < 20, `${id} used ${copies} canvas copies in one frame`);
     }
