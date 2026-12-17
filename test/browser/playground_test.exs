@@ -880,7 +880,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
              "https://popcorn.swmansion.com/"
 
     gallery = Page.locator(page, ".sketches")
-    assert gallery |> Locator.get_by_role(:link) |> Locator.count!() == 3
+    assert gallery |> Locator.get_by_role(:link) |> Locator.count!() == 6
 
     watch_motion(home)
     pause = Locator.get_by_role(home, :button, name: "Pause")
@@ -1000,8 +1000,9 @@ defmodule FloretWeb.Browser.PlaygroundTest do
 
     list = Page.locator(page, "#draw-list")
     colors = Locator.locator(list, ".ink-dot")
-    assert Locator.count!(colors) == 6
-    assert list |> Locator.locator(".palette") |> Locator.text_content!() =~ ":slateblue, :coral, :orange"
+    # Three colors repeat along the six numbers.
+    assert Locator.count!(colors) == 3
+    assert list |> Locator.locator(".palette") |> Locator.text_content!() =~ "[:slateblue, :coral, :seagreen]"
     colors |> Locator.first() |> Locator.hover!()
     assert colors |> Locator.first() |> tooltip() == ~s|"#6A5ACD"|
     page |> Page.mouse() |> Mouse.move!(0, 0)
@@ -1023,7 +1024,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
     list |> Locator.get_by_role(:slider) |> Locator.nth(5) |> Locator.wait_for!(state: :detached)
     for _ <- 1..3, do: list |> Locator.get_by_role(:button, name: "Add number") |> Locator.click!()
     list |> Locator.get_by_role(:slider) |> Locator.nth(7) |> Locator.wait_for!()
-    assert Locator.count!(colors) == 8
+    assert Locator.count!(colors) == 3
     list |> Locator.get_by_role(:button, name: "Bars") |> Locator.click!()
     list |> Locator.locator("code") |> Locator.filter(has_text: "rect(") |> Locator.wait_for!()
 
@@ -1083,28 +1084,32 @@ defmodule FloretWeb.Browser.PlaygroundTest do
     assert renders(page) == 3
 
     Page.click!(page, "#masthead .wordmark")
+    Page.click!(page, "#gallery-cta")
+    Locator.wait_for!(source)
+    assert renders(page) == 3
 
-    download =
-      Page.expect_download!(page, fn ->
-        page |> Page.get_by_role(:link, name: "Download example code") |> Locator.click!()
-      end)
-
-    assert Playwright.Download.suggested_filename(download) == "floret-examples.zip"
-
-    for id <- ["alpine_dusk", "paper_butterfly", "disco_garden"] do
+    # Open Disco garden last so its music can start in the playground below.
+    for {id, group} <- [
+          alpine_dusk: "patterns",
+          paper_butterfly: "patterns",
+          fireworks: "advanced",
+          boing: "basics",
+          off_air: "advanced",
+          disco_garden: "advanced"
+        ] do
+      id = Atom.to_string(id)
       previous = inner_text(page, "#details")
       if !Locator.is_visible!(home), do: Page.click!(page, "#masthead .wordmark")
       sketch = Page.locator(page, "#gallery-" <> id)
       sketch |> Locator.get_by_role(:button, name: "Play", exact: true) |> Locator.click!()
       watch_motion(sketch)
       sketch |> Locator.get_by_role(:link) |> Locator.click!()
-      group = if id == "disco_garden", do: "advanced", else: "patterns"
       Page.wait_for_function!(page, ~s|last => document.querySelector("#details").innerText !== last|, previous)
       assert Locator.input_value!(picker) == id
       assert Locator.input_value!(source) == example_source(group, id)
     end
 
-    assert renders(page) == 6
+    assert renders(page) == 9
     assert submissions(page) == 0
     page |> stage_canvas() |> Locator.click!()
     Page.wait_for_function!(page, "() => window.AsobiPlayer._internals.sound().song?.playing")

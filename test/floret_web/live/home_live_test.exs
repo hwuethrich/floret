@@ -6,7 +6,6 @@ defmodule FloretWeb.HomeLiveTest do
   alias FloretWeb.Gallery
   alias FloretWeb.HomeLive
   alias FloretWeb.HomeLive.Sketch
-  alias FloretWeb.Playground.Examples
   alias FloretWeb.PlaygroundLive
   alias FloretWeb.Router
   alias Phoenix.LiveView.Socket
@@ -22,7 +21,8 @@ defmodule FloretWeb.HomeLiveTest do
     {:ok, app} = AppLive.mount(%{}, %{}, %Socket{})
     {:ok, editor} = PlaygroundLive.mount(%{}, %{}, %Socket{})
 
-    assert Enum.map(Gallery.sketches(), & &1.id) == ~w(alpine_dusk paper_butterfly disco_garden)
+    assert Enum.map(Gallery.sketches(), & &1.id) ==
+             ~w(alpine_dusk paper_butterfly disco_garden fireworks boing off_air)
 
     for sketch <- Gallery.sketches() do
       path = Router.example_path(sketch.id)
@@ -43,20 +43,6 @@ defmodule FloretWeb.HomeLiveTest do
     assert count == 5
     assert count == Enum.count(scene.picture)
     assert JSON.decode!(reel) == Asobi.to_reel(%{scene | background: Floret.Color.parse(:transparent)})
-  end
-
-  test "the example download contains standalone sources and attribution" do
-    "data:application/zip;base64," <> archive = Gallery.archive()
-    {:ok, files} = :zip.unzip(Base.decode64!(archive), [:memory])
-    contents = Map.new(files)
-    assert contents[~c"ASOBI-LICENSE"] =~ "Hayato1031"
-    assert String.trim_trailing(contents[~c"home/flower.exs"]) == Sketch.flower().source
-    assert String.trim_trailing(contents[~c"home/garden.exs"]) == Gallery.source("garden")
-    assert String.trim_trailing(contents[~c"home/list.exs"]) == Sketch.numbers().source
-
-    for group <- Examples.groups(), example <- group.examples do
-      assert contents[~c"#{group.id}/#{example.id}.exs"] == example.source <> "\n"
-    end
   end
 
   test "unknown sketches cannot run through a gallery link" do

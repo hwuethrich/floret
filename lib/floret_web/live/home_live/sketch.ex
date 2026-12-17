@@ -17,7 +17,8 @@ defmodule FloretWeb.HomeLive.Sketch do
   ]
   @gradient_indices 0..(length(@gradients) - 1)
 
-  @colors [:slateblue, :coral, :orange, :seagreen, :hotpink, :royalblue, :tomato, :indigo]
+  # Fewer colors than numbers, so the palette visibly repeats along the row.
+  @colors [:slateblue, :coral, :seagreen]
 
   def flower, do: build("flower", [1, 72, 48, 8, 12, 4])
   def numbers, do: build("numbers", [0, 4, 9, 6, 13, 5, 8])
@@ -111,13 +112,11 @@ defmodule FloretWeb.HomeLive.Sketch do
             {bars, "Enum.map(&rect(5, &1))\n|> in_row(gap: 1, align: :bottom)"}
         end
 
-      palette = Enum.take(@colors, length(values))
-
       parts =
         ["["] ++
-          Enum.intersperse(items, ", ") ++ ["]\n|> #{code}\n|> colored(", %{colors: palette}, ")"]
+          Enum.intersperse(items, ", ") ++ ["]\n|> #{code}\n|> colored(", %{colors: @colors}, ")"]
 
-      scene = picture |> colored(palette) |> show(margin: 0.5, background: :transparent)
+      scene = picture |> colored(@colors) |> show(margin: 0.5, background: :transparent)
       snippet("numbers", choices, parts, scene)
     end
   end
