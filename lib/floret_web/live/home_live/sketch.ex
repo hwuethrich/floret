@@ -20,7 +20,7 @@ defmodule FloretWeb.HomeLive.Sketch do
   # Fewer colors than numbers, so the palette visibly repeats along the row.
   @colors [:slateblue, :coral, :seagreen]
 
-  def flower, do: build("flower", [1, 72, 48, 8, 12, 4])
+  def flower, do: build("flower", [1, 72, 42, 8, 12, 4])
   def numbers, do: build("numbers", [0, 4, 9, 6, 13, 5, 8])
 
   def change(sketch, index, value) when is_integer(index) and index >= 0 and is_integer(value) do
@@ -64,6 +64,7 @@ defmodule FloretWeb.HomeLive.Sketch do
       Floret
       |> apply(form, [size])
       |> colored(colors, angle: angle)
+      |> opacity(0.9)
       |> move(up: distance)
       |> repeat(count)
       |> in_fan()
@@ -77,7 +78,7 @@ defmodule FloretWeb.HomeLive.Sketch do
       number(1, "Size", size, 20..100),
       ")\n  |> colored(",
       %{index: 5, label: "Change gradient", max: @gradient_indices.last, colors: colors},
-      ", angle: #{angle})\n  |> move(up: ",
+      ", angle: #{angle})\n  |> opacity(0.9)\n  |> move(up: ",
       number(2, "Distance", distance, 10..75),
       ")\n  |> repeat(",
       number(3, "Petals", count, 2..24),

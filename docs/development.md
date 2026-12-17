@@ -22,7 +22,7 @@ The root opens the interactive homepage. Use `/playground` for the editor or `/p
 | --- | --- |
 | `example:paper_butterfly` | A bundled example by filename without the extension |
 | `doc:<id>` | A bundled Learn or API snippet by content ID |
-| `flower:1,72,48,8,12,4` | The homepage flower with its shape, size, distance, count, period and palette |
+| `flower:1,72,42,8,12,4` | The homepage flower with its shape, size, distance, count, period and palette |
 | `numbers:0,4,9,6,13,5,8` | The homepage list with a drawing mode followed by the numbers |
 
 The example picker sends `select_example` via `phx-change`. The view replaces the current URL with `push_patch/2` and sends the source to the editor. Picking a file leaves the drawing alone until you press **Run**. The first edit sends a single `edited` event without the source and clears `load`. Returning from the homepage preserves edits unless you follow a new sketch link.

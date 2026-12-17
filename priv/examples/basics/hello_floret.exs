@@ -3,10 +3,11 @@ import Floret
 # Try replacing heart(72) with droplet(72).
 petals =
   heart(72)
+  |> colored([:coral, :mediumvioletred], angle: 22)
+  |> opacity(0.9)
   |> move(up: 48)
   |> repeat(8)
   |> in_fan()
-  |> colored([:coral, :mediumvioletred], angle: 22)
 
 center = colored(circle(25), :gold)
 
