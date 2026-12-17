@@ -31,7 +31,7 @@ The example picker sends `select_example` via `phx-change`. The view replaces th
 
 LocalLiveView's [installation guide](https://local-live-view.hexdocs.pm/installation.html) starts with a Phoenix server and a separate `local/` project. Floret itself is the browser project. It uses [standalone navigation](https://local-live-view.hexdocs.pm/navigation.html), with one main LocalLiveView handling patches and passing assigns to its children. The [pinned revision](https://github.com/software-mansion/popcorn/tree/0e6a55d1fe38599f6769dc672cbf6a963450da81/local-live-view) uses Popcorn's BEAM runtime.
 
-The static host serves files. Floret supplies the mount points that the Phoenix host would normally generate. When upgrading LocalLiveView, compare [the root HTML](../public/index.html) and [`Layouts.local_page/1`](../lib/floret_web/components/layouts.ex) with the dependency's `LocalLiveView.Component` markup and assign encoding. Check that [`app.js`](../assets/js/app.js) still creates the engine before connecting the LiveSocket. The [Pages test](../test/pages.test.mjs) exercises startup, patches and refreshes.
+The static host serves files. Floret supplies the mount points that the Phoenix host would normally generate. When upgrading LocalLiveView, compare [the root HTML](../public/index.html) and [`Layouts.local_page/1`](../lib/floret_web/components/layouts.ex) with the dependency's `LocalLiveView.Component` markup and assign encoding. Check that [`app.js`](../assets/js/app.js) still creates the engine before connecting the LiveSocket. The [Pages test](../test/browser/pages_test.exs) exercises startup, patches and refreshes.
 
 ### Local development
 
@@ -154,19 +154,25 @@ MIX_ENV=prod mix floret.build
 mix docs --warnings-as-errors
 ```
 
-`mix lint` audits the Hex packages, rejects unused lock entries, checks formatting and compiles with warnings as errors. The Playwright browser tests require Node.js 20+ and Chrome.
+`mix lint` audits the Hex packages, rejects unused lock entries, checks formatting and compiles with warnings as errors.
+
+The browser tests drive Chrome with [PhoenixTest.Playwright](https://hexdocs.pm/phoenix_test_playwright). They are excluded from `mix test` because they need a build. Install the Playwright driver once, then run them against `public/`.
 
 ```sh
-npm ci
-npm test
-npm run test:docs
+MIX_ENV=test mix playwright.install --no-browsers
+mix test --only browser:playground
+mix test --only browser:docs
 ```
 
-The [CI workflow](../.github/workflows/ci.yaml) runs all of these checks on every pull request and push to `main`.
+`browser:playground` needs `mix floret.build`. `browser:docs` also needs `mix docs`. Run `mix test --only browser` for both. A failed test leaves an error context with an accessibility snapshot in `test-results/`. Add `@tag Playwright.Test.use(trace: :on)` to record a trace.
 
-The [Learn test](../test/learn.test.mjs) follows all five chapters, exercises the controls and runs the examples offline. The [documentation test](../test/docs.test.mjs) builds the reference and checks the deployed URL, highlighted examples, SVGs, offline animation, screen effects, sliders, pointer and keyboard input, synthesized sounds, track playback and mobile layout. It opens a sketch in the playground and checks each example link against the source in the latest playground build.
+The [CI workflow](../.github/workflows/ci.yaml) runs all of these checks on every pull request and push to `main`. The [deploy workflow](../.github/workflows/deploy.yml) runs the Pages and Learn tests again before publishing.
 
-Set `CHROME_BIN` to use a different Chromium executable. The browser tests use a [test server](../test/preview.mjs) to simulate different hosting paths and isolation headers. They check the default flower against a reference reel, verify canvas pixels and run each example offline. They also check keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections.
+The [playground test](../test/browser/playground_test.exs) checks the default flower against a reference reel, the editor, the homepage, canvas pixels and each example offline. It also checks keyboard shortcuts, error recovery, resets, custom protocols, downloads and the absence of WebSocket connections. The [Learn test](../test/browser/learn_test.exs) follows all five chapters, exercises the controls and runs the examples offline. The [documentation test](../test/browser/docs_test.exs) checks the deployed URL, highlighted examples, SVGs, offline animation, screen effects, sliders, pointer and keyboard input, synthesized sounds, track playback and mobile layout. It opens a sketch in the playground and checks each example link against the source in the latest playground build.
+
+[`FloretWeb.BrowserCase`](../test/support/browser_case.ex) gives each test PhoenixTest's `conn` and the Playwright `page` and `context` of the same session. Use PhoenixTest for navigation and plain interactions, and Playwright for canvas pixels, audio, events and timing. A [test server](../test/support/static_server.ex) simulates different hosting paths and isolation headers. Set `CHROME_BIN` to use a different Chromium executable.
+
+The `phoenix` and `playwright` agent skills in [`.claude/skills/`](../.claude/skills/) bundle the usage rules of Phoenix, PhoenixTest.Playwright and Playwright. Run `mix usage_rules.sync` after updating those dependencies. It runs in the test environment, where the browser test dependencies live, and reads the [`usage_rules` configuration](../mix.exs).
 
 See [Browser assets](#browser-assets) for the JavaScript and CSS watcher. `public/assets/`, `public/out/`, `public/playground/` and `public/doc/` are generated and ignored by Git.
 
@@ -194,7 +200,7 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-On GitHub Pages the app registers [`isolation.js`](../public/isolation.js) next to the HTML entry point and reloads once. This service worker adds the headers to the app document and its workers. It leaves the reference and asset requests alone and stores no files. Browsers that block service workers need a host with the headers. [The Pages test](../test/pages.test.mjs) covers first and subsequent visits at a project subpath without headers.
+On GitHub Pages the app registers [`isolation.js`](../public/isolation.js) next to the HTML entry point and reloads once. This service worker adds the headers to the app document and its workers. It leaves the reference and asset requests alone and stores no files. Browsers that block service workers need a host with the headers. [The Pages test](../test/browser/pages_test.exs) covers first and subsequent visits at a project subpath without headers.
 
 If startup stalls, check that `window.crossOriginIsolated` is true and `SharedArrayBuffer` is available. In the network inspector, verify the worker, `assets/app.js`, `out/index.mjs` and `out/otp/manifest.json` load with the correct content types. A host that serves `index.html` for missing assets can mask a broken upload.
 

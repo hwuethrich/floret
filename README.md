@@ -55,7 +55,7 @@ mix docs
 mix popcorn.dev
 ```
 
-Open the [homepage](http://127.0.0.1:4000/) or [playground](http://127.0.0.1:4000/playground). Refresh the browser after a rebuild. Only the [browser tests](docs/development.md#build-and-test) need Node.js. See the [development guide](docs/development.md#static-hosting) for static deployment.
+Open the [homepage](http://127.0.0.1:4000/) or [playground](http://127.0.0.1:4000/playground). Refresh the browser after a rebuild. The [browser tests](docs/development.md#build-and-test) also need Chrome. See the [development guide](docs/development.md#static-hosting) for static deployment.
 
 ## Credits
 

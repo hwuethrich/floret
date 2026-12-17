@@ -1,7 +1,7 @@
 # Lints and tests every pull request and every push to main: `mix lint` and
 # `mix test` in the test environment, then the production build and API
-# reference with the Playwright browser tests in Chrome (npm test and
-# npm run test:docs, see docs/development.md). Release pull requests run it
+# reference with the Playwright browser tests in Chrome (mix test --only
+# browser, see docs/development.md). Release pull requests run it
 # too, as release-please opens them with a personal access token. Actions are
 # pinned by commit SHA, the tag in a comment.
 name: CI
@@ -69,6 +69,7 @@ jobs:
           path: |
             deps
             _build
+            ~/.cache/playwright
           key: ${{ runner.os }}-mix-browser-${{ hashFiles('.tool-versions', 'mix.lock') }}
           restore-keys: ${{ runner.os }}-mix-browser-
 
@@ -78,10 +79,14 @@ jobs:
           mix assets.setup
           MIX_ENV=prod mix floret.build
 
-      - run: npm ci
+      # The driver only: the tests use the runner's Chrome.
+      - run: MIX_ENV=test mix playwright.install --no-browsers
 
       # Playground, editor and GitHub Pages startup
-      - run: npm test
+      - run: mix test --only browser:playground
 
-      # API reference and Learn chapters (builds the reference first)
-      - run: npm run test:docs
+      # API reference and Learn chapters
+      - name: Build reference and run its browser tests
+        run: |
+          mix docs --warnings-as-errors
+          mix test --only browser:docs
