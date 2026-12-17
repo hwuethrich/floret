@@ -28,8 +28,7 @@ defmodule FloretWeb.Playground.Examples do
        lights_out: "Lights out",
        pocket_drums: "Pocket drums",
        sing_to_me: "Sing to me",
-       glass_harp: "Glass harp",
-       lit_cube: "Lit cube"
+       glass_harp: "Glass harp"
      ]},
     {:advanced, "Going further",
      [
@@ -39,7 +38,8 @@ defmodule FloretWeb.Playground.Examples do
        off_air: "Off air",
        disco_garden: "Disco garden",
        afterglow: "Afterglow",
-       event_horizon: "Event horizon"
+       event_horizon: "Event horizon",
+       lit_cube: "Lit cube"
      ]}
   ]
 

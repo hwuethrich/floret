@@ -38,8 +38,8 @@ In the playground, open the filename dropdown above the editor, pick a sketch an
 
 - **Getting started** — Combine two rotations in [Comet tails](https://floret.5px.ch/playground?load=example:comet_tails).
 - **Generative art** — Change the frequency in [Chladni plates](https://floret.5px.ch/playground?load=example:chladni_plates) to rearrange thousands of grains.
-- **Play with it** — Tap a bead in [Glass harp](https://floret.5px.ch/playground?load=example:glass_harp), then sweep across the strings. Turn the [Lit cube](https://floret.5px.ch/playground?load=example:lit_cube) with the pointer.
-- **Going further** — Tap [Afterglow](https://floret.5px.ch/playground?load=example:afterglow) to start the [original track](assets/audio/afterglow.mp3). Change the ribbon pattern and light trails as the music plays. Then steer the black hole in [Event horizon](https://floret.5px.ch/playground?load=example:event_horizon) with the pointer.
+- **Play with it** — Tap a bead in [Glass harp](https://floret.5px.ch/playground?load=example:glass_harp), then sweep across the strings.
+- **Going further** — Tap [Afterglow](https://floret.5px.ch/playground?load=example:afterglow) to start the [original track](assets/audio/afterglow.mp3). Change the ribbon pattern and light trails as the music plays. Then steer the black hole in [Event horizon](https://floret.5px.ch/playground?load=example:event_horizon) or turn the [Lit cube](https://floret.5px.ch/playground?load=example:lit_cube) with the pointer.
 
 **Run only code you trust.** Sketches can call JavaScript in the page. Save your work before reloading.
 
