@@ -40,16 +40,6 @@ defmodule FloretWeb.HomeLive do
         <.gallery gallery={@gallery} />
         <.about petals={Enum.at(@flower.values, 3)} />
       </main>
-      <footer class="flex pt-8 text-muted max-tablet:pb-4">
-        <nav
-          class="flex flex-wrap gap-x-7 gap-y-3.5 text-[15px] *:text-berry-dark *:underline-offset-3"
-          aria-label="Explore Floret"
-        >
-          <a href={Router.learn_path()} target="_blank" rel="noopener">Learn Floret</a>
-          <a download="floret-examples.zip" href={Gallery.archive()}>Download example code</a>
-          <.link patch={Router.playground_path()}>Open playground</.link>
-        </nav>
-      </footer>
     </Layouts.app>
     """
   end
@@ -220,10 +210,7 @@ defmodule FloretWeb.HomeLive do
         Keep <em class="text-berry">playing.</em>
       </h2>
       <p class="mt-3 mb-0 text-[17px] leading-normal max-tablet:text-center">
-        Open a sketch to change the code, or try all {Gallery.count()} in the <.link
-          patch={Router.playground_path()}
-          class="text-berry-dark underline-offset-3"
-        >playground</.link>.
+        Open a sketch to change its code.
       </p>
       <div class="sketches mx-auto mt-7.5 grid max-w-[440px] grid-cols-1 gap-8 tablet:mt-9.5 tablet:max-w-none tablet:grid-cols-3 tablet:gap-3.5 desktop:gap-6">
         <article
@@ -250,6 +237,15 @@ defmodule FloretWeb.HomeLive do
           </.link>
           <.motion_button class="right-2.5 bottom-12.5 size-8.25 bg-[#16142dc2] text-white hover:bg-[#5035a8]" />
         </article>
+      </div>
+      <div class="mt-11 flex justify-center tablet:mt-14">
+        <.link
+          id="gallery-cta"
+          class="inline-flex items-center gap-[.55em] rounded-full bg-forest px-6 py-3.5 text-[17px] font-[560] text-white no-underline hover:bg-berry"
+          patch={Router.playground_path()}
+        >
+          Try all {Gallery.count()} in the playground <.icon name="tabler-arrow-right" />
+        </.link>
       </div>
     </section>
     """
@@ -316,7 +312,7 @@ defmodule FloretWeb.HomeLive do
         </div>
         <div>
           <h3 class="mt-0 mb-4.5 font-serif text-[clamp(29px,2.6vw,37px)] leading-[1.2] font-semibold tracking-[-.04em]">
-            Try it offline
+            How it works
           </h3>
           <p>
             Drag the number in <a href="#flower"><code>repeat({@petals})</code></a>.
@@ -326,7 +322,7 @@ defmodule FloretWeb.HomeLive do
           <p>
             <a href="https://popcorn.swmansion.com/" target="_blank" rel="noopener">Popcorn</a>
             by Software Mansion runs the Erlang virtual machine in WebAssembly.
-            That’s how this entire playground fits on a static page. Once it loads, you can go offline and run your own Elixir code.
+            That’s how the entire playground, your own code included, runs from a static page.
           </p>
         </div>
       </div>

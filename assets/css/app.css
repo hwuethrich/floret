@@ -71,7 +71,7 @@
     from { opacity: 0; transform: translateY(6px); }
   }
 
-  --background-image-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 42'%3E%3Cpath fill='none' stroke='%23b71b54' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M81 3C68 4 63 23 74 22C83 21 60 43 4 29M15 22L3 29L14 38'/%3E%3C/svg%3E");
+  --background-image-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 42'%3E%3Cpath fill='none' stroke='%23b71b54' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M80 3C62 3 46 8 43 18C40 28 24 33 6 33M14 27L6 33L14 39'/%3E%3C/svg%3E");
 }
 
 @layer base {
