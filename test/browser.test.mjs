@@ -595,13 +595,17 @@ ellipse(12, 38)
     circle(size) |> move(up: 30) |> repeat(3) |> in_fan() |> colored(:white)
     |> spin(every: 2) |> show(size: {96, 96}, feedback: 0.9)
   `);
+  const frames = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
   if (await page.evaluate(() => window.AsobiScreen.ok)) {
+    // Until the player paints this sketch, the canvas still holds the previous
+    // one on its light background, which would count as trails.
+    await frames();
     let trails;
     while ((trails = await lit()) < 20000) await page.waitForTimeout(100);
     await controls.getByRole("slider", { name: "Size" }).press("ArrowRight");
     await page.waitForFunction(() => window.reel.shapes[0][1] === 3);
     await checkReady();
-    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await frames();
     assert.ok(await lit() > trails / 2, "feedback trails restarted after a slider rerun");
   }
 
