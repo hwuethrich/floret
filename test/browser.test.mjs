@@ -568,6 +568,29 @@ ellipse(12, 38)
   await checkReady();
   assert.equal(await page.evaluate(() => window.reel.shapes[0][1]), firstRadius + 1);
 
+  // Feedback trails carry on when a slider reruns the sketch.
+  const lit = () => page.evaluate(() => {
+    const canvas = document.querySelector("#stage canvas");
+    const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i] + data[i + 1] + data[i + 2] > 120) count++;
+    return count;
+  });
+  await sketch(`
+    size = slider(:size, 2..4)
+    circle(size) |> move(up: 30) |> repeat(3) |> in_fan() |> colored(:white)
+    |> spin(every: 2) |> show(size: {96, 96}, feedback: 0.9)
+  `);
+  if (await page.evaluate(() => window.AsobiScreen.ok)) {
+    let trails;
+    while ((trails = await lit()) < 20000) await page.waitForTimeout(100);
+    await controls.getByRole("slider", { name: "Size" }).press("ArrowRight");
+    await page.waitForFunction(() => window.reel.shapes[0][1] === 3);
+    await checkReady();
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    assert.ok(await lit() > trails / 2, "feedback trails restarted after a slider rerun");
+  }
+
   // A slider is a number. by/2 only takes live inputs and says so.
   await source.fill("import Floret\n\namount = slider(:amount, 2..10, default: 4)\ncircle(5) |> pulse() |> by(amount)");
   await run.click();

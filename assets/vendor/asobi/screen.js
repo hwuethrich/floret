@@ -32,7 +32,8 @@
  * and, when running (not paused), while glitch, feedback or crt (its band; not
  * calm) is on. The effects work on at most MAX pixels (1920 x 1080's): a bigger
  * canvas gets the picture painted smaller, and the result drawn up over it. A new
- * reel or a jump in the clock (back over 0.25 s, or a second on) forgets the feedback. Without
+ * view or background (Floret: not every new reel) or a jump in the clock (back over
+ * 0.25 s, or a second on) forgets the feedback. Without
  * WebGL (or lost) it draws the picture as it is, and once calls say with a notice
  * in lang ("en", "ja").
  */
@@ -344,8 +345,11 @@ Screen.prototype.paint = function (out, w, h, pic, opt, reel, due, running) {
   n = JSON.stringify(L);
   if (!due && n === this.k && !(running && (L.glitch || L.feedback || L.crt && !AsobiScreen.calm))) return;
   this.k = n;
-  if (reel !== this.r || !(t > this.t - .25 && t < this.t + 1) || !on) this.reset();
-  this.r = reel; this.t = t;
+  // Floret: a new reel with the same frame keeps the feedback, so trails carry
+  // on when a slider reruns the sketch. A new view or background forgets it.
+  x = JSON.stringify([reel.view, reel.background]);
+  if (x !== this.r || !(t > this.t - .25 && t < this.t + 1) || !on) this.reset();
+  this.r = x; this.t = t;
   if (on && (this.g || (this.g = AsobiScreen.target()))) {
     z = Math.min(1, Math.sqrt(MAX / (w * h)));
     sw = Math.max(1, Math.floor(w * z)); sh = Math.max(1, Math.floor(h * z));
