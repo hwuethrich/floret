@@ -8,8 +8,13 @@ defmodule FloretWeb.Layouts do
 
   def mark, do: @mark
 
-  attr(:page, :atom, required: true, values: [:home, :playground])
-  slot(:inner_block, required: true)
+  # release-please bumps the version in mix.exs, which recompiles every module.
+  @version Mix.Project.config()[:version]
+
+  def version, do: @version
+
+  attr :page, :atom, required: true, values: [:home, :playground]
+  slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
@@ -26,6 +31,15 @@ defmodule FloretWeb.Layouts do
         <img class="max-tablet:size-7.25" src={mark()} width="36" height="36" alt="" />
         <span class="max-[360px]:hidden">Floret</span>
       </.link>
+      <a
+        href={"https://github.com/hwuethrich/floret/releases/tag/v#{version()}"}
+        target="_blank"
+        rel="noopener"
+        title="Open the release notes in a new tab"
+        class="version ml-1.5 self-center rounded-full border border-current/25 px-1.5 py-0.5 text-[11px] leading-none font-[560] text-muted tabular-nums no-underline hover:text-berry max-compact:hidden tablet:ml-2.5 tablet:text-[12px]"
+      >
+        v{version()}
+      </a>
       <nav
         class="ml-auto flex items-center gap-2.25 text-[12px] text-[#454454] xs:text-[13px] sm:gap-3.75 tablet:gap-[clamp(18px,2.6vw,34px)] tablet:text-[14px]"
         aria-label="Floret"
