@@ -27,10 +27,10 @@ defmodule FloretWeb.CoreComponents do
       :if={@sliders != []}
       id={@id}
       class={[
-        "mt-2 grid max-h-[34%] w-[min(92%,700px)] grid-cols-[repeat(auto-fit,minmax(min(235px,100%),1fr))] gap-x-3 gap-y-1.5 self-center overflow-y-auto",
+        "mt-2 grid max-h-[34%] w-[min(92%,700px)] grid-cols-[repeat(auto-fit,minmax(min(235px,100%),1fr))] gap-x-6 gap-y-0.5 self-center overflow-y-auto",
         "can-hover:mb-3 can-hover:max-h-[min(30dvh,10rem)] can-hover:justify-self-center",
         length(@sliders) == 3 &&
-          "xl:grid-cols-3 xl:gap-2 xl:[--slider-gap:7px] xl:[--slider-padding:11px]"
+          "xl:grid-cols-3 xl:gap-x-7 xl:[--slider-gap:8px] xl:[--slider-padding:0px]"
       ]}
       role="group"
       aria-label="Sketch controls"

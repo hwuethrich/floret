@@ -10,21 +10,19 @@
  * cascade layers so the documentation theme cannot override them.
  */
 .floret-slider {
-  --slider-ink: #b71b54;
-  --slider-ink-dark: #8d113d;
-  --slider-rest: #ffe4e6;
-  --slider-focus: #e3567c;
+  --slider-ink: #ededfb;
+  --slider-rest: #ffffff2e;
+  --slider-text: #a7a8bf;
+  --slider-focus: #ff7691;
   display: flex;
   align-items: center;
-  gap: var(--slider-gap, 14px);
+  gap: var(--slider-gap, 12px);
   box-sizing: border-box;
-  width: min(100%, 350px);
+  width: min(100%, 320px);
   margin: 0;
-  padding: 4px var(--slider-padding, 16px);
-  border-radius: 14px;
-  background: white;
-  color: #493d69;
-  font: 550 14px/1.35 system-ui, sans-serif;
+  padding: 0 var(--slider-padding, 4px);
+  color: var(--slider-text);
+  font: 500 13px/1.35 system-ui, sans-serif;
   align-self: center;
   justify-self: center;
 }
@@ -39,43 +37,42 @@
 .floret-slider-track {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 28px;
   margin: 0;
-  border-radius: 5px;
-  background: linear-gradient(to right, var(--slider-ink) var(--fill, 0%), var(--slider-rest) var(--fill, 0%)) center / 100% 5px no-repeat;
+  background: linear-gradient(to right, var(--slider-ink) var(--fill, 0%), var(--slider-rest) var(--fill, 0%)) center / 100% 2px no-repeat;
   cursor: pointer;
   appearance: none;
-}
-
-.floret-slider-track:focus-visible {
-  outline: 3px solid var(--slider-focus);
-  outline-offset: 2px;
+  outline: none;
 }
 
 .floret-slider-track::-webkit-slider-thumb {
-  box-sizing: border-box;
-  width: 18px;
-  height: 18px;
-  border: 2px solid white;
+  width: 12px;
+  height: 12px;
+  border: 0;
   border-radius: 50%;
   background: var(--slider-ink);
-  box-shadow: 0 1px 5px #8d113d44;
   appearance: none;
 }
 
 .floret-slider-track::-moz-range-thumb {
-  box-sizing: border-box;
-  width: 18px;
-  height: 18px;
-  border: 2px solid white;
+  width: 12px;
+  height: 12px;
+  border: 0;
   border-radius: 50%;
   background: var(--slider-ink);
-  box-shadow: 0 1px 5px #8d113d44;
+}
+
+.floret-slider-track:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px #070812, 0 0 0 4px var(--slider-focus);
+}
+
+.floret-slider-track:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px #070812, 0 0 0 4px var(--slider-focus);
 }
 
 .floret-slider-value {
-  min-width: 4.7ch;
-  color: var(--slider-ink-dark);
+  min-width: 3.5ch;
+  color: var(--slider-ink);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: left;
 }
