@@ -9,7 +9,6 @@ defmodule FloretWeb.Playground.SessionTest do
       "reel" => %{"shapes" => [["circle", radius]]},
       "summary" => %{interactive: false, shapes: 1, period: nil},
       "sliders" => [%{name: "radius", value: radius}],
-      "knobs" => %{},
       "file" => %{"name" => "circle.svg", "mime" => "image/svg+xml", "data" => "file contents"}
     }
   end

@@ -34,7 +34,7 @@ import Floret
 petals = slider(:petals, 3..16, default: 8)
 
 petal(34, 12)
-|> repeat(value(petals))
+|> repeat(petals)
 |> in_fan()
 |> colored([:coral, :gold])
 ```

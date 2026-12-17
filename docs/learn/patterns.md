@@ -68,7 +68,7 @@ seeds =
   end
 
 seeds
-|> in_spiral(spacing: value(spacing))
+|> in_spiral(spacing: spacing)
 |> show(size: {132, 132})
 ```
 
@@ -86,7 +86,7 @@ seed = slider(:seed, 1..12, default: 5)
 
 ridge =
   for x <- 0..60 do
-    n = noise(x / 10, seed: value(seed))
+    n = noise(x / 10, seed: seed)
     {x, 20 * n}
   end
 

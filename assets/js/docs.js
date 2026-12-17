@@ -143,7 +143,7 @@ function mount(element) {
   const image = element.querySelector("img");
   if (element.dataset.stills) {
     const { spec, images } = JSON.parse(element.dataset.stills);
-    element.append(slider(spec, n => { image.src = images[n]; }));
+    element.append(slider(spec, n => { image.src = images[Math.round((n - spec.min) / spec.step)]; }));
     return;
   }
   const reel = JSON.parse(element.dataset.reel);
@@ -171,7 +171,6 @@ function mount(element) {
     canvas.remove();
     return mountPlayer(element, reel, image);
   }
-  const positions = new Map();
   const pointer = { mouse_x: 0.5, mouse_y: 0.5 };
   const keys = reacts.some(r => r.key) && keyboard(element, canvas, reacts, paint);
   if (keys) cleanup.push(() => keys.destroy());
@@ -179,7 +178,6 @@ function mount(element) {
   let time = 0;
   function read(signal) {
     if (signal.key) return keys.read(signal.key);
-    if (signal.slider) return positions.get(signal.slider);
     return pointer[signal.from];
   }
   function paint(seconds = time) {
@@ -191,14 +189,6 @@ function mount(element) {
     canvas.classList.add("pointer-canvas");
     canvas.tabIndex = 0;
     bindPointer(canvas, pointer, paint);
-  }
-  for (const spec of Object.values(JSON.parse(element.dataset.sliders))) {
-    const set = n => positions.set(spec.name, (n - spec.min) / (spec.max - spec.min));
-    set(spec.default);
-    element.append(slider(spec, n => {
-      set(n);
-      paint();
-    }));
   }
   if (moving || reel.screen?.glitch || reel.screen?.crt) {
     const button = document.createElement("button");

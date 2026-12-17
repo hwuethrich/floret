@@ -22,8 +22,8 @@ scan = line(168) |> stroke(:white) |> move(up: 46) |> drift(down: 92, every: 6)
 |> show(
   size: {192, 112},
   crt: 0.65,
-  glitch: slider(:glitch, 0..10, default: 2),
-  chromatic: slider(:fringe, 0..10, default: 3),
+  glitch: slider(:glitch, 0..1, step: 0.1, default: 0.2),
+  chromatic: slider(:fringe, 0..1, step: 0.1, default: 0.3),
   feedback: slider(:echo),
   pixelated: toggle("p")
 )

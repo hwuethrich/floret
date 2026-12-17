@@ -1,36 +1,23 @@
 defmodule Floret.Input do
   @moduledoc """
-  Reusable signals that drive motions or post-processing effects.
+  Live signals that drive motions or post-processing effects in the player.
 
-  Create a signal with `Floret.slider/1`, `Floret.mouse/1`, `Floret.key/1`
+  Create a signal with `Floret.mouse/1`, `Floret.key/1`, `Floret.toggle/1`
   or one of the audio functions such as `Floret.mic/1`. Use `Floret.by/2`
   to control a motion with the signal. A single input can drive several
-  motions. Only sliders have a number you can read with `Floret.value/1`.
+  motions. The values change while the drawing plays, so Elixir never sees
+  them as numbers.
+
+  A slider is different. `Floret.slider/3` returns an ordinary number, and
+  the playground runs the sketch again when you move it.
   """
   alias Floret.Geometry
   alias Floret.Picture
-  alias Floret.Slider
 
   @enforce_keys [:source]
-  defstruct [:source, :bands, :slider]
+  defstruct [:source, :bands]
 
-  @type t :: %__MODULE__{source: map(), bands: pos_integer() | nil, slider: map() | nil}
-
-  @doc false
-  def slider(name), do: slider(name, 0..1, step: 0.01)
-
-  @doc false
-  def slider(name, range, opts) do
-    spec = Slider.new(name, range, opts)
-    %__MODULE__{source: %{slider: spec.name}, slider: spec}
-  end
-
-  @doc false
-  def value(%__MODULE__{slider: %{} = spec}), do: Slider.read(spec)
-
-  def value(_) do
-    raise ArgumentError, "Only sliders have an Elixir value. Use by/2 for live inputs."
-  end
+  @type t :: %__MODULE__{source: map(), bands: pos_integer() | nil}
 
   @doc false
   def mouse(:x), do: %__MODULE__{source: %{from: :mouse_x}}
@@ -81,7 +68,13 @@ defmodule Floret.Input do
     })
   end
 
-  def drive(_, _), do: raise(ArgumentError, "Use by/2 with an input such as mouse(:x) or slider(:size)")
+  def drive(_, n) when is_number(n) do
+    raise ArgumentError,
+          "by/2 needs a live input such as mouse(:x), key(\"x\") or music(:low), not the number #{inspect(n)}. " <>
+            "A slider is already a number. Pass it straight to a function, as in rotate(pic, angle)."
+  end
+
+  def drive(_, _), do: raise(ArgumentError, "Use by/2 with a live input such as mouse(:x) or key(\"x\")")
 
   @doc false
   def trigger(pic, source, opts) do

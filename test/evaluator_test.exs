@@ -27,7 +27,7 @@ defmodule Floret.EvaluatorTest do
     source = """
     import Floret
     alias Floret, as: F
-    size = value(slider(:size, 1..10, default: 4))
+    size = slider(:size, 1..10, default: 4)
 
     defmodule SketchDisc do
       defstruct [:radius]
@@ -82,9 +82,9 @@ defmodule Floret.EvaluatorTest do
 
     droplet(86)
     |> move(down: 51)
-    |> repeat(value(petals))
+    |> repeat(petals)
     |> in_fan()
-    |> spin(every: value(speed))
+    |> spin(every: speed)
     """
 
     Evaluator.submit(source, %{"petals" => 11, "speed" => 3})
@@ -96,23 +96,27 @@ defmodule Floret.EvaluatorTest do
     assert %{"sliders" => []} = evaluate(@source)
   end
 
-  test "a slider used for geometry and motion shares one current value" do
+  test "a slider is a number that can size a shape and a screen effect" do
     source = """
     import Floret
     size = slider(:size, 2..10, default: 4)
-    circle(value(size)) |> pulse() |> by(size)
+    echo = slider(:echo, 0..1, step: 0.1, default: 0.5)
+    circle(size) |> pulse() |> by(mouse(:x)) |> show(feedback: echo)
     """
 
-    Evaluator.submit(source, %{"size" => 8})
+    Evaluator.submit(source, %{"size" => 8, "echo" => 0.2})
     assert_receive {:evaluated, _, result}, 1_000
-    assert [%{name: "size", value: 8}] = result["sliders"]
-    assert %{"size" => %{position: 0.75, linked: true, step: 0.125}} == result["knobs"]
-    assert result["reel"]["values"] == %{"sliders" => ["size"]}
+    assert [%{name: "size", value: 8}, %{name: "echo", value: 0.2}] = result["sliders"]
+    refute Map.has_key?(result, "knobs")
+    refute Map.has_key?(result["reel"], "values")
+    assert result["reel"]["shapes"] == [["circle", 8]]
+    assert result["reel"]["screen"] == %{"feedback" => 0.2}
 
     assert %{"ok" => false, "message" => message} =
-             evaluate(String.replace(source, "by(size)", "by(slider(:size))"))
+             evaluate(String.replace(source, "by(mouse(:x))", "by(size)"))
 
-    assert message =~ "conflicting"
+    assert message =~ "by/2 needs a live input"
+    assert message =~ "sketch.exs:4"
   end
 
   test "preserves syntax, compilation and runtime locations and recovers" do

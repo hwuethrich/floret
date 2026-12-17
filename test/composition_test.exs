@@ -231,14 +231,14 @@ defmodule Floret.CompositionTest do
     end
   end
 
-  test "a moving glyph fades its ink with the original timing and slider range" do
+  test "a moving glyph fades its ink with the original timing and input range" do
     data =
       "あ"
       |> text()
       |> colored(rgb(5, 6, 7, 0.5))
       |> rotate(40)
       |> fade(every: 3, from: 0.5, to: 0.25, ease: :linear)
-      |> by(slider(:fade))
+      |> by(mouse(:x))
       |> reel()
 
     assert ["react", _, ["word", word, ["place", _, ["draw", 0, 0]], _]] = data["scene"]
@@ -277,21 +277,21 @@ defmodule Floret.CompositionTest do
     assert circle() |> shift_color([:red, :blue]) |> at(2) |> reel() |> Access.get("colors") == [[0, 0, 255, 1.0]]
   end
 
-  test "a signal can drive motion and screen effects without duplicate controls" do
-    slider = slider(:power)
+  test "a signal can drive motion and screen effects at once" do
+    power = mouse(:y)
 
     pic =
       circle()
       |> pulse(to: 2)
-      |> by(slider)
-      |> show(crt: slider, size: {360, 200}, background: :black)
+      |> by(power)
+      |> show(crt: power, glitch: slider(:glitch, 0..1, step: 0.1, default: 0.3), size: {360, 200}, background: :black)
 
     data = reel(pic)
     assert data["view"] == [-180, -100, 360, 200]
     assert data["background"] == [0, 0, 0, 1]
-    assert data["values"] == %{"sliders" => ["power"]}
+    refute Map.has_key?(data, "values")
     assert ["react", %{"turn" => "value"}, ["word", %{"peak" => 0.5}, _, _]] = data["scene"]
-    assert data["screen"]["crt"] == %{"turn" => "value", "slider" => "power"}
+    assert data["screen"] == %{"crt" => %{"turn" => "value", "from" => "mouse_y"}, "glitch" => 0.3}
   end
 
   test "input constructors work for both motion and screen effects" do

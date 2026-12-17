@@ -1,23 +1,24 @@
 # Interaction
 
-A motion can follow your hand instead of a clock. Use `Floret.by/2`
-after a motion to give control to an input. You can try each control on
-this page.
+A sketch can respond to your hand in two ways. A slider gives Elixir a
+number, and the playground draws the sketch again when you move it. A live
+input such as the pointer steers a motion while it plays. Use
+`Floret.by/2` after a motion to give control to a live input. You can try
+each control on this page.
 
 ## Twist a pinwheel
 
 Drag **twist** slowly. Each blade turns around its own base because the
-slider controls the petal before you make the copies.
+slider turns the petal before you make the copies.
 
 ```floret
 # A pinwheel controlled by a slider
 import Floret
 
-twist = slider(:twist)
+twist = slider(:twist, -90..90//15, default: 0)
 
 petal(26, 9)
-|> sway(by: 90)
-|> by(twist)
+|> rotate(twist)
 |> move(up: 12)
 |> repeat(12)
 |> in_fan()
@@ -25,10 +26,10 @@ petal(26, 9)
 |> show(size: {88, 88})
 ```
 
-In the first chapter, `Floret.value/1` gave Elixir a number so it could
-build a different number of petals. Here, `by(twist)` gives the player a
-position within the motion. It keeps working when you save the sketch as
-HTML.
+`twist` is an ordinary number of degrees, just like the petal count in the
+first chapter. In the playground, each step of the slider runs the sketch
+again. A saved file keeps the angle you chose. To turn the blades while
+they move, give the motion a live input instead.
 
 ## Follow the pointer
 

@@ -1,5 +1,4 @@
 import groove from "../../audio/groove.mp3";
-import { configureKnobs } from "./knobs.js";
 
 // asobi keeps its clock running between updates. Offset an outer loop so
 // changing its period preserves its current position in the cycle.
@@ -32,7 +31,7 @@ export function mountPlayer(preview) {
     .catch(() => {}); // Fall back to streaming from the sketch's URL on tap.
 
   const player = window.AsobiPlayer.mount(stage, {
-    controls: false, keys: false, code: false, knobs: true, sound: true,
+    controls: false, keys: false, code: false, sound: true,
     song: src => songs.get(src) ?? src,
     onAudioStart(microphone) {
       stop.querySelector("#audio-label").textContent = microphone ? "Stop mic" : "Stop music";
@@ -55,7 +54,7 @@ export function mountPlayer(preview) {
     else download.removeAttribute("href");
   }
 
-  function present({ reel, file, knobs, interactive, revision }) {
+  function present({ reel, file, interactive, revision }) {
     const checked = window.AsobiCheck.reel(reel);
     if (lastRevision !== revision) stopAudio();
     const [kind, word] = checked.scene;
@@ -65,7 +64,6 @@ export function mountPlayer(preview) {
       if (delay) word.delay = delay;
     }
     if (player.update(checked) !== checked) throw new Error("asobi could not display this reel.");
-    configureKnobs(stage, knobs, { reset: lastRevision !== revision, playground: true });
     lastRevision = revision;
     previous = loop ? { revision, is: word.is, every: word.every, delay: word.delay || 0 } : null;
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);

@@ -11,9 +11,6 @@ defmodule Floret.Export do
     @external_resource Path.join(@vendor, file)
   end
 
-  @knobs_path Path.expand("../../assets/js/player/knobs.js", __DIR__)
-  @external_resource @knobs_path
-  @knobs File.read!(@knobs_path)
   @license File.read!(Path.join(@vendor, "LICENSE"))
   @scripts Enum.map_join(~w(check paint screen player), "\n", fn name ->
              File.read!(Path.join(@vendor, name <> ".js"))
@@ -31,8 +28,8 @@ defmodule Floret.Export do
   end
 
   def html(pic) do
-    {reel, specs} = Floret.Asobi.compile(pic)
-    knobs = Floret.Slider.knobs(specs, Floret.Slider.current_controls())
+    # Sliders are ordinary numbers, so the reel already holds their values.
+    reel = Floret.Asobi.to_reel(pic)
 
     if reel["song"] && not String.starts_with?(reel["song"]["src"], "data:"),
       do: raise(ArgumentError, "Embed the audio as a data URI for a portable HTML file")
@@ -50,11 +47,9 @@ defmodule Floret.Export do
     #{@scripts}
     </script>
     <script type="module">
-    #{@knobs}
     const stage = document.querySelector("#stage");
-    const player = AsobiPlayer.mount(stage, {controls:false, knobs:true, code:false});
+    const player = AsobiPlayer.mount(stage, {controls:false, code:false});
     player.update(AsobiCheck.reel(#{json}));
-    configureKnobs(stage, #{knobs |> JSON.encode!() |> String.replace("<", "\\u003c")}, {reset: true, playground: false});
     </script>
     """
   end

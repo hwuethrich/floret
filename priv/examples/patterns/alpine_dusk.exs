@@ -1,7 +1,7 @@
 import Floret
 
 # Move the sun along the ridge, or change the seeds for a new valley.
-sun_x = value(slider(:sun, 60..410, default: 337))
+sun_x = slider(:sun, 60..410, default: 337)
 
 sky =
   rect(480, 270)

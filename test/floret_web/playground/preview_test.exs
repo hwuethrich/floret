@@ -6,7 +6,7 @@ defmodule FloretWeb.Playground.PreviewTest do
   alias FloretWeb.Playground.Preview
 
   defp details(picture) do
-    {_, _, summary} = Floret.Asobi.compile_with_summary(picture)
+    {_, summary} = Floret.Asobi.compile_with_summary(picture)
     Preview.new("source", 1, %{"summary" => summary, "sliders" => []}).details
   end
 

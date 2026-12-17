@@ -67,15 +67,8 @@ defmodule Floret.Evaluator do
   end
 
   defp render(pic, sliders) do
-    {reel, specs, summary} = Floret.Asobi.compile_with_summary(pic)
-
-    %{
-      "ok" => true,
-      "summary" => summary,
-      "reel" => reel,
-      "knobs" => Floret.Slider.knobs(specs, sliders),
-      "sliders" => sliders
-    }
+    {reel, summary} = Floret.Asobi.compile_with_summary(pic)
+    %{"ok" => true, "summary" => summary, "reel" => reel, "sliders" => sliders}
   end
 
   defp failure(message, line) do

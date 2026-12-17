@@ -8,24 +8,17 @@ defmodule Floret.Asobi do
   alias Floret.Input
   alias Floret.Picture
   alias Floret.Scene
-  alias Floret.Slider
 
   @tables [:colors, :shapes, :fonts, :looks, :gradients, :frames]
   @max_frames 7_200
   @default_style %{fill: :auto, stroke: nil, ink: {255, 255, 255, 1}, width: 1, locked: false}
 
   @spec to_reel(Picture.t() | [Picture.t()] | Scene.t()) :: map()
-  def to_reel(value), do: value |> compile() |> elem(0)
-
-  @doc "Compile a validated player payload and its slider settings separately."
-  def compile(value) do
-    {reel, sliders, _summary} = compile_with_summary(value)
-    {reel, sliders}
-  end
+  def to_reel(value), do: value |> compile_with_summary() |> elem(0)
 
   @doc false
   def compile_with_summary(%Scene{} = scene) do
-    {reel, _, _} = result = compile(scene, true)
+    {reel, _} = result = compile(scene, true)
 
     # Different shapes or colors can share a single opacity program. Keep
     # that representation if specializing it would exceed asobi's budget.
@@ -40,7 +33,6 @@ defmodule Floret.Asobi do
     state = %{
       tables: Map.new(@tables, &{&1, %{}}),
       values: %{},
-      sliders: %{},
       count: 0,
       shapes: 0,
       period: nil,
@@ -86,7 +78,7 @@ defmodule Floret.Asobi do
       |> put("grain", scene.grain)
       |> put("song", scene.song)
 
-    {reel, state.sliders, Map.take(state, [:shapes, :period, :interactive])}
+    {reel, Map.take(state, [:shapes, :period, :interactive])}
   end
 
   defp put(map, _, nil), do: map
@@ -434,7 +426,7 @@ defmodule Floret.Asobi do
 
   defp word_fields(word, state), do: {fields(word), state}
 
-  # A slider at 100% reaches the far end of a return trip.
+  # An input at 100% reaches the far end of a return trip.
   defp with_peak(%{is: :sway} = word), do: Map.put(word, :peak, word.every / 4)
 
   defp with_peak(%{is: kind} = word) when kind in [:pulse, :bounce, :drift, :fade],
@@ -443,23 +435,15 @@ defmodule Floret.Asobi do
   defp with_peak(%{colors: [_, _]} = word), do: Map.put(word, :peak, word.every / 2)
   defp with_peak(word), do: word
 
-  defp input(%Input{source: source, bands: bands, slider: slider}, state) do
+  defp input(%Input{source: source, bands: bands}, state) do
     key = if source[:toggle], do: source[:key]
-    values = state.values |> register("sliders", source[:slider]) |> register("toggles", key)
+    values = register(state.values, "toggles", key)
 
     if bands && values["bands"] && values["bands"] != bands,
       do: raise(ArgumentError, "Use one band count per drawing")
 
     values = if bands, do: Map.put(values, "bands", bands), else: values
-    sliders = register_slider(state.sliders, slider)
-    {fields(source), %{state | values: values, sliders: sliders, interactive: true}}
-  end
-
-  defp register_slider(sliders, nil), do: sliders
-
-  defp register_slider(sliders, spec) do
-    if other = sliders[spec.name], do: Slider.check!(spec, other)
-    Map.put(sliders, spec.name, spec)
+    {fields(source), %{state | values: values, interactive: true}}
   end
 
   defp register(values, _, nil), do: values

@@ -2,7 +2,10 @@ defmodule Floret.Slider do
   @moduledoc false
 
   # Each evaluation runs in a fresh task. Keep the bindings local to the task
-  # so value/1 can return an ordinary number, even inside another function.
+  # so slider/3 can return an ordinary number, even inside another function.
+  def slider(name), do: slider(name, 0..1, step: 0.01)
+  def slider(name, range, opts), do: name |> new(range, opts) |> read()
+
   def collect(values, fun) do
     previous = Process.put(__MODULE__, %{values: values, controls: %{}, order: []})
 
@@ -34,27 +37,6 @@ defmodule Floret.Slider do
   def new(_, _, _), do: raise(ArgumentError, "Use an increasing slider range, such as 3..16")
 
   def read(spec), do: bind(spec, Process.get(__MODULE__))
-
-  # asobi expects normalized positions. A slider also read by Elixir has a
-  # single visible control, with the player's input following that control.
-  def knobs(specs, controls) do
-    controls = Map.new(controls, &{&1.name, &1})
-
-    for {name, spec} <- specs, into: %{} do
-      control = controls[name]
-      if control, do: check!(spec, control)
-      value = if control, do: control.value, else: spec.default
-      span = spec.max - spec.min
-      {name, %{position: (value - spec.min) / span, step: spec.step / span, linked: control != nil}}
-    end
-  end
-
-  def current_controls do
-    case Process.get(__MODULE__) do
-      nil -> []
-      state -> Map.values(state.controls)
-    end
-  end
 
   def check!(spec, other) do
     if Map.delete(other, :value) != spec do

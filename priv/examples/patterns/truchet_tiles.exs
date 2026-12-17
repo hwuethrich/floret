@@ -2,7 +2,7 @@ import Floret
 
 # Two quarter circles meet their neighbors at the edges.
 # Change the seed to lay a new floor.
-seed = value(slider(:seed, 1..50, default: 8))
+seed = slider(:seed, 1..50, default: 8)
 
 corner =
   arc(10, from: 90, to: 180)

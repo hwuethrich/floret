@@ -1,7 +1,7 @@
 import Floret
 
 # How much room does each seed need?
-spacing = value(slider(:spacing, 3..9, default: 5))
+spacing = slider(:spacing, 3..9, default: 5)
 
 seeds =
   for i <- 1..320 do

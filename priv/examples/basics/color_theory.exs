@@ -1,7 +1,7 @@
 import Floret
 
 # Slide the three lights together. What color is the center?
-distance = value(slider(:distance, 0..40, default: 19))
+distance = slider(:distance, 0..40, default: 19)
 
 circle(30)
 |> move(up: distance)

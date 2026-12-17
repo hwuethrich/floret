@@ -70,8 +70,7 @@ defmodule Floret.Docs.Markdown do
       if still.picture == scene.picture and is_nil(scene.song) and scene.screen == %{} and is_nil(scene.grain) do
         variants(controls, evaluate, url)
       else
-        {reel, sliders} = Floret.Asobi.compile(scene)
-        ["data-reel": JSON.encode!(reel), "data-sliders": JSON.encode!(sliders)]
+        ["data-reel": JSON.encode!(Floret.Asobi.to_reel(scene))]
       end
 
     {:div, [class: "floret-preview"] ++ attrs, [image], %{}}
@@ -79,21 +78,24 @@ defmodule Floret.Docs.Markdown do
 
   defp svg_url(scene), do: "data:image/svg+xml;base64," <> Base.encode64(Floret.to_svg(scene))
 
-  # Precompute small value/1 sliders. Leave large ranges and combinations
-  # of controls to the playground so the static page stays small.
-  defp variants([%{min: low, max: high, step: step} = spec], evaluate, default)
-       when is_integer(step) and high - low < 24 * step do
+  # Precompute a still for each step of a single small slider. Leave large
+  # ranges and combinations of sliders to the playground so the page stays small.
+  defp variants([%{min: low, max: high, step: step} = spec], evaluate, default) when (high - low) / step < 24 do
+    count = round((high - low) / step)
+
     images =
-      for n <- low..high//step, into: %{} do
+      for i <- 0..count do
+        n = if is_integer(step), do: low + i * step, else: Float.round(low + i * step, 10)
+
         if n == spec.default do
-          {n, default}
+          default
         else
           {scene, _} = evaluate.(%{spec.name => n})
-          {n, svg_url(scene)}
+          svg_url(scene)
         end
       end
 
-    ["data-stills": JSON.encode!(%{spec: spec, images: images})]
+    ["data-stills": JSON.encode!(%{spec: Map.delete(spec, :value), images: images})]
   end
 
   defp variants(_, _, _), do: []

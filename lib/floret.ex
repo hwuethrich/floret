@@ -51,7 +51,7 @@ defmodule Floret do
                %{
                  title: "Inputs and sound",
                  description:
-                   "Move the pointer, drag a slider or tap a drum. For keyboard examples, focus the picture and press the indicated keys, or tap the buttons below it."
+                   "Drag a slider to change a number, or move the pointer and tap a drum to steer the player. For keyboard examples, focus the picture and press the indicated keys, or tap the buttons below it."
                },
                "Canvas and export"
              ]
@@ -64,6 +64,7 @@ defmodule Floret do
   alias Floret.Picture
   alias Floret.Scene
   alias Floret.Shapes
+  alias Floret.Slider
   alias Floret.Style
 
   @doc group: "Drawing values"
@@ -1261,40 +1262,48 @@ defmodule Floret do
 
   @doc group: "Inputs and sound"
   @doc """
-  Create a slider from zero to one. Use `by(slider(:size))` to control a motion in the player.
+  Return a number from zero to one, set with a slider. Try `opacity(pic, slider(:fade))`.
 
-  The default step is 0.01. Drag the slider below the picture.
-  A motion controlled with `by/2` runs in the browser and stays
-  interactive in standalone HTML.
+  This is shorthand for `slider(name, 0..1, step: 0.01)`. The playground
+  shows the slider below the picture, starting at zero. Elsewhere the
+  sketch uses zero. Choose **Open in playground** and drag **dim** to
+  fade the petals.
 
   ```floret
-  # Slide to twist the petals
-  twist = slider(:twist)
+  # Slide to dim the petals
+  dim = slider(:dim)
 
   petal(20, 8)
-  |> sway(by: 80)
-  |> by(twist)
   |> move(up: 12)
   |> repeat(9)
   |> in_fan()
   |> colored([:gold, :coral])
+  |> opacity(1 - 0.8 * dim)
   ```
   """
-  @spec slider(atom() | String.t()) :: Input.t()
-  defdelegate slider(name), to: Input
+  @spec slider(atom() | String.t()) :: float()
+  defdelegate slider(name), to: Slider
 
   @doc group: "Inputs and sound"
   @doc """
-  Create a slider with a range. Try `slider(:petals, 3..16, default: 6)` and read its number with `value/1`.
+  Return a number set with a slider. Try `repeat(pic, slider(:petals, 3..16, default: 6))`.
+
+  A slider is an ordinary number, so use it anywhere a number fits:
+  a count, a size, an angle or a color. In the playground, moving the
+  slider runs the last submitted code again with the new number,
+  including any side effects. Press **Run** to apply edits and reset the
+  sliders. Saved files keep the current number and plain Elixir uses the
+  default. Documentation previews show a still for each step of a small
+  range, and the default otherwise.
 
   Use an atom or nonempty string as the name, and an increasing
   range. The first value and the range's stride are the default
   starting point and step. Override them with `default:` and `step:`.
-  The default must lie on a step inside the range.
+  The default must lie on a step inside the range. Use the same range,
+  step and default each time you repeat a name.
 
   Use `slider(:angle, -90..90//15, default: 0)` for integer increments
   or `slider(:alpha, 0..1, step: 0.05, default: 0.8)` for decimals.
-  Read the number with `value/1` to change the structure of a picture.
   Drag the slider below to change the petal count.
 
   ```floret
@@ -1303,38 +1312,16 @@ defmodule Floret do
 
   droplet(32)
   |> move(up: 20)
-  |> repeat(value(petals))
+  |> repeat(petals)
   |> in_fan()
   |> colored(:orchid)
   ```
+
+  A motion such as `pulse/2` follows its own clock. To control a motion
+  with your hand, use a live input such as `mouse/1` with `by/2`.
   """
-  @spec slider(atom() | String.t(), Range.t(), keyword()) :: Input.t()
-  defdelegate slider(name, range, opts \\ []), to: Input
-
-  @doc group: "Inputs and sound"
-  @doc """
-  Read a slider's number in Elixir. Use `repeat(value(petals))` to change the number of copies.
-
-  In the playground, moving a slider read with `value/1` reruns the
-  last submitted code, including any side effects. Press **Run** to apply
-  edits and reset the controls. Plain Elixir and exported files keep the
-  number used at evaluation time. Documentation previews use the default
-  or a set of stills for small, discrete ranges.
-
-  Reuse a slider with `by/2` to drive a motion with the same control.
-  For a slider from 2 to 10, the number 6 corresponds to a position of 0.5.
-  Only sliders have a numeric value in Elixir.
-
-  ```floret
-  # The default hue sets the fill
-  hue = slider(:hue, 0..360, default: 215)
-
-  star(7, 22)
-  |> colored(hsl(value(hue)))
-  ```
-  """
-  @spec value(Input.t()) :: number()
-  defdelegate value(input), to: Input
+  @spec slider(atom() | String.t(), Range.t(), keyword()) :: number()
+  defdelegate slider(name, range, opts \\ []), to: Slider
 
   @doc group: "Inputs and sound"
   @doc """
@@ -1524,18 +1511,19 @@ defmodule Floret do
   Drive a motion with a live input. Try `circle() |> pulse() |> by(mouse(:x))`. The player uses the input's position from zero to one.
 
   Apply `by/2` immediately after the motion. The input can come from
-  a slider, the pointer, a key or audio. Use `value/1` for a numeric
-  slider value at evaluation time. Here the slider controls the size
-  while the rotation uses its own clock.
+  the pointer, a key or audio, and it keeps working in standalone HTML.
+  A slider is an ordinary number, so pass it to a function such as
+  `rotate/3` instead. `by/2` raises an error if it receives a number.
+
+  Here the pointer controls the size while the rotation uses its own
+  clock. Move across the picture from left to right.
 
   ```floret
-  # Slide to resize the spinning star
-  size = slider(:size, 1..9, default: 5)
-
+  # Move across to resize the spinning star
   star(7, 12)
   |> colored(:gold)
   |> pulse(to: 2.5)
-  |> by(size)
+  |> by(mouse(:x))
   |> spin(every: 8)
   ```
   """
@@ -1726,8 +1714,9 @@ defmodule Floret do
   ### Screen effects
 
   The five effects below apply to the entire canvas. Each accepts
-  `true` for its default strength, a number from zero to one, or an
-  input such as `slider/1` or `mouse/1`. They require WebGL. If it is
+  `true` for its default strength, a number from zero to one such as
+  `slider(:glitch, 0..1, step: 0.1)`, or a live input such as `mouse/1`.
+  They require WebGL. If it is
   unavailable the player draws the original picture with Canvas.
 
   **CRT.** Scan lines and curved edges give a glowing word the look
@@ -1745,14 +1734,15 @@ defmodule Floret do
   )
   ```
 
-  **Glitch.** Slide the strength to zero to see the original test
-  pattern. Raise it to shift horizontal strips of the picture. With
-  reduced motion enabled, press **Play** to see the pattern change.
+  **Glitch.** The strength shifts horizontal strips of the picture.
+  In the playground, slide it to zero to see the original test pattern.
+  With reduced motion enabled, press **Play** to see the pattern change.
 
   ```floret
   # Distort a TV test pattern
-  amount = slider(:glitch, 0..10,
-    default: 8
+  amount = slider(:glitch, 0..1,
+    step: 0.1,
+    default: 0.8
   )
 
   rect(14, 50)
@@ -1782,14 +1772,12 @@ defmodule Floret do
   )
   ```
 
-  **Pixelation.** Drag the slider to change the size of the blocks.
-  The underlying heart keeps the same dimensions.
+  **Pixelation.** Move up and down over the heart to change the size
+  of the blocks. The underlying heart keeps the same dimensions.
 
   ```floret
   # A pixel heart
-  blocks = slider(:blocks, 0..10,
-    default: 7
-  )
+  blocks = mouse(:y)
 
   heart(42)
   |> colored(:hotpink)
@@ -1906,9 +1894,9 @@ defmodule Floret do
   Return a standalone HTML string with the animation and its player.
 
   The file contains the scene and the asobi player. It runs without
-  the editor or the Elixir runtime. Slider positions read with `value/1`
-  are fixed at export time. Inputs used with `by/2` remain live. Use a
-  data URI for any audio track.
+  the editor or the Elixir runtime. Sliders keep the numbers they had
+  when the file was saved, with no slider controls. Inputs used with
+  `by/2` remain live. Use a data URI for any audio track.
 
   ```elixir
   petal(20, 8)

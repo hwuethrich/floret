@@ -22,7 +22,6 @@ defmodule FloretWeb.Playground.Preview do
       revision: preview.revision,
       interactive: preview.sliders != [],
       reel: result["reel"],
-      knobs: result["knobs"],
       file: result["file"]
     }
   end

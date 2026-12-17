@@ -2,7 +2,7 @@ import Floret
 
 # Try rules 30, 90, 110 and 150. One cell starts the entire pattern.
 import Bitwise
-rule = value(slider(:rule, 0..255, default: 90))
+rule = slider(:rule, 0..255, default: 90)
 
 # Each neighborhood is a three-bit number. Its bit in the rule
 # tells us whether the center cell will be alive in the next row.

@@ -2,7 +2,7 @@ import Floret
 
 # Connect pin i to pin i × factor, wrapping around the circle.
 # Compare 2, 3 and 17.
-factor = value(slider(:factor, 2..30, default: 3))
+factor = slider(:factor, 2..30, default: 3)
 pins = 180
 
 pin = fn i ->

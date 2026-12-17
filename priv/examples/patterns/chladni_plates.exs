@@ -2,7 +2,7 @@ import Floret
 
 # Sand on a vibrating plate gathers where two waves cancel.
 # Try 3, 5 and 11. Swap 2 for a different second frequency.
-mode = value(slider(:mode, 3..12, default: 7))
+mode = slider(:mode, 3..12, default: 7)
 
 # Both axes use the same waves. Calculate each pair of cosines once.
 axis =

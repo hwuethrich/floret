@@ -2,7 +2,7 @@ import Floret
 
 # Tap to play Afterglow. Expand the preview and turn up the echoes.
 # Change the number of lobes to switch patterns while the track plays.
-lobes = value(slider(:lobes, 2..8, default: 3))
+lobes = slider(:lobes, 2..8, default: 3)
 hue = 60 * lobes
 bar = beats(4, bpm: 128)
 bass = music(:low)
@@ -72,7 +72,7 @@ core =
 |> show(
   size: {420, 330},
   background: "#030214",
-  feedback: slider(:echoes, 0..10, default: 6),
+  feedback: slider(:echoes, 0..1, step: 0.1, default: 0.6),
   chromatic: beat(:music)
 )
 |> play("assets/afterglow.mp3", volume: 0.7)
