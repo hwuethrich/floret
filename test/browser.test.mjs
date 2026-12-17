@@ -424,8 +424,11 @@ ellipse(12, 38)
       if (id === "afterglow") {
         assert.equal(await page.evaluate(() => window.reel.song.src), "assets/afterglow.mp3");
         assert.equal(await page.evaluate(() => window.reel.values.bands), 64);
-        const echoes = page.locator("#stage input[aria-label=echoes]");
+        // Both sliders rerun the sketch. The track keeps playing.
+        const echoes = page.getByRole("slider", { name: "Echoes" });
         await echoes.press("End");
+        await page.waitForFunction(() => window.reel.screen.feedback === 1);
+        await checkReady();
         const before = await page.evaluate(() => {
           window.previousReel = window.reel;
           return AsobiPlayer._internals.sound().song.time;
@@ -434,6 +437,8 @@ ellipse(12, 38)
         await page.waitForFunction(() => window.previousReel !== window.reel);
         assert.ok(await page.evaluate(() => AsobiPlayer._internals.sound().song.time) > before);
         assert.equal(await echoes.inputValue(), "1");
+        assert.equal(await page.evaluate(() => window.reel.screen.feedback), 1);
+        assert.equal(await page.locator("#stage .asobi-knobs input").count(), 0);
       }
       await page.getByRole("button", { name: "Stop music", exact: true }).click();
       assert.equal(await page.evaluate(() => AsobiPlayer._internals.sound().song.playing), false);
@@ -497,9 +502,9 @@ ellipse(12, 38)
     rpm = slider(:speed, 1..15, default: 5)
     droplet(86)
     |> move(down: 51)
-    |> repeat(value(petals))
+    |> repeat(petals)
     |> in_fan()
-    |> spin(every: 60 / value(rpm))
+    |> spin(every: 60 / rpm)
   `);
   const draft = 'raise "unsubmitted draft"';
   await source.fill(draft);
@@ -547,39 +552,52 @@ ellipse(12, 38)
   await checkReady();
   assert.equal(await source.inputValue(), "Floret.circle(7)");
 
-  // A direct input stays in the player. Reading it in Elixir links that
-  // same motion to the one visible numeric control.
-  await sketch(`
-    amount = slider(:amount, 2..10, default: 4)
-    circle(5) |> pulse() |> by(amount)
+  // The browser BEAM compiles each run once. A slider rerun calls that code
+  // without evaluating the module body again.
+  const counted = await sketch(`
+    defmodule RunCount do
+      :persistent_term.put(:floret_runs, :persistent_term.get(:floret_runs, 0) + 1)
+    end
+
+    size = slider(:size, 1..5)
+    circle(10 * :persistent_term.get(:floret_runs) + size)
   `);
-  const knob = page.locator("#stage input[aria-label=amount]");
-  assert.equal(await knob.inputValue(), "0.25");
-  assert.equal(await controls.count(), 0);
-  await knob.press("ArrowRight");
-  assert.equal(await knob.inputValue(), "0.375");
+  const firstRadius = counted.shapes[0][1];
+  await controls.getByRole("slider", { name: "Size" }).press("ArrowRight");
+  await page.waitForFunction(r => window.reel.shapes[0][1] !== r, firstRadius);
+  await checkReady();
+  assert.equal(await page.evaluate(() => window.reel.shapes[0][1]), firstRadius + 1);
+
+  // A slider is a number. by/2 only takes live inputs and says so.
+  await source.fill("import Floret\n\namount = slider(:amount, 2..10, default: 4)\ncircle(5) |> pulse() |> by(amount)");
+  await run.click();
+  await wait();
+  assert.match(await page.textContent("#error"), /sketch\.exs:4 — by\/2 needs a live input/);
   await sketch(`
     amount = slider(:amount, 2..10, default: 4)
-    circle(value(amount)) |> pulse() |> by(amount) |> save("pulse.html")
+    circle(amount) |> pulse() |> by(mouse(:x)) |> save("pulse.html")
   `);
   assert.equal(await page.locator("#preview").getByRole("slider").count(), 1);
+  assert.equal(await page.locator("#stage .asobi-knobs input").count(), 0);
   await controls.getByRole("slider", { name: "Amount" }).press("End");
   await page.waitForFunction(() => window.reel.shapes[0][1] === 10);
-  assert.equal(await knob.inputValue(), "1");
+  await checkReady();
+  const pulse = await getFile();
+  assert.equal(JSON.parse(pulse.match(/player\.update\(AsobiCheck\.reel\((\{.*\})\)\);/)[1]).shapes[0][1], 10);
   const pulsePage = await context.newPage();
-  await pulsePage.setContent(await getFile());
-  const exportedKnob = pulsePage.getByRole("slider", { name: "amount" });
-  assert.equal(await exportedKnob.inputValue(), "1");
-  await exportedKnob.press("Home");
-  assert.equal(await exportedKnob.inputValue(), "0");
+  await pulsePage.setContent(pulse);
+  assert.equal(await pulsePage.getByRole("slider").count(), 0);
   await pulsePage.close();
 
-  await sketch("circle(value(slider(:radius, 1..5, step: 0.25)))");
-  await controls.getByRole("slider", { name: "Radius" }).press("ArrowRight");
+  await sketch("circle(slider(:radius, 1..5, step: 0.25))");
+  const radius = controls.getByRole("slider", { name: "Radius" });
+  assert.equal(await radius.locator("xpath=following-sibling::output").textContent(), "1.00");
+  await radius.press("ArrowRight");
   await page.waitForFunction(() => window.reel.shapes[0][1] === 1.25);
+  assert.equal(await radius.locator("xpath=following-sibling::output").textContent(), "1.25");
   await sketch(`
     n = slider(:points, 3..9, default: 5)
-    star(value(n)) |> colored(:gold) |> spin() |> save("star.html")
+    star(n) |> colored(:gold) |> spin() |> save("star.html")
   `);
   await controls.getByRole("slider", { name: "Points" }).press("End");
   await page.waitForFunction(() => document.querySelector("#sketch-controls input").getAttribute("value") === "9");
