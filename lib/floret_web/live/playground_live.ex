@@ -109,8 +109,8 @@ defmodule FloretWeb.PlaygroundLive do
       :none ->
         socket
 
-      {:evaluate, id, source, values} ->
-        Evaluator.submit(source, values, id)
+      {:evaluate, id, source, values, mode} ->
+        Evaluator.submit(source, values, id, mode)
         socket
 
       {:render, payload} ->

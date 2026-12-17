@@ -2,50 +2,77 @@ defmodule Floret.Evaluator do
   @moduledoc false
   use GenServer
 
+  alias Floret.Script
+
+  # Compiled sketches kept for slider reruns: the visible one, plus a couple
+  # of newer runs that may have failed after compiling.
+  @cache_size 3
+
   def start_link(_opts), do: GenServer.start_link(__MODULE__, nil, name: __MODULE__)
 
-  @doc "Evaluate asynchronously. The caller receives {:evaluated, request_id, result}."
-  def submit(source, values \\ %{}, request_id \\ make_ref()) do
-    GenServer.cast(__MODULE__, {:evaluate, self(), request_id, source, values})
+  @doc """
+  Evaluate asynchronously. The caller receives {:evaluated, request_id, result}.
+
+  `:run` compiles the source afresh. `:rerun` reuses the code compiled for
+  the same source, so moving a slider calls a function instead of
+  interpreting the sketch again.
+  """
+  def submit(source, values \\ %{}, request_id \\ make_ref(), mode \\ :run) when mode in [:run, :rerun] do
+    GenServer.cast(__MODULE__, {:evaluate, self(), request_id, source, values, mode})
   end
 
   @impl true
-  def init(nil), do: {:ok, nil}
+  def init(nil), do: {:ok, []}
 
   @impl true
-  def handle_cast({:evaluate, caller, request_id, source, values}, state) do
-    send(caller, {:evaluated, request_id, run(source, values)})
-    {:noreply, state}
+  def handle_cast({:evaluate, caller, request_id, source, values, mode}, cache) do
+    cached = if mode == :rerun, do: List.keyfind(cache, source, 0)
+    {result, cache} = run(source, values, cached && elem(cached, 1), cache)
+    send(caller, {:evaluated, request_id, result})
+    {:noreply, cache}
   end
 
   # Keep a sleeping or crashing sketch from taking the view or the next run
   # with it. A full reset is still available for failures of the VM itself.
-  defp run(source, values) do
-    task = Task.Supervisor.async_nolink(Floret.Sketches, fn -> compile_sketch(source, values) end)
+  defp run(source, values, compiled, cache) do
+    task = Task.Supervisor.async_nolink(Floret.Sketches, fn -> compile_sketch(source, values, compiled) end)
 
     case Task.yield(task, 5_000) || Task.shutdown(task, :brutal_kill) do
-      {:ok, result} -> result
-      {:exit, reason} -> failure("Sketch exited: #{inspect(reason)}", nil)
-      nil -> failure("Timed out after 5 seconds. The sketch was stopped.", nil)
+      {:ok, {result, compiled}} -> {result, remember(cache, source, compiled)}
+      {:exit, reason} -> {failure("Sketch exited: #{inspect(reason)}", nil), cache}
+      nil -> {failure("Timed out after 5 seconds. The sketch was stopped.", nil), cache}
     end
   end
 
-  defp compile_sketch(source, values) do
-    {reply, diagnostics} = Code.with_diagnostics(fn -> evaluate(source, values) end)
+  # Discard modules that drop out of the cache or that a new Run replaced.
+  defp remember(cache, source, compiled) do
+    {replaced, rest} =
+      case List.keytake(cache, source, 0) do
+        {{_, old}, rest} -> {List.delete([old], compiled), rest}
+        nil -> {[], cache}
+      end
+
+    {kept, dropped} = Enum.split([{source, compiled} | rest], @cache_size)
+    for {:ok, module} <- replaced ++ Enum.map(dropped, &elem(&1, 1)), do: Script.discard(module)
+    kept
+  end
+
+  defp compile_sketch(source, values, compiled) do
+    compiled = compiled || Script.compile(source, file: "sketch.exs")
+    {reply, diagnostics} = Code.with_diagnostics(fn -> evaluate(source, values, compiled) end)
 
     case Enum.find(diagnostics, &(&1.severity == :error)) do
       nil ->
-        reply
+        {reply, compiled}
 
       %{message: message, position: position} ->
         line = if is_tuple(position), do: elem(position, 0), else: position
-        failure(message, line)
+        {failure(message, line), compiled}
     end
   end
 
-  defp evaluate(source, values) do
-    {value, sliders} =
-      Floret.Slider.collect(values, fn -> Floret.Script.eval(source, file: "sketch.exs") end)
+  defp evaluate(source, values, compiled) do
+    {value, sliders} = Floret.Slider.collect(values, fn -> call(compiled, source) end)
 
     case value do
       %Floret.Export{picture: pic, name: name, mime: mime, data: data} ->
@@ -65,6 +92,9 @@ defmodule Floret.Evaluator do
         Enum.find_value(__STACKTRACE__, &sketch_line/1)
       )
   end
+
+  defp call({:ok, module}, _source), do: module.__run__()
+  defp call(:error, source), do: Script.eval(source, file: "sketch.exs")
 
   defp render(pic, sliders) do
     {reel, summary} = Floret.Asobi.compile_with_summary(pic)

@@ -5,6 +5,8 @@ defmodule FloretWeb.Playground.Session do
 
   A revision identifies a sketch across slider updates. Each evaluation and
   its renderer acknowledgement share a unique request ID within that revision.
+  A run compiles the source. A slider update reruns the compiled sketch
+  behind the visible preview with new values.
   """
 
   alias FloretWeb.Playground.Preview
@@ -22,7 +24,7 @@ defmodule FloretWeb.Playground.Session do
 
   # A new link supersedes any work still running when we left the page.
   def open(session, source) do
-    evaluate(session, source, session.request_id + 1, %{})
+    evaluate(session, source, session.request_id + 1, %{}, :run)
   end
 
   def adjust(%{preview: preview} = session, revision, values) do
@@ -31,7 +33,7 @@ defmodule FloretWeb.Playground.Session do
         {session, :none}
 
       is_nil(session.running) ->
-        evaluate(session, preview.source, revision, values)
+        evaluate(session, preview.source, revision, values, :rerun)
 
       session.running.revision == revision ->
         # During a drag only the most recent complete snapshot matters.
@@ -67,7 +69,7 @@ defmodule FloretWeb.Playground.Session do
   def render_failed(session, _, _), do: {session, :none}
 
   defp finish(%{pending: values, preview: preview} = session, _) when is_map(values) do
-    evaluate(session, preview.source, preview.revision, values)
+    evaluate(session, preview.source, preview.revision, values, :rerun)
   end
 
   defp finish(session, error) do
@@ -75,10 +77,10 @@ defmodule FloretWeb.Playground.Session do
     {%{session | status: status, error: error, running: nil, candidate: nil}, :none}
   end
 
-  defp evaluate(session, source, revision, values) do
+  defp evaluate(session, source, revision, values, mode) do
     id = session.request_id + 1
     run = %{source: source, revision: revision}
     session = %{session | request_id: id, running: run, status: :busy, error: nil, pending: nil, candidate: nil}
-    {session, {:evaluate, id, source, values}}
+    {session, {:evaluate, id, source, values, mode}}
   end
 end

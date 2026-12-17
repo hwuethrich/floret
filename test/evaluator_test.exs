@@ -119,6 +119,55 @@ defmodule Floret.EvaluatorTest do
     assert message =~ "sketch.exs:4"
   end
 
+  test "slider reruns call the compiled sketch without defining its modules again" do
+    Process.register(self(), :floret_evaluator_test)
+
+    source = """
+    import Floret
+
+    defmodule SketchCounter do
+      send(:floret_evaluator_test, :defined)
+      def radius(n), do: n * 2
+    end
+
+    n = slider(:n, 1..5)
+    send(:floret_evaluator_test, {:ran, n})
+    if n == 4, do: raise("too big")
+    circle(SketchCounter.radius(n))
+    """
+
+    assert {:ok, module} = Floret.Script.compile(source, file: "sketch.exs")
+    assert_received :defined
+    Floret.Script.discard(module)
+
+    Evaluator.submit(source, %{}, :run, :run)
+    assert_receive {:evaluated, :run, %{"reel" => %{"shapes" => [["circle", 2]]}}}, 1_000
+    assert_received :defined
+    assert_received {:ran, 1}
+
+    Evaluator.submit(source, %{"n" => 3}, :rerun, :rerun)
+    assert_receive {:evaluated, :rerun, %{"reel" => %{"shapes" => [["circle", 6]]}}}, 1_000
+    assert_received {:ran, 3}
+    refute_received :defined
+
+    Evaluator.submit(source, %{"n" => 4}, :failed, :rerun)
+    assert_receive {:evaluated, :failed, %{"ok" => false, "message" => message}}, 1_000
+    assert message =~ "sketch.exs:10"
+    assert message =~ "too big"
+    refute_received :defined
+  end
+
+  test "sketches that cannot become a function still run through eval" do
+    assert :error = Floret.Script.compile("import Floret
+binding()
+circle()")
+    assert :error = Floret.Script.compile("defmodule SketchOnly do
+end")
+    assert :error = Floret.Script.compile("x =")
+    assert %{"ok" => true} = evaluate("import Floret
+if binding() == [], do: circle(3)")
+  end
+
   test "preserves syntax, compilation and runtime locations and recovers" do
     pid = Process.whereis(Evaluator)
 
