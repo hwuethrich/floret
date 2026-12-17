@@ -55,6 +55,21 @@
   --text-heading: clamp(40px, 11.5vw, 58px);
   --text-section: clamp(44px, 5.4vw, 72px);
   --text-example: clamp(13px, 1.85cqi, 14px);
+  --animate-petal: petal 1.6s ease-in infinite;
+  --animate-turn: turn 12s linear infinite;
+  --animate-arrive: arrive 0.5s ease-out 0.15s both;
+
+  @keyframes petal {
+    from { opacity: 1; }
+    to { opacity: .45; }
+  }
+  @keyframes turn {
+    to { transform: rotate(1turn); }
+  }
+  @keyframes arrive {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+
   --background-image-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 42'%3E%3Cpath fill='none' stroke='%23b71b54' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M81 3C68 4 63 23 74 22C83 21 60 43 4 29M15 22L3 29L14 38'/%3E%3C/svg%3E");
 }
 

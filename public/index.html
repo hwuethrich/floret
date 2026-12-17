@@ -11,7 +11,32 @@
 <body class="mx-auto my-0 max-w-[1920px] px-(--margin) pb-(--margin) has-[[data-page=playground]_.expanded]:overflow-hidden">
   <div id="host" data-pop-id="floret" data-pop-main data-pop-view="FloretWeb.AppLive">
     <div data-pop-root>
-      <p id="startup" class="py-(--margin) leading-[1.6] text-muted" role="status">Starting Floret…</p>
+      <div id="splash" class="group flex min-h-[calc(100dvh-var(--margin))] flex-col items-center justify-center gap-3 text-center motion-safe:animate-arrive">
+        <svg class="size-18 stroke-none transition-[opacity,filter] duration-500 motion-safe:animate-turn group-data-failed:animate-none group-data-failed:opacity-50 group-data-failed:grayscale" viewBox="-98 -98 196 196" aria-hidden="true">
+          <defs>
+            <linearGradient id="splash-gradient" gradientUnits="userSpaceOnUse" x1="17.56" y1="-43.45" x2="-17.56" y2="43.45">
+              <stop offset="0" stop-color="#ff7f50"/>
+              <stop offset=".33" stop-color="#f35c65"/>
+              <stop offset=".67" stop-color="#e03b77"/>
+              <stop offset="1" stop-color="#c71585"/>
+            </linearGradient>
+            <path id="splash-petal" transform="translate(0 -48)" fill="url(#splash-gradient)" d="M0 36C-12.6 22.68-36 4.32-36-13.68-36-39.6-8.64-42.48 0-20.88 8.64-42.48 36-39.6 36-13.68 36 4.32 12.6 22.68 0 36Z"/>
+          </defs>
+          <g class="*:motion-safe:animate-petal *:group-data-failed:animate-none">
+            <use href="#splash-petal" class="[animation-delay:-1.6s]"/>
+            <use href="#splash-petal" transform="rotate(45)" class="[animation-delay:-1.4s]"/>
+            <use href="#splash-petal" transform="rotate(90)" class="[animation-delay:-1.2s]"/>
+            <use href="#splash-petal" transform="rotate(135)" class="[animation-delay:-1s]"/>
+            <use href="#splash-petal" transform="rotate(180)" class="[animation-delay:-.8s]"/>
+            <use href="#splash-petal" transform="rotate(225)" class="[animation-delay:-.6s]"/>
+            <use href="#splash-petal" transform="rotate(270)" class="[animation-delay:-.4s]"/>
+            <use href="#splash-petal" transform="rotate(315)" class="[animation-delay:-.2s]"/>
+          </g>
+          <circle r="25" fill="#ffd700"/>
+        </svg>
+        <p class="m-0 font-serif text-[30px] leading-none font-bold tracking-[-1.3px] text-forest">Floret</p>
+        <p id="startup" class="m-0 max-w-[46ch] text-[14px] leading-[1.6] text-balance text-muted" role="status">Starting Elixir in your browser…</p>
+      </div>
     </div>
   </div>
 

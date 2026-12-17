@@ -92,5 +92,7 @@ boot().then(() => {
     if (startup.isConnected) startup.textContent = "Still starting Floret. " + help;
   }, 15000);
 }).catch(error => {
+  // Stop the splash animation so the error reads as final.
+  document.querySelector("#splash")?.toggleAttribute("data-failed", true);
   startup.textContent = "Could not start Floret. " + error.message + " " + help;
 });
