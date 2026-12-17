@@ -19,9 +19,9 @@ async function checkEffects(page, examples) {
     const before = await frame();
     if (effect === "chromatic") {
       await canvas.press("ArrowRight");
-    } else if (effect === "glitch" || effect === "pixelated") {
-      await example.getByRole("slider").press("Home");
-    } else if (effect === "feedback") {
+    } else if (effect === "pixelated") {
+      await canvas.press("ArrowDown");
+    } else if (effect === "glitch" || effect === "feedback") {
       await example.getByRole("button", { name: "Play", exact: true }).click();
       await page.waitForFunction(([el, data]) => el.toDataURL() !== data, [await canvas.elementHandle(), before]);
       await example.getByRole("button", { name: "Pause" }).click();
@@ -257,11 +257,18 @@ test("ExDoc serves executable examples as a static reference under /doc/", { tim
     document.querySelector('[id="spin/2"] canvas').toDataURL() !== before, first);
   await spin.getByRole("button", { name: "Pause" }).click();
 
-  const input = example("slider/1");
-  await input.scrollIntoViewIfNeeded();
-  const start = await frame(input);
-  await input.getByRole("slider", { name: "twist" }).press("End");
-  assert.notEqual(await frame(input), start);
+  // A slider is a number. Small ranges get the playground's slider control
+  // with a precomputed still for each step.
+  assert.equal(await example("slider/1").locator(".floret-slider").count(), 0);
+  const petals = example("slider/3");
+  await petals.scrollIntoViewIfNeeded();
+  const control = petals.locator("label.floret-slider");
+  assert.equal(await control.locator(".floret-slider-name").textContent(), "Petals");
+  assert.equal(await control.locator("output.floret-slider-value").textContent(), "6");
+  const still = await petals.locator("img").getAttribute("src");
+  await petals.getByRole("slider", { name: "Petals" }).press("End");
+  assert.equal(await control.locator("output.floret-slider-value").textContent(), "16");
+  assert.notEqual(await petals.locator("img").getAttribute("src"), still);
 
   assert.equal(await example("mouse/1").count(), 2);
   for (const pointer of await example("mouse/1").all()) {

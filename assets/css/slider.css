@@ -1,0 +1,81 @@
+/*
+ * The one slider control for sketch sliders, shared by the playground
+ * (FloretWeb.CoreComponents.slider_control/1) and the documentation
+ * previews (assets/js/slider.js). Both render the same markup:
+ *
+ *   label.floret-slider > span.floret-slider-name + input.floret-slider-track + output.floret-slider-value
+ *
+ * The script keeps --fill in step with the thumb. A container can set
+ * --slider-gap and --slider-padding for denser rows. The rules stay outside
+ * cascade layers so the documentation theme cannot override them.
+ */
+.floret-slider {
+  --slider-ink: #b71b54;
+  --slider-ink-dark: #8d113d;
+  --slider-rest: #ffe4e6;
+  --slider-focus: #e3567c;
+  display: flex;
+  align-items: center;
+  gap: var(--slider-gap, 14px);
+  box-sizing: border-box;
+  width: min(100%, 350px);
+  margin: 0;
+  padding: 4px var(--slider-padding, 16px);
+  border-radius: 14px;
+  background: white;
+  color: #493d69;
+  font: 550 14px/1.35 system-ui, sans-serif;
+  align-self: center;
+  justify-self: center;
+}
+
+.floret-slider-name {
+  max-width: 38%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.floret-slider-track {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  border-radius: 5px;
+  background: linear-gradient(to right, var(--slider-ink) var(--fill, 0%), var(--slider-rest) var(--fill, 0%)) center / 100% 5px no-repeat;
+  cursor: pointer;
+  appearance: none;
+}
+
+.floret-slider-track:focus-visible {
+  outline: 3px solid var(--slider-focus);
+  outline-offset: 2px;
+}
+
+.floret-slider-track::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--slider-ink);
+  box-shadow: 0 1px 5px #8d113d44;
+  appearance: none;
+}
+
+.floret-slider-track::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--slider-ink);
+  box-shadow: 0 1px 5px #8d113d44;
+}
+
+.floret-slider-value {
+  min-width: 4.7ch;
+  color: var(--slider-ink-dark);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

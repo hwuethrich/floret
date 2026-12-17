@@ -1,8 +1,4 @@
-function syncSlider(input) {
-  const progress = (input.valueAsNumber - input.min) / (input.max - input.min);
-  input.style.setProperty("--fill", progress * 100 + "%");
-  input.nextElementSibling.value = input.value;
-}
+import { syncSlider } from "../slider.js";
 
 // Show the value immediately, then send at most one snapshot per browser frame.
 // The source stays in LiveView until the next explicit Run.

@@ -68,13 +68,16 @@ test("Learn keeps the draft open and serves five interactive ExDoc chapters", { 
       assert.equal(await page.locator("[data-stills]").count(), 1);
     }
     if (i === 1) assert.equal(await page.locator("[data-stills]").count(), 2);
+    if (slug === "interaction") assert.equal(await page.locator("[data-stills]").count(), 1);
     if (i) assert.equal(await page.locator('a[rel="prev"]').getAttribute("href"), chapters[i - 1][0] + ".html");
     await checkStills(page);
 
     if (slug === "interaction") {
-      const twist = page.getByRole("slider", { name: "twist" });
+      // The pinwheel's slider is a number of degrees with a still per step.
+      const twist = page.getByRole("slider", { name: "Twist" });
       await twist.press("End");
-      assert.equal(await twist.inputValue(), "1");
+      assert.equal(await twist.inputValue(), "90");
+      assert.equal(await twist.locator("xpath=following-sibling::output").textContent(), "90");
       const hearts = page.locator("figure").filter({ hasText: "toggle(" });
       await hearts.scrollIntoViewIfNeeded();
       const toggle = hearts.getByRole("button", { name: "S", exact: true });

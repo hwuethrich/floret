@@ -2,6 +2,7 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./slider.css";
 @plugin "../tailwind/tabler-icons.js";
 
 @source "../../public/index.html";
@@ -73,10 +74,6 @@
   --background-image-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 42'%3E%3Cpath fill='none' stroke='%23b71b54' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M81 3C68 4 63 23 74 22C83 21 60 43 4 29M15 22L3 29L14 38'/%3E%3C/svg%3E");
 }
 
-@theme inline {
-  --background-image-track: linear-gradient(to right, var(--color-berry) var(--fill), var(--color-blush) var(--fill));
-}
-
 @layer base {
   * { @apply box-border; }
   [hidden] { @apply hidden!; }
@@ -143,11 +140,6 @@
     & .text-hint { @apply text-white; }
     .preview:hover &, .preview:has(:focus-visible) & { @apply opacity-100; }
   }
-}
-
-@custom-variant thumb {
-  &::-webkit-slider-thumb { @slot; }
-  &::-moz-range-thumb { @slot; }
 }
 
 @utility display-heading {

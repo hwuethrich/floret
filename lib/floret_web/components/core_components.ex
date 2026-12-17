@@ -22,8 +22,6 @@ defmodule FloretWeb.CoreComponents do
   attr :on_change, :string, required: true
 
   def slider_controls(assigns) do
-    assigns = assign(assigns, :trio, length(assigns.sliders) == 3)
-
     ~H"""
     <div
       :if={@sliders != []}
@@ -31,7 +29,8 @@ defmodule FloretWeb.CoreComponents do
       class={[
         "mt-2 grid max-h-[34%] w-[min(92%,700px)] grid-cols-[repeat(auto-fit,minmax(min(235px,100%),1fr))] gap-x-3 gap-y-1.5 self-center overflow-y-auto",
         "can-hover:mb-3 can-hover:max-h-[min(30dvh,10rem)] can-hover:justify-self-center",
-        @trio && "xl:grid-cols-3 xl:gap-2"
+        length(@sliders) == 3 &&
+          "xl:grid-cols-3 xl:gap-2 xl:[--slider-gap:7px] xl:[--slider-padding:11px]"
       ]}
       role="group"
       aria-label="Sketch controls"
@@ -39,30 +38,25 @@ defmodule FloretWeb.CoreComponents do
       data-revision={@revision}
       data-on-change={@on_change}
     >
-      <.slider_control :for={slider <- @sliders} control={slider} trio={@trio} />
+      <.slider_control :for={slider <- @sliders} control={slider} />
     </div>
     """
   end
 
+  @doc """
+  Renders a sketch slider. The documentation previews build the same markup
+  in `assets/js/slider.js`, and `assets/css/slider.css` styles both.
+  """
   attr :control, :map, required: true
-  attr :trio, :boolean, required: true
 
-  defp slider_control(assigns) do
-    assigns = assign(assigns, :label, assigns.control.name |> String.replace("_", " ") |> String.capitalize())
+  def slider_control(assigns) do
+    assigns = assign(assigns, :label, slider_label(assigns.control.name))
 
     ~H"""
-    <label class={[
-      "slider-control flex items-center gap-3.5 self-center bg-white font-[system-ui,sans-serif] text-[14px] leading-[1.35] font-[550] text-[#493d69]",
-      "w-[min(100%,350px)] justify-self-center rounded-card px-4 py-1",
-      @trio && "xl:gap-1.75 xl:px-2.75"
-    ]}>
-      <span class="max-w-[38%] truncate" title={@control.name}>{@label}</span>
+    <label class="floret-slider">
+      <span class="floret-slider-name" title={@control.name}>{@label}</span>
       <input
-        class={[
-          "m-0 h-9 min-w-0 flex-1 cursor-pointer appearance-none rounded-[5px] bg-transparent bg-track bg-size-[100%_5px] bg-center bg-no-repeat",
-          "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
-          "thumb:box-border thumb:size-4.5 thumb:appearance-none thumb:rounded-full thumb:border-2 thumb:border-white thumb:bg-berry thumb:shadow-[0_1px_5px_#8d113d44]"
-        ]}
+        class="floret-slider-track"
         type="range"
         name={@control.name}
         aria-label={@label}
@@ -70,10 +64,28 @@ defmodule FloretWeb.CoreComponents do
         max={@control.max}
         step={@control.step}
         value={@control.value}
+        style={"--fill: #{fill(@control)}%"}
       />
-      <output class="min-w-[4.7ch] text-right text-berry-dark tabular-nums">{@control.value}</output>
+      <output class="floret-slider-value">{format_slider_value(@control.value, @control.step)}</output>
     </label>
     """
+  end
+
+  defp slider_label(name), do: name |> String.replace("_", " ") |> String.capitalize()
+
+  defp fill(%{min: low, max: high, value: value}), do: (value - low) / (high - low) * 100
+
+  @doc "Formats a slider value in its own units, with as many decimals as its step."
+  def format_slider_value(value, step) when is_integer(step), do: to_string(round(value))
+
+  def format_slider_value(value, step) do
+    decimals =
+      case String.split(Float.to_string(step), ".") do
+        [_, digits] -> if String.contains?(digits, "e"), do: 2, else: String.length(digits)
+        _ -> 2
+      end
+
+    :erlang.float_to_binary(value * 1.0, decimals: decimals)
   end
 
   attr :picture, :any, required: true

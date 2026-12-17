@@ -6,25 +6,10 @@ import "../vendor/asobi/player.js";
 import { bindKeys } from "./player/keyboard.js";
 import { listen } from "./player/microphone.js";
 import { bindPointer, playback, preparePreview } from "./player/preview.js";
+import { createSlider } from "./slider.js";
 
 // ExDoc swaps #main on chapter and API navigation without reloading the page.
 const cleanup = [];
-
-function slider(spec, change) {
-  const label = document.createElement("label");
-  const range = document.createElement("input");
-  const { name, min, max, step } = spec;
-  Object.assign(range, { type: "range", name, min, max, step, value: spec.default });
-  range.setAttribute("aria-label", name);
-  const value = document.createElement("span");
-  value.textContent = range.value;
-  range.oninput = () => {
-    value.textContent = range.value;
-    change(range.valueAsNumber);
-  };
-  label.append(name, range, value);
-  return label;
-}
 
 function keyboard(element, canvas, reacts, redraw) {
   const controls = document.createElement("div");
@@ -143,7 +128,9 @@ function mount(element) {
   const image = element.querySelector("img");
   if (element.dataset.stills) {
     const { spec, images } = JSON.parse(element.dataset.stills);
-    element.append(slider(spec, n => { image.src = images[Math.round((n - spec.min) / spec.step)]; }));
+    element.append(createSlider(spec, spec.default, n => {
+      image.src = images[Math.round((n - spec.min) / spec.step)];
+    }));
     return;
   }
   const reel = JSON.parse(element.dataset.reel);
