@@ -69,27 +69,36 @@ defmodule FloretWeb.HomeLive do
       <div class="relative row-start-2 self-center max-tablet:w-[min(82%,330px,36svh)] tablet:col-start-2 tablet:row-span-2 tablet:row-start-1">
         <svg
           viewBox="0 0 500 480"
-          class="pointer-events-none absolute -inset-x-[3%] -inset-y-[2%] h-[104%] w-[106%] fill-[#ffbb1d] stroke-none [&_path:nth-child(even)]:fill-[#ff8254]"
+          class="pointer-events-none absolute -inset-x-[3%] -inset-y-[2%] h-[104%] w-[106%] fill-none overflow-visible"
           aria-hidden="true"
         >
+          <defs>
+            <path id="hero-leaf" d="M0 22C-17 14-15-10 3-26 12-10 15 12 0 22Z" />
+          </defs>
+          <g class="stroke-none">
+            <use
+              href="#hero-leaf"
+              class="fill-[#44875b]"
+              transform="translate(50 104) rotate(-40) scale(1.25)"
+            />
+            <use
+              href="#hero-leaf"
+              class="fill-[#9bcb86]"
+              transform="translate(26 50) rotate(-15) scale(.7)"
+            />
+            <use
+              href="#hero-leaf"
+              class="fill-[#44875b]"
+              transform="translate(440 392) rotate(140) scale(1.1)"
+            />
+            <use
+              href="#hero-leaf"
+              class="fill-[#9bcb86]"
+              transform="translate(470 344) rotate(165) scale(.7)"
+            />
+          </g>
           <path
-            transform="translate(4 11) scale(.74)"
-            d="M21 126Q52 124 58 75Q60 122 91 128Q58 130 52 172Q50 130 21 126Z"
-          />
-          <path
-            transform="translate(1 5) scale(.67)"
-            d="M6 67Q24 66 28 42Q28 66 45 69Q26 71 23 91Q23 71 6 67Z"
-          />
-          <path
-            transform="translate(128 97) scale(.72)"
-            d="M406 413Q432 411 439 374Q438 413 465 416Q437 419 433 454Q433 419 406 413Z"
-          />
-          <path
-            transform="translate(135 83) scale(.72)"
-            d="M455 366Q470 365 474 342Q474 363 490 366Q472 369 469 391Q468 369 455 366Z"
-          />
-          <path
-            class="fill-none stroke-[#44875b] stroke-[3.5]"
+            class="stroke-[#44875b] stroke-[3.5]"
             d="M380 21q41 19 67 54m-38-51q18 9 31 24M94 436q-30-15-49-47m28 51q-18-10-25-24"
           />
         </svg>
