@@ -1,0 +1,27 @@
+# Keeps a release pull request open with Floret's next version (from the
+# conventional commits on main; in mix.exs and .release-please-manifest.json)
+# and its CHANGELOG.md. Merging it tags vX.Y.Z and publishes the release, and
+# deploy.yml publishes that tag to GitHub Pages.
+#
+# The token is a fine-grained personal access token (secret
+# RELEASE_PLEASE_TOKEN; Contents and Pull requests read and write on this
+# repository only), so the release pull request runs ci.yaml and the release
+# starts deploy.yml. With the default GITHUB_TOKEN, neither would run. Actions
+# are pinned by commit SHA, the tag in a comment.
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
