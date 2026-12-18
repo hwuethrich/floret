@@ -110,6 +110,10 @@ Open the sketch and add `%Jelly{color: :lime, period: 5}` to the list.
 Which jellyfish swims the fastest? Try changing the number of arms
 inside `draw/1` and watch all four change at once.
 
+Once `Jelly` implements the protocol, a single jellyfish works anywhere a
+picture does. Try replacing the list with
+`%Jelly{color: :hotpink} |> rotate(20) |> glowing(2)`.
+
 ## Where to go next
 
 Use `Enum.map/2` when you want to choose a different picture for the

@@ -67,6 +67,18 @@ defmodule Floret.CompositionTest do
     assert_raise Protocol.UndefinedError, fn -> draw({1, 2}) end
   end
 
+  test "a struct with its own drawing works anywhere a picture does, but plain data needs draw" do
+    sample = %Sample{height: 7}
+    assert move(sample, 3, 0) == move(rect(2, 7), 3, 0)
+    assert colored([sample, circle(1)], :red) == colored(group([rect(2, 7), circle(1)]), :red)
+    assert repeat(sample, 2) == [rect(2, 7), rect(2, 7)]
+    assert reel(spin(sample, every: 2)) == reel(spin(rect(2, 7), every: 2))
+
+    assert_raise ArgumentError, ~r/Use draw\(value\)/, fn -> move(5, 1, 1) end
+    assert_raise ArgumentError, ~r/Use draw\(value\)/, fn -> colored(:red, :blue) end
+    assert_raise ArgumentError, ~r/Implement Floret.Drawable for URI/, fn -> move(URI.parse("x"), 1, 1) end
+  end
+
   test "nested lists compose rows and map keys are ordered" do
     assert draw([[1, 2], [4, 2]]) == in_row([draw([1, 2]), draw([4, 2])], gap: 4)
 
