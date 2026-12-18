@@ -42,7 +42,14 @@ export const CodeExample = {
 
 export const MotionPreview = {
   mounted() {
-    this.player = playback(this.el, this.el.querySelector("button"), preparePreview(this.el).draw);
+    const reel = JSON.parse(this.el.dataset.reel);
+    // A sketch narrower or wider than the card is letterboxed. Fill the rest
+    // with its background so the card keeps its rounded corners.
+    if (Array.isArray(reel.background)) {
+      const [r, g, b, a] = reel.background;
+      this.el.querySelector("canvas").style.backgroundColor = `rgb(${r} ${g} ${b} / ${a})`;
+    }
+    this.player = playback(this.el, this.el.querySelector("button"), preparePreview(this.el, reel).draw);
   },
 
   destroyed() { this.player.destroy(); }
