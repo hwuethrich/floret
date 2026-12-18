@@ -14,7 +14,7 @@ defmodule FloretWeb.Playground.DocumentTest do
     groups = Examples.groups()
     examples = for section <- groups, entry <- section.examples, do: entry
     ids = Enum.map(examples, & &1.id)
-    assert Enum.map(groups, &length(&1.examples)) == [8, 11, 10, 12]
+    assert Enum.map(groups, &length(&1.examples)) == [8, 11, 9, 12]
     assert Enum.uniq(ids) == ids
     assert Document.initial().source == hd(examples).source
 

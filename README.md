@@ -32,7 +32,7 @@ petal(32, 14)
 
 `repeat(8)` returns a list of eight petals. `in_fan()` arranges them around a common center, and `spin(every: 8)` turns the flower once every eight seconds. Change the period to `every: 2` to speed it up, or append `|> save("flower.html")` to download the animation.
 
-## Explore the 41 sketches
+## Explore the 40 sketches
 
 In the playground, open the filename dropdown above the editor, pick a sketch and press **Run**. Choose **Restore my sketch** to return to your edits.
 

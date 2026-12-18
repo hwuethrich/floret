@@ -38,7 +38,6 @@ defmodule FloretWeb.Playground.Examples do
        pocket_drums: "Pocket drums",
        sing_to_me: "Sing to me",
        glass_harp: "Glass harp",
-       step_sequencer: "Step sequencer",
        falling_sand: "Falling sand"
      ]},
     {:advanced, "Going further",

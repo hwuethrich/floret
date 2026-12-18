@@ -143,7 +143,7 @@ The build task calls [`FloretWeb.Playground.FunctionIndex`](../lib/floret_web/pl
 2. Register its filename stem and display title in [`FloretWeb.Playground.Examples`](../lib/floret_web/playground/examples.ex). Keep IDs unique across sections. The first entry is the startup sketch and runs automatically, so keep it small and self-contained.
 3. Run `mix format` and the checks below. Include attribution for any adapted artwork.
 
-Mix tracks each example as an external resource and embeds its source as text. For the homepage, `Gallery` evaluates the garden and the twelve featured sketches at compile time. Each featured sketch returns a widescreen scene (16∶9). The homepage plays the animation without a soundtrack. The example ZIP includes all 41 sketches, the three homepage demos and the asobi license. The motion hook schedules frames only for previews visible on screen. The example selector and gallery work offline after startup. [`config/config.exs`](../config/config.exs) excludes the original files from the runtime package to avoid a second copy.
+Mix tracks each example as an external resource and embeds its source as text. For the homepage, `Gallery` evaluates the garden and the twelve featured sketches at compile time. Each featured sketch returns a widescreen scene (16∶9). The homepage plays the animation without a soundtrack. The example ZIP includes all 40 sketches, the three homepage demos and the asobi license. The motion hook schedules frames only for previews visible on screen. The example selector and gallery work offline after startup. [`config/config.exs`](../config/config.exs) excludes the original files from the runtime package to avoid a second copy.
 
 ## Build and test
 
