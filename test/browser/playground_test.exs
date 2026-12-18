@@ -102,10 +102,11 @@ defmodule FloretWeb.Browser.PlaygroundTest do
     bundles =
       for {_method, path} <- collected(requests),
           path = String.replace_prefix(path, url, ""),
-          not String.starts_with?(path, "out/") and path =~ ~r/\.(css|js)$/,
+          not String.starts_with?(path, "out/") and path =~ ~r/\.(css|js)(\?|$)/,
           do: path
 
-    assert Enum.sort(bundles) == ["assets/app.css", "assets/app.js"]
+    version = Mix.Project.config()[:version]
+    assert Enum.sort(bundles) == ["assets/app.css?v=#{version}", "assets/app.js?v=#{version}"]
     clear(requests)
 
     # The player must animate without asking the local VM for every frame.
