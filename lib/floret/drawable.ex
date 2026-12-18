@@ -33,6 +33,11 @@ defprotocol Floret.Drawable do
   |> draw()
   ```
 
+  Once implemented, the struct works anywhere a picture does, so
+  `%Sun{} |> move(right: 20) |> spin(every: 4)` needs no `draw/1`.
+  Numbers, text, atoms and maps still need an explicit `draw/1`, so a
+  value in the wrong argument raises an error instead of drawing.
+
   In a Mix project, put the struct and its implementation in a source
   file and import `Floret` inside the implementation. The playground
   also accepts a struct literal immediately after the module definition.

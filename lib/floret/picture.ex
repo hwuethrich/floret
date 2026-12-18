@@ -97,12 +97,27 @@ defmodule Floret.Picture do
   def coerce(sim) when is_struct(sim, Floret.Simulation), do: Floret.Simulation.bake(sim)
 
   def coerce(items) do
-    if Enumerable.impl_for(items) do
-      items |> Floret.Layout.collect() |> Enum.map(&coerce/1) |> group()
-    else
-      raise ArgumentError, "Expected a Floret drawing. Use draw(value) to draw data."
+    cond do
+      # A struct with its own Floret.Drawable implementation draws itself.
+      # Plain data such as numbers and text still needs an explicit draw/1.
+      own_drawing?(items) ->
+        items |> Floret.Drawable.draw() |> coerce()
+
+      Enumerable.impl_for(items) ->
+        items |> Floret.Layout.collect() |> Enum.map(&coerce/1) |> group()
+
+      is_struct(items) ->
+        raise ArgumentError,
+              "Expected a Floret drawing. Implement Floret.Drawable for #{inspect(items.__struct__)} to draw it."
+
+      true ->
+        raise ArgumentError, "Expected a Floret drawing. Use draw(value) to draw data."
     end
   end
+
+  defp own_drawing?(value) when is_struct(value), do: Floret.Drawable.impl_for(value) not in [nil, Floret.Drawable.Any]
+
+  defp own_drawing?(_value), do: false
 
   @doc false
   def move(pic, opts) do
