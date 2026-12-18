@@ -13,7 +13,7 @@ defmodule Floret.Asobi do
   @max_frames 7_200
   @default_style %{fill: :auto, stroke: nil, ink: {255, 255, 255, 1}, width: 1, locked: false}
 
-  @spec to_reel(Picture.t() | [Picture.t()] | Scene.t()) :: map()
+  @spec to_reel(Picture.t() | [Picture.t()] | Scene.t() | Floret.Simulation.t()) :: map()
   def to_reel(value), do: value |> compile_with_summary() |> elem(0)
 
   @doc false
@@ -26,6 +26,9 @@ defmodule Floret.Asobi do
       do: compile(scene, false),
       else: result
   end
+
+  def compile_with_summary(%Floret.Simulation{} = sim),
+    do: sim |> Floret.Simulation.bake_scene() |> compile_with_summary()
 
   def compile_with_summary(value), do: value |> Scene.new([]) |> compile_with_summary()
 

@@ -8,6 +8,12 @@ defmodule Floret.Scene do
   defstruct [:picture, :view, :background, :grain, :song, screen: %{}]
   @type t :: %__MODULE__{picture: Picture.t(), view: Geometry.box()}
 
+  # A simulation applies the settings to every frame it draws.
+  def new(%Floret.Simulation{} = sim, opts) do
+    _ = new(Picture.empty(), opts)
+    %{sim | show: opts}
+  end
+
   def new(value, opts) do
     pic = Picture.coerce(value)
 
@@ -45,6 +51,9 @@ defmodule Floret.Scene do
       screen: screen
     }
   end
+
+  # Every frame of a simulation carries the song.
+  def play(%Floret.Simulation{} = sim, src, opts), do: %{sim | song: play(Picture.empty(), src, opts).song}
 
   def play(value, src, opts) do
     scene = if is_struct(value, __MODULE__), do: value, else: new(value, [])

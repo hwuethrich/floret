@@ -26,6 +26,8 @@ defmodule FloretWeb.Playground.Examples do
        whos_there: "Who’s there?",
        kaleidoscope: "Kaleidoscope",
        lights_out: "Lights out",
+       pebbles: "Pebbles",
+       paper_boat: "Paper boat",
        pocket_drums: "Pocket drums",
        sing_to_me: "Sing to me",
        glass_harp: "Glass harp"
@@ -35,9 +37,11 @@ defmodule FloretWeb.Playground.Examples do
        orrery: "Orrery",
        fireworks: "Fireworks",
        cellular_automata: "Cellular automata",
+       game_of_life: "Game of Life",
        off_air: "Off air",
        disco_garden: "Disco garden",
        afterglow: "Afterglow",
+       suminagashi: "Suminagashi",
        event_horizon: "Event horizon",
        lit_cube: "Lit cube"
      ]}

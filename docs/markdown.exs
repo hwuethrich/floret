@@ -57,6 +57,8 @@ defmodule Floret.Docs.Markdown do
 
   defp scene(%Floret.Export{picture: picture}), do: scene(picture)
   defp scene(%Floret.Scene{} = scene), do: scene
+  # The docs play the pre-rendered frames. The playground link runs it live.
+  defp scene(%Floret.Simulation{} = sim), do: Floret.Simulation.bake_scene(sim)
   defp scene(picture), do: Floret.show(picture)
 
   defp preview(scene, source, controls, evaluate) do

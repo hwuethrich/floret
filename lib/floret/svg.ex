@@ -9,7 +9,7 @@ defmodule Floret.SVG do
 
   def render(pic, opts) do
     opts = Keyword.validate!(opts, at: 0)
-    scene = if is_struct(pic, Scene), do: pic, else: Scene.new(pic, [])
+    scene = if is_struct(pic, Scene) or is_struct(pic, Floret.Simulation), do: pic, else: Scene.new(pic, [])
     reel = scene |> Frame.at(opts[:at]) |> Asobi.to_reel()
     [x, y, w, h] = reel["view"]
 

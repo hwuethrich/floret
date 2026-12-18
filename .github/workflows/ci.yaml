@@ -45,7 +45,7 @@ jobs:
 
       - run: mix deps.get --check-locked
 
-      # hex.audit, unused dependencies, formatting, warnings as errors
+      # hex.audit, unused dependencies, formatting, warnings as errors, Dialyzer
       - run: mix lint
 
       - run: mix test --warnings-as-errors

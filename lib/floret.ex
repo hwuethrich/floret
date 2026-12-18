@@ -67,6 +67,83 @@ defmodule Floret do
   alias Floret.Slider
   alias Floret.Style
 
+  @typedoc "An immutable drawing. See `Floret.Picture`."
+  @type picture :: Picture.t()
+
+  @typedoc """
+  A value that `draw/1` turns into a picture: a picture, a number, text,
+  an atom, a map, an enumerable of drawables or a struct that implements
+  `Floret.Drawable`.
+  """
+  @type drawable :: Floret.Drawable.t()
+
+  @typedoc "A position `{x, y}` in drawing units. Positive y points down."
+  @type point :: {number(), number()}
+
+  @typedoc """
+  A color: a CSS name such as `:coral` or `"coral"`, a hex string such as
+  `"#ff7f50"`, `:transparent`, or a tuple from `rgb/4` or `hsl/3`.
+  """
+  @type color :: atom() | String.t() | {0..255, 0..255, 0..255} | rgba()
+
+  @typedoc "Red, green and blue from 0 to 255 and alpha from 0 to 1."
+  @type rgba :: {0..255, 0..255, 0..255, number()}
+
+  @typedoc "A live input for `by/2`, from the pointer, a key or a sound."
+  @type input :: Input.t()
+
+  @typedoc "Sound to follow: the microphone or the track from `play/3`."
+  @type source :: :mic | :music
+
+  @typedoc "What part of a sound an input follows."
+  @type feature :: :volume | :low | :mid | :high | :pitch
+
+  @typedoc "A synthesized sound for `sounding/2`, or a MIDI note from 0 to 127."
+  @type sound :: :pop | :kick | :snare | :hat | :clap | :bell | 0..127
+
+  @typedoc "A picture with display settings from `show/2` or a track from `play/3`."
+  @opaque scene :: Scene.t()
+
+  @typedoc "A state that steps from frame to frame. See `simulate/4`."
+  @opaque simulation :: Floret.Simulation.t()
+
+  @typedoc "A prepared file from `save/2`. Write `data` to a file called `name`."
+  @type export :: %Floret.Export{
+          picture: drawable() | scene() | simulation(),
+          name: String.t(),
+          data: binary(),
+          mime: String.t()
+        }
+
+  @typedoc """
+  What a simulation's step receives each frame. See `simulate/4` for
+  the meaning of each field.
+  """
+  @type frame_input :: %{
+          t: float(),
+          dt: float(),
+          frame: non_neg_integer(),
+          pointer: point() | nil,
+          down: boolean(),
+          clicks: [point()],
+          keys: MapSet.t(String.t()),
+          pressed: [String.t()],
+          music: %{
+            volume: number(),
+            low: number(),
+            mid: number(),
+            high: number(),
+            pitch: number(),
+            beat: boolean()
+          }
+        }
+
+  @typedoc "Returns the next state, or `{:halt, state}` to stop."
+  @type step(state) :: (state, frame_input() -> state | {:halt, state})
+
+  @typedoc "Draws one state."
+  @type view(state) :: (state -> drawable())
+
   @doc group: "Drawing values"
   @doc """
   Draw numbers as discs, text as labels and enumerables as rows. Try `draw([1, 2, 3])`.
@@ -102,7 +179,7 @@ defmodule Floret do
   |> show(margin: 5)
   ```
   """
-  @spec draw(term()) :: Picture.t()
+  @spec draw(drawable()) :: picture()
   defdelegate draw(value), to: Floret.Drawable
 
   @doc group: "Shapes"
@@ -123,6 +200,7 @@ defmodule Floret do
   |> in_row(gap: 5)
   ```
   """
+  @spec nothing() :: picture()
   defdelegate nothing(), to: Picture, as: :empty
 
   @doc group: "Shapes"
@@ -138,6 +216,7 @@ defmodule Floret do
   |> colored(:turquoise)
   ```
   """
+  @spec space(number(), number() | nil) :: picture()
   defdelegate space(width \\ 10, height \\ nil), to: Shapes
 
   @doc group: "Shapes"
@@ -150,6 +229,7 @@ defmodule Floret do
   |> colored(:coral)
   ```
   """
+  @spec circle(number()) :: picture()
   defdelegate circle(radius \\ 10), to: Shapes
 
   @doc group: "Shapes"
@@ -163,6 +243,7 @@ defmodule Floret do
   |> colored([:orchid, :gold])
   ```
   """
+  @spec ellipse(number(), number()) :: picture()
   defdelegate ellipse(rx \\ 15, ry \\ 10), to: Shapes
 
   @doc group: "Shapes"
@@ -177,6 +258,7 @@ defmodule Floret do
   |> colored(:turquoise)
   ```
   """
+  @spec rect(number(), number()) :: picture()
   defdelegate rect(width \\ 30, height \\ 20), to: Shapes
 
   @doc group: "Shapes"
@@ -191,6 +273,7 @@ defmodule Floret do
   group([outer, inner])
   ```
   """
+  @spec square(number()) :: picture()
   def square(size \\ 20), do: rect(size, size)
 
   @doc group: "Shapes"
@@ -206,6 +289,7 @@ defmodule Floret do
   |> colored([:gold, :coral, :orchid])
   ```
   """
+  @spec triangle(number()) :: picture()
   defdelegate triangle(side \\ 20), to: Shapes
 
   @doc group: "Shapes"
@@ -222,6 +306,7 @@ defmodule Floret do
   |> colored(:turquoise)
   ```
   """
+  @spec polygon(pos_integer(), number()) :: picture()
   defdelegate polygon(sides \\ 6, radius \\ 10), to: Shapes
 
   @doc group: "Shapes"
@@ -239,6 +324,7 @@ defmodule Floret do
   |> colored(:gold)
   ```
   """
+  @spec star(pos_integer(), number(), keyword()) :: picture()
   defdelegate star(points \\ 5, radius \\ 10, opts \\ []), to: Shapes
 
   @doc group: "Shapes"
@@ -251,6 +337,7 @@ defmodule Floret do
   |> colored(from: :peachpuff, to: :deeppink)
   ```
   """
+  @spec heart(number()) :: picture()
   defdelegate heart(size \\ 20), to: Shapes
 
   @doc group: "Shapes"
@@ -266,6 +353,7 @@ defmodule Floret do
   )
   ```
   """
+  @spec droplet(number()) :: picture()
   defdelegate droplet(height \\ 20), to: Shapes
 
   @doc group: "Shapes"
@@ -280,6 +368,7 @@ defmodule Floret do
   |> colored(:orchid)
   ```
   """
+  @spec petal(number(), number()) :: picture()
   defdelegate petal(length \\ 20, width \\ 10), to: Shapes
 
   @doc group: "Shapes"
@@ -295,6 +384,7 @@ defmodule Floret do
   |> colored([:cyan, :orchid, :coral])
   ```
   """
+  @spec ring(number(), number()) :: picture()
   defdelegate ring(radius \\ 20, thickness \\ 4), to: Shapes
 
   @doc group: "Shapes"
@@ -310,6 +400,7 @@ defmodule Floret do
   |> stroke(:white, width: 2)
   ```
   """
+  @spec line(number()) :: picture()
   defdelegate line(length \\ 20), to: Shapes
 
   @doc group: "Shapes"
@@ -326,6 +417,7 @@ defmodule Floret do
   |> show(margin: 4)
   ```
   """
+  @spec wave(number(), number(), number()) :: picture()
   defdelegate wave(length \\ 100, height \\ 10, waves \\ 3), to: Shapes
 
   @doc group: "Shapes"
@@ -358,6 +450,7 @@ defmodule Floret do
   |> show(margin: 6)
   ```
   """
+  @spec text(String.Chars.t(), keyword()) :: picture()
   defdelegate text(value, opts \\ []), to: Shapes
 
   @doc group: "Shapes"
@@ -405,6 +498,7 @@ defmodule Floret do
   |> show(margin: 6)
   ```
   """
+  @spec path([point()], keyword()) :: picture()
   defdelegate path(points, opts \\ []), to: Shapes
 
   @doc group: "Shapes"
@@ -417,6 +511,7 @@ defmodule Floret do
   |> stroke(:coral, width: 5)
   ```
   """
+  @spec arc(number() | keyword(), keyword()) :: picture()
   def arc(radius \\ 20, opts \\ [])
   def arc(opts, []) when is_list(opts), do: Shapes.arc(20, opts)
   def arc(radius, opts), do: Shapes.arc(radius, opts)
@@ -438,6 +533,7 @@ defmodule Floret do
   group([disc, badge])
   ```
   """
+  @spec group(drawable()) :: picture()
   defdelegate group(items), to: Picture, as: :coerce
 
   @doc group: "Composition and layout"
@@ -455,6 +551,7 @@ defmodule Floret do
   |> colored([:coral, :hotpink])
   ```
   """
+  @spec repeat(drawable(), non_neg_integer()) :: [picture()]
   defdelegate repeat(pic, count \\ 2), to: Layout
 
   @doc group: "Composition and layout"
@@ -469,6 +566,7 @@ defmodule Floret do
   |> colored(:gold)
   ```
   """
+  @spec in_row(drawable(), keyword()) :: picture()
   def in_row(items, opts \\ []), do: Layout.line(items, :row, opts)
 
   @doc group: "Composition and layout"
@@ -483,6 +581,7 @@ defmodule Floret do
   |> colored(:coral)
   ```
   """
+  @spec in_column(drawable(), keyword()) :: picture()
   def in_column(items, opts \\ []), do: Layout.line(items, :column, opts)
 
   @doc group: "Composition and layout"
@@ -500,6 +599,7 @@ defmodule Floret do
   |> colored([:gold, :turquoise])
   ```
   """
+  @spec in_grid(drawable(), keyword()) :: picture()
   defdelegate in_grid(items, opts \\ []), to: Layout
 
   @doc group: "Composition and layout"
@@ -517,6 +617,7 @@ defmodule Floret do
   |> colored([:cyan, :slateblue])
   ```
   """
+  @spec in_ring(drawable(), keyword()) :: picture()
   defdelegate in_ring(items, opts \\ []), to: Layout
 
   @doc group: "Composition and layout"
@@ -536,6 +637,7 @@ defmodule Floret do
   |> colored(:gold)
   ```
   """
+  @spec in_fan(drawable(), keyword()) :: picture()
   defdelegate in_fan(items, opts \\ []), to: Layout
 
   @doc group: "Composition and layout"
@@ -552,6 +654,7 @@ defmodule Floret do
   |> colored([:gold, :coral, :salmon])
   ```
   """
+  @spec in_spiral(drawable(), keyword()) :: picture()
   defdelegate in_spiral(items, opts \\ []), to: Layout
 
   @doc group: "Composition and layout"
@@ -571,6 +674,7 @@ defmodule Floret do
   |> show(size: {110, 70})
   ```
   """
+  @spec scattered(drawable(), keyword()) :: picture()
   defdelegate scattered(items, opts \\ []), to: Layout
 
   @doc group: "Geometry"
@@ -587,7 +691,7 @@ defmodule Floret do
   # {-5.0, -10.0, 30, 20}
   ```
   """
-  @spec bounds(Enumerable.t()) :: Picture.box()
+  @spec bounds(drawable()) :: Picture.box()
   def bounds(pic), do: Picture.coerce(pic).box
 
   @doc group: "Geometry"
@@ -598,6 +702,7 @@ defmodule Floret do
   width(circle(8)) # 16
   ```
   """
+  @spec width(drawable()) :: number()
   def width(pic), do: Geometry.width(bounds(pic))
 
   @doc group: "Geometry"
@@ -608,6 +713,7 @@ defmodule Floret do
   height(rect(20, 8)) # 8
   ```
   """
+  @spec height(drawable()) :: number()
   def height(pic), do: Geometry.height(bounds(pic))
 
   @doc group: "Geometry"
@@ -624,6 +730,7 @@ defmodule Floret do
   |> colored([:white, :coral])
   ```
   """
+  @spec move(drawable(), keyword()) :: picture()
   defdelegate move(pic, offsets), to: Picture
 
   @doc group: "Geometry"
@@ -638,6 +745,7 @@ defmodule Floret do
   |> colored([:gold, :turquoise])
   ```
   """
+  @spec move(drawable(), number(), number()) :: picture()
   defdelegate move(pic, dx, dy), to: Picture
 
   @doc group: "Geometry"
@@ -657,6 +765,7 @@ defmodule Floret do
   |> colored([:gold, :coral, :turquoise])
   ```
   """
+  @spec rotate(drawable(), number(), keyword()) :: picture()
   defdelegate rotate(pic, degrees \\ 45, opts \\ []), to: Picture
 
   @doc group: "Geometry"
@@ -675,6 +784,7 @@ defmodule Floret do
   |> colored(:orchid)
   ```
   """
+  @spec scale(drawable(), number() | keyword(), keyword()) :: picture()
   defdelegate scale(pic, factor \\ 2, opts \\ []), to: Picture
 
   @doc group: "Geometry"
@@ -690,6 +800,7 @@ defmodule Floret do
   |> colored(:mediumseagreen)
   ```
   """
+  @spec mirror(drawable()) :: picture()
   def mirror(pic), do: scale(pic, width: -1)
 
   @doc group: "Geometry"
@@ -705,6 +816,7 @@ defmodule Floret do
   |> colored([:coral, :gold])
   ```
   """
+  @spec flip(drawable()) :: picture()
   def flip(pic), do: scale(pic, height: -1)
 
   @doc group: "Color and effects"
@@ -720,6 +832,7 @@ defmodule Floret do
   |> colored(rgb(255, 68, 98, 0.55))
   ```
   """
+  @spec rgb(0..255, 0..255, 0..255, number()) :: rgba()
   defdelegate rgb(r, g, b, alpha \\ 1), to: Color
 
   @doc group: "Color and effects"
@@ -737,6 +850,7 @@ defmodule Floret do
   |> in_ring(radius: 23)
   ```
   """
+  @spec hsl(number(), number(), number()) :: rgba()
   defdelegate hsl(hue, saturation \\ 70, lightness \\ 50), to: Color
 
   @doc group: "Color and effects"
@@ -784,6 +898,7 @@ defmodule Floret do
   )
   ```
   """
+  @spec colored(drawable(), color() | [color()], keyword()) :: picture()
   defdelegate colored(pic, colors, opts \\ []), to: Style
 
   @doc group: "Color and effects"
@@ -797,6 +912,7 @@ defmodule Floret do
   |> outlined(:turquoise, width: 2)
   ```
   """
+  @spec outlined(drawable(), color() | :auto, keyword()) :: picture()
   defdelegate outlined(pic, color \\ :auto, opts \\ []), to: Style
 
   @doc group: "Color and effects"
@@ -810,6 +926,7 @@ defmodule Floret do
   |> stroke(:gold, width: 2)
   ```
   """
+  @spec stroke(drawable(), color() | :auto, keyword()) :: picture()
   defdelegate stroke(pic, color \\ :auto, opts \\ []), to: Style
 
   @doc group: "Color and effects"
@@ -827,6 +944,7 @@ defmodule Floret do
   |> colored(:orchid)
   ```
   """
+  @spec opacity(drawable(), number()) :: picture()
   defdelegate opacity(pic, alpha \\ 0.5), to: Style
 
   @doc group: "Color and effects"
@@ -842,6 +960,7 @@ defmodule Floret do
   |> glowing(3)
   ```
   """
+  @spec glowing(drawable(), number() | keyword(), keyword()) :: picture()
   def glowing(pic, size \\ 4, opts \\ [])
 
   def glowing(pic, opts, []) when is_list(opts),
@@ -862,6 +981,7 @@ defmodule Floret do
   |> show(margin: 2)
   ```
   """
+  @spec blurred(drawable(), number()) :: picture()
   defdelegate blurred(pic, size \\ 2), to: Style
 
   @doc group: "Color and effects"
@@ -882,6 +1002,8 @@ defmodule Floret do
   |> group()
   ```
   """
+  @spec blended(drawable(), :screen | :multiply | :overlay | :lighten | :darken | :difference) ::
+          picture()
   defdelegate blended(pic, mode \\ :screen), to: Style
 
   @doc group: "Color and effects"
@@ -899,6 +1021,7 @@ defmodule Floret do
   |> show(background: :slateblue)
   ```
   """
+  @spec shadowed(drawable(), keyword()) :: picture()
   defdelegate shadowed(pic, opts \\ []), to: Style
 
   @doc group: "Color and effects"
@@ -917,6 +1040,7 @@ defmodule Floret do
   |> clipped_by(heart(52))
   ```
   """
+  @spec clipped_by(drawable(), drawable() | nil) :: picture()
   defdelegate clipped_by(pic, mask \\ nil), to: Style
 
   @doc group: "Color and effects"
@@ -934,6 +1058,7 @@ defmodule Floret do
   |> kaleidoscope(6)
   ```
   """
+  @spec kaleidoscope(drawable(), 2..256, keyword()) :: picture()
   defdelegate kaleidoscope(pic, slices \\ 6, opts \\ []), to: Style
 
   @doc group: "Color and effects"
@@ -950,6 +1075,7 @@ defmodule Floret do
   |> trail(9, gap: 0.09)
   ```
   """
+  @spec trail(drawable(), non_neg_integer(), keyword()) :: picture()
   defdelegate trail(pic, count \\ 5, opts \\ []), to: Style
 
   @doc group: "Motion"
@@ -978,6 +1104,7 @@ defmodule Floret do
   ]
   ```
   """
+  @spec beats(number(), keyword()) :: float()
   def beats(count \\ 1, opts \\ []), do: Motion.beats(count, Keyword.validate!(opts, bpm: 120)[:bpm])
 
   @doc group: "Motion"
@@ -1000,6 +1127,7 @@ defmodule Floret do
   |> spin(every: 5)
   ```
   """
+  @spec spin(drawable(), keyword()) :: picture()
   def spin(pic, opts \\ []), do: Motion.apply_word(pic, :spin, opts)
 
   @doc group: "Motion"
@@ -1016,6 +1144,7 @@ defmodule Floret do
   |> pulse(to: 1.35, every: 1)
   ```
   """
+  @spec pulse(drawable(), keyword()) :: picture()
   def pulse(pic, opts \\ []), do: Motion.apply_word(pic, :pulse, opts)
 
   @doc group: "Motion"
@@ -1033,6 +1162,7 @@ defmodule Floret do
   |> show(size: {84, 84})
   ```
   """
+  @spec sway(drawable(), keyword()) :: picture()
   def sway(pic, opts \\ []), do: Motion.apply_word(pic, :sway, opts)
 
   @doc group: "Motion"
@@ -1050,6 +1180,7 @@ defmodule Floret do
   group([sun, moon])
   ```
   """
+  @spec orbit(drawable(), keyword()) :: picture()
   def orbit(pic, opts \\ []), do: Motion.apply_word(pic, :orbit, opts)
 
   @doc group: "Motion"
@@ -1063,6 +1194,7 @@ defmodule Floret do
   |> fade(to: 0.12, every: 3)
   ```
   """
+  @spec fade(drawable(), keyword()) :: picture()
   def fade(pic, opts \\ []), do: Motion.apply_word(pic, :fade, opts)
 
   @doc group: "Motion"
@@ -1079,6 +1211,7 @@ defmodule Floret do
   |> flash(from: 0.3, every: 3)
   ```
   """
+  @spec flash(drawable(), keyword()) :: picture()
   def flash(pic, opts \\ []), do: Motion.apply_word(pic, :flash, opts)
 
   @doc group: "Motion"
@@ -1098,6 +1231,7 @@ defmodule Floret do
   |> show(margin: 5)
   ```
   """
+  @spec bounce(drawable(), keyword()) :: picture()
   def bounce(pic, opts \\ []), do: Motion.apply_word(pic, :bounce, opts)
 
   @doc group: "Motion"
@@ -1115,6 +1249,7 @@ defmodule Floret do
   |> show(margin: 6)
   ```
   """
+  @spec drift(drawable(), keyword()) :: picture()
   def drift(pic, opts \\ []), do: Motion.apply_word(pic, :drift, opts)
 
   @doc group: "Motion"
@@ -1133,6 +1268,7 @@ defmodule Floret do
   )
   ```
   """
+  @spec shift_color(drawable(), [color()] | keyword(), keyword()) :: picture()
   def shift_color(pic, colors, opts \\ []) do
     {colors, opts} =
       if colors != [] and Keyword.keyword?(colors) do
@@ -1161,6 +1297,7 @@ defmodule Floret do
   |> colored(:coral)
   ```
   """
+  @spec delay(drawable(), number()) :: picture()
   defdelegate delay(pic, seconds), to: Motion
 
   @doc group: "Motion"
@@ -1182,6 +1319,7 @@ defmodule Floret do
   |> show(margin: 5)
   ```
   """
+  @spec one_by_one(drawable(), keyword()) :: picture()
   defdelegate one_by_one(pic, opts \\ []), to: Motion
 
   @doc group: "Motion"
@@ -1191,6 +1329,10 @@ defmodule Floret do
   The callback receives a fraction from 0 up to, but excluding, 1.
   It should return a picture or an enumerable of pictures. Floret
   samples it once at build or evaluation time. Use pure functions.
+
+  Use `animate` when you can say where everything is at time `t`.
+  Use `simulate/4` when the next frame depends on the previous one
+  or on the player's input.
 
   The default is 30 frames per second. Specify `[every: 3, fps: 12]`
   to change it. Each sampled track allows up to 3,600 frames.
@@ -1228,6 +1370,8 @@ defmodule Floret do
   end)
   ```
   """
+  @spec animate(number() | keyword(), (float() -> drawable())) :: picture()
+  @spec animate(drawable(), (picture(), float() -> drawable())) :: picture()
   def animate(pic_or_opts, fun) do
     if is_number(pic_or_opts) or Keyword.keyword?(pic_or_opts) do
       Motion.animate(nothing(), pic_or_opts, fun)
@@ -1258,7 +1402,129 @@ defmodule Floret do
   |> show(margin: 5)
   ```
   """
+  @spec animate(drawable(), number() | keyword(), (picture(), float() -> drawable())) :: picture()
   defdelegate animate(pic, opts, fun), to: Motion
+
+  @doc group: "Motion"
+  @doc """
+  Step a state from frame to frame and draw it. Pass a starting state, a step function and a view.
+
+  Use `animate/2` when you can say where everything is at time `t`.
+  Use `simulate` when the next frame depends on the previous one or
+  on the player's input.
+
+  The step function receives the state and an input map. It returns
+  the next state, or `{:halt, state}` to stop. The view function
+  draws one state. A ball needs its height and its speed. Each step
+  lets gravity change the speed and the speed change the height.
+
+  ```floret
+  # A ball that falls and bounces
+  fall = fn {y, speed}, %{dt: dt} ->
+    speed = speed + 400 * dt
+    y = y + speed * dt
+    if y > 40, do: {40, -0.85 * speed}, else: {y, speed}
+  end
+
+  {-40, 0}
+  |> simulate(fall, fn {y, _} ->
+    circle(6) |> colored(:coral) |> move(0, y)
+  end)
+  |> show(size: {60, 100})
+  ```
+
+  The input is a `t:frame_input/0` map with these fields:
+
+    * `t` and `dt`, the time and the time step in seconds. `dt` is
+      always `1 / fps`, even when a slow step lowers the frame rate.
+    * `frame`, the number of the frame. The starting state is frame 0.
+    * `pointer`, the pointer's position as `{x, y}` in drawing units,
+      or `nil` when it is outside the picture.
+    * `down`, which is `true` while the pointer is pressed.
+    * `clicks`, the points clicked that no earlier step has seen.
+    * `keys`, a `MapSet` of the keys held down, such as `"a"`,
+      `" "` or `"ArrowLeft"`.
+    * `pressed`, the keys that went down that no earlier step has
+      seen.
+    * `music`, what the player hears of the track from `play/3`:
+      `volume`, `low`, `mid`, `high` and `pitch` from 0 to 1, and
+      `beat`, which is `true` when a beat came that no earlier step
+      has seen. Everything is zero until the music starts.
+
+  Each click, key press and beat reaches exactly one step. The player
+  shows one frame while the next is computed, so input reaches a step
+  a frame or two after it happens.
+
+  Choose **Open in playground** and move the pointer over the picture.
+  The fireflies gather around it. Here they gather in the middle.
+
+  ```floret
+  # Fireflies that gather around the pointer
+  flies = for i <- 1..16, do: {i * 13 - 110, rem(i * 37, 60) - 30}
+
+  seek = fn flies, %{pointer: pointer, dt: dt} ->
+    {px, py} = pointer || {0, 0}
+
+    for {x, y} <- flies do
+      jitter = fn -> 3 * :rand.uniform() - 1.5 end
+      {x + (px - x) * dt + jitter.(), y + (py - y) * dt + jitter.()}
+    end
+  end
+
+  flies
+  |> simulate(seek, fn flies ->
+    for {x, y} <- flies, do: circle(2.5) |> colored(:gold) |> move(x, y)
+  end, fps: 15, seconds: 4)
+  |> show(size: {240, 100})
+  ```
+
+  Leave out the view to draw the state itself. A list draws its items
+  on top of each other. Other values use `Floret.Drawable`, so a
+  struct can describe its own appearance.
+
+  ```floret
+  # A flower that grows a petal four times a second
+  grow = fn flower, %{frame: n} ->
+    petal =
+      petal(30, 12)
+      |> colored(:orchid)
+      |> move(up: 15)
+      |> rotate(n * 30)
+
+    if n == 12, do: {:halt, [petal | flower]}, else: [petal | flower]
+  end
+
+  [circle(7) |> colored(:gold)]
+  |> simulate(grow, fps: 4, seconds: 5)
+  |> show(size: {100, 100})
+  ```
+
+  In the playground the simulation keeps running while the preview
+  shows it. Click the picture before pressing keys. Run starts over.
+  Moving a slider keeps the current state unless the starting state
+  changed. Read sliders at the top of the sketch or in the view. A
+  slider that only the step reads gets no control and keeps its
+  default. The preview footer shows the frame rate and how long each
+  step takes. When a step needs longer than a frame, the frame rate
+  drops while `dt` stays the same.
+
+  Elsewhere, such as in these docs, in `save/2` or inside another
+  picture, a simulation plays its first `seconds:` without input. Each pre-rendered frame stores the whole drawing, so keep
+  `seconds:` and `fps:` low for large drawings. The picture is framed
+  around the starting state, or 200 by 200 when that is empty. Pass
+  `show(size: {w, h})` for a drawing that moves or grows.
+
+  Options:
+
+    * `fps:` the steps per second, from 1 to 60. Defaults to 30.
+    * `seconds:` how much to pre-render outside the playground.
+      Defaults to 10.
+    * `seed:` the starting seed for `:rand`. Defaults to 0, so every
+      run without input looks the same.
+  """
+  @spec simulate(state, step(state), view(state) | nil | keyword(), keyword()) :: simulation()
+        when state: term()
+  def simulate(initial, step, view \\ nil, opts \\ []), do: Floret.Simulation.new(initial, step, view, opts)
 
   @doc group: "Inputs and sound"
   @doc """
@@ -1359,6 +1625,7 @@ defmodule Floret do
   |> show(size: {120, 70})
   ```
   """
+  @spec mouse(:x | :y) :: input()
   defdelegate mouse(axis), to: Input
 
   @doc group: "Inputs and sound"
@@ -1386,6 +1653,7 @@ defmodule Floret do
   In the playground, click the preview to leave the editor before
   pressing a key. See `toggle/1` to keep a change after a press.
   """
+  @spec key(String.t() | atom()) :: input()
   defdelegate key(name), to: Input
 
   @doc group: "Inputs and sound"
@@ -1407,6 +1675,7 @@ defmodule Floret do
   |> by(switch)
   ```
   """
+  @spec toggle(String.t() | atom()) :: input()
   defdelegate toggle(name), to: Input
 
   @doc group: "Inputs and sound"
@@ -1437,6 +1706,7 @@ defmodule Floret do
   Choose **Stop microphone**, scroll away or switch tabs to stop listening.
   To try frequency bands without microphone access, see `music/1`.
   """
+  @spec mic(feature()) :: input()
   def mic(feature \\ :volume), do: Input.audio(:mic, feature)
 
   @doc group: "Inputs and sound"
@@ -1462,6 +1732,7 @@ defmodule Floret do
   |> play("assets/groove.mp3")
   ```
   """
+  @spec music(feature()) :: input()
   def music(feature \\ :volume), do: Input.audio(:music, feature)
 
   @doc group: "Inputs and sound"
@@ -1481,6 +1752,7 @@ defmodule Floret do
   |> play("assets/groove.mp3")
   ```
   """
+  @spec beat(source()) :: input()
   defdelegate beat(source \\ :mic), to: Input
 
   @doc group: "Inputs and sound"
@@ -1504,6 +1776,7 @@ defmodule Floret do
   |> play("assets/groove.mp3")
   ```
   """
+  @spec bands(source(), 1..64) :: [input()]
   defdelegate bands(source, count), to: Input
 
   @doc group: "Inputs and sound"
@@ -1527,6 +1800,7 @@ defmodule Floret do
   |> spin(every: 8)
   ```
   """
+  @spec by(drawable(), input()) :: picture()
   defdelegate by(pic, input), to: Input, as: :drive
 
   @doc group: "Inputs and sound"
@@ -1547,6 +1821,7 @@ defmodule Floret do
   |> show(margin: 5)
   ```
   """
+  @spec when_clicked(drawable(), keyword()) :: picture()
   def when_clicked(pic, opts \\ []), do: Input.trigger(pic, %{turn: :click}, opts)
 
   @doc group: "Inputs and sound"
@@ -1574,6 +1849,7 @@ defmodule Floret do
   |> show(margin: 4)
   ```
   """
+  @spec while_hovered(drawable()) :: picture()
   def while_hovered(pic), do: Input.trigger(pic, %{turn: :hover}, [])
 
   @doc group: "Inputs and sound"
@@ -1603,6 +1879,7 @@ defmodule Floret do
   |> show(margin: 4)
   ```
   """
+  @spec when_pressed(drawable(), String.t() | atom(), keyword()) :: picture()
   def when_pressed(pic, key, opts \\ []), do: Input.trigger(pic, %{turn: :key, key: Input.key_name(key)}, opts)
 
   @doc group: "Inputs and sound"
@@ -1622,6 +1899,7 @@ defmodule Floret do
   |> play("assets/groove.mp3")
   ```
   """
+  @spec on_beat(drawable(), source()) :: picture()
   def on_beat(pic, from \\ :mic) when from in [:mic, :music], do: Input.trigger(pic, %{turn: :beat, from: from}, [])
 
   @doc group: "Inputs and sound"
@@ -1667,6 +1945,7 @@ defmodule Floret do
   |> show(margin: 4)
   ```
   """
+  @spec sounding(picture(), sound()) :: picture()
   defdelegate sounding(pic, sound), to: Input
 
   @doc group: "Canvas and export"
@@ -1803,6 +2082,8 @@ defmodule Floret do
   |> show(size: {96, 56}, feedback: 0.88)
   ```
   """
+  @spec show(simulation(), keyword()) :: simulation()
+  @spec show(drawable() | scene(), keyword()) :: scene()
   defdelegate show(pic, opts \\ []), to: Scene, as: :new
 
   @doc group: "Inputs and sound"
@@ -1824,7 +2105,12 @@ defmodule Floret do
   |> by(music())
   |> play("assets/groove.mp3", volume: 0.5)
   ```
+
+  A simulation keeps the track running across its frames, and each
+  step hears it in `input.music`. See `simulate/4`.
   """
+  @spec play(simulation(), String.t(), keyword()) :: simulation()
+  @spec play(drawable() | scene(), String.t(), keyword()) :: scene()
   defdelegate play(pic, src, opts \\ []), to: Scene
 
   @doc group: "Motion"
@@ -1845,6 +2131,8 @@ defmodule Floret do
   group([ring(24, 1), dot])
   ```
   """
+  @spec at(scene() | simulation(), number()) :: scene()
+  @spec at(drawable(), number()) :: picture()
   defdelegate at(pic, seconds \\ 0), to: Floret.Frame
 
   @doc group: "Geometry"
@@ -1868,6 +2156,8 @@ defmodule Floret do
   |> show(margin: 4)
   ```
   """
+  @spec noise(number() | keyword(), number() | keyword(), number() | keyword(), keyword()) ::
+          float()
   def noise(x \\ 0, y \\ 0, z \\ 0, opts \\ [])
   def noise(opts, 0, 0, []) when is_list(opts), do: noise(0, 0, 0, opts)
   def noise(x, opts, 0, []) when is_list(opts), do: noise(x, 0, 0, opts)
@@ -1887,6 +2177,7 @@ defmodule Floret do
   |> to_svg(at: 0.5)
   ```
   """
+  @spec to_svg(drawable() | scene() | simulation(), keyword()) :: String.t()
   defdelegate to_svg(pic, opts \\ []), to: Floret.SVG, as: :render
 
   @doc group: "Canvas and export"
@@ -1906,6 +2197,7 @@ defmodule Floret do
   |> to_html()
   ```
   """
+  @spec to_html(drawable() | scene() | simulation()) :: String.t()
   defdelegate to_html(pic), to: Floret.Export, as: :html
 
   @doc group: "Canvas and export"
@@ -1928,5 +2220,6 @@ defmodule Floret do
   |> save("sun.svg")
   ```
   """
+  @spec save(drawable() | scene() | simulation(), String.t()) :: export()
   defdelegate save(pic, name), to: Floret.Export, as: :file
 end

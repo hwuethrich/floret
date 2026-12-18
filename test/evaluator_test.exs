@@ -2,6 +2,7 @@ defmodule Floret.EvaluatorTest do
   use ExUnit.Case
 
   alias Floret.Evaluator
+  alias Floret.Simulation.Runner
 
   @source """
   import Floret
@@ -45,6 +46,23 @@ defmodule Floret.EvaluatorTest do
     edited = String.replace(source, "radius", "size")
     Evaluator.submit(edited, %{"size" => 7})
     assert_receive {:evaluated, _, %{"reel" => %{"shapes" => [["circle", 7]]}}}, 1_000
+  end
+
+  test "a slider read in a simulation's view gets a control and keeps its value in the runner" do
+    source = """
+    import Floret
+    simulate(0, fn n, _ -> n + 1 end, fn n -> circle(slider(:size, 1..20, default: 3) + n) end)
+    """
+
+    assert %{"reel" => %{"shapes" => [["circle", 3]]}, "sliders" => [%{name: "size", value: 3}]} = evaluate(source)
+
+    Evaluator.submit(source, %{"size" => 7})
+    assert_receive {:evaluated, _, %{"reel" => %{"shapes" => [["circle", 7]]}, "live" => sim}}, 1_000
+    assert sim.sliders == %{"size" => 7}
+
+    {:ok, pid} = Runner.start(sim, self())
+    assert_receive {:sim_frame, ^pid, 1, %{"shapes" => [["circle", 8]]}, _}, 1_000
+    Runner.stop(pid)
   end
 
   test "unknown struct fields point to the original line in the sketch" do

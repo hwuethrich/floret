@@ -68,3 +68,51 @@ Change `2 * angle` to `3 * angle`. How many times does the comet
 cross the middle now? To study a single instant, add `|> at(0.5)`
 after the trail. `Floret.at/2` takes seconds, while `t` measures a
 fraction of the loop.
+
+## Animate or simulate
+
+A ball thrown straight up follows a parabola. You can write down its
+height for any moment, so `Floret.animate/2` draws one hop per second.
+
+```floret
+# A ball hopping along a formula
+import Floret
+
+animate(1, fn t ->
+  circle(6)
+  |> colored(:coral)
+  |> move(0, 40 - 320 * t * (1 - t))
+end)
+|> show(size: {60, 100})
+```
+
+A real ball loses some height with every bounce. Each hop now depends
+on the one before it, so there is no simple formula for `t`. Instead,
+`Floret.simulate/4` keeps a state, here the height and the speed. Each
+step lets gravity change the speed and the speed change the height.
+
+```floret
+# A ball that loses height with every bounce
+import Floret
+
+fall = fn {y, speed}, %{dt: dt} ->
+  speed = speed + 400 * dt
+  y = y + speed * dt
+  if y > 40, do: {40, -0.85 * speed}, else: {y, speed}
+end
+
+{-40, 0}
+|> simulate(fall, fn {y, _} ->
+  circle(6) |> colored(:coral) |> move(0, y)
+end)
+|> show(size: {60, 100})
+```
+
+Use `animate` when you can say where everything is at time `t`. Use
+`simulate` when the next frame depends on the previous one or on the
+player's input.
+
+Here the first ten seconds play in a loop. In the playground the ball
+keeps bouncing until it rests. Try a kick on every click: match
+`%{dt: dt, clicks: clicks}` in the step and set the speed to `-300`
+when `clicks != []`.

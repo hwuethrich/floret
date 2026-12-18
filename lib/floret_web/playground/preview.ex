@@ -11,7 +11,7 @@ defmodule FloretWeb.Playground.Preview do
       source: source,
       revision: revision,
       sliders: result["sliders"],
-      details: describe(result["summary"], result["sliders"]),
+      details: if(result["live"], do: "Live", else: describe(result["summary"], result["sliders"])),
       download: download(result["file"])
     }
   end
@@ -21,6 +21,9 @@ defmodule FloretWeb.Playground.Preview do
       request_id: request_id,
       revision: preview.revision,
       interactive: preview.sliders != [],
+      live: result["live"] != nil,
+      # A slider changed a running simulation, which keeps its current frame.
+      continue: result["continue"] == true,
       reel: result["reel"],
       file: result["file"]
     }

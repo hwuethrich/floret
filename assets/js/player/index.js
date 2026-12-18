@@ -1,4 +1,5 @@
 import groove from "../../audio/groove.mp3";
+import { heardMusic, liveInput, liveStats } from "./live.js";
 
 // asobi keeps its clock running between updates. Offset an outer loop so
 // changing its period preserves its current position in the cycle.
@@ -46,6 +47,10 @@ export function mountPlayer(preview) {
 
   stop.onclick = stopAudio;
   let previous, lastRevision, downloadUrl;
+  const input = liveInput(preview, stage);
+  const stats = liveStats(preview.querySelector("#sim-stats"));
+  const music = heardMusic();
+  let listening = false;
 
   // LiveView owns the label and filename. Blob URLs belong to this player.
   function sync() {
@@ -54,7 +59,30 @@ export function mountPlayer(preview) {
     else download.removeAttribute("href");
   }
 
-  function present({ reel, file, interactive, revision }) {
+  // One frame of a running simulation. Returns the acknowledgement with the
+  // input since the previous frame. update() checks the reel itself.
+  function frame({ frame, reel, stats: timing, stop: stopped }) {
+    if (stopped) {
+      input.stop();
+      stats.clear();
+      return null;
+    }
+    if (player.update(reel) !== reel) throw new Error("asobi could not display this frame.");
+    stats.frame(timing);
+    const events = { frame, ...input.take() };
+    if (listening) events.music = music.take();
+    return events;
+  }
+
+  // `keep` means a slider changed a running simulation. Its next frame
+  // replaces the current one, so showing the starting state would flicker.
+  function present({ reel, file, interactive, revision, live, continue: keep }) {
+    if (live) input.start(reel.view);
+    else input.stop();
+    if (!keep) stats.clear();
+    // A simulation with a song tells its steps what the player hears.
+    if (!keep) music.reset();
+    listening = Boolean(live && reel.song);
     const checked = window.AsobiCheck.reel(reel);
     if (lastRevision !== revision) stopAudio();
     const [kind, word] = checked.scene;
@@ -63,7 +91,7 @@ export function mountPlayer(preview) {
       const delay = loopDelay(player, previous, word.every);
       if (delay) word.delay = delay;
     }
-    if (player.update(checked) !== checked) throw new Error("asobi could not display this reel.");
+    if (!keep && player.update(checked) !== checked) throw new Error("asobi could not display this reel.");
     lastRevision = revision;
     previous = loop ? { revision, is: word.is, every: word.every, delay: word.delay || 0 } : null;
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
@@ -75,8 +103,10 @@ export function mountPlayer(preview) {
 
   return {
     present,
+    frame,
     sync,
     destroy() {
+      input.destroy();
       stop.onclick = null;
       stopAudio();
       if (downloadUrl) URL.revokeObjectURL(downloadUrl);

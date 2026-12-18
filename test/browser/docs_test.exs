@@ -20,9 +20,10 @@ defmodule FloretWeb.Browser.DocsTest do
       page
       |> Page.locator("section.detail")
       |> Locator.evaluate_all!(
-        ~s|sections => sections.filter(el => !el.querySelector("pre code.elixir")).map(el => el.id)|
+        ~s|sections => sections.filter(el => !el.id.startsWith("t:") && !el.querySelector("pre code.elixir")).map(el => el.id)|
       )
 
+    # Every function has an example. Types do not.
     assert missing == []
 
     page
