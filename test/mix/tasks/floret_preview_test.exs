@@ -5,7 +5,7 @@ defmodule Mix.Tasks.Floret.PreviewTest do
 
   @tag :tmp_dir
   test "serves directory indexes, shared sketches and the Popcorn runtime", %{tmp_dir: root} do
-    for path <- ~w(index.html playground/index.html doc/index.html out/index.mjs out/runtime.wasm) do
+    for path <- ~w(index.html playground/index.html doc/index.html assets/app.css out/index.mjs out/runtime.wasm) do
       file = Path.join(root, path)
       File.mkdir_p!(Path.dirname(file))
       File.write!(file, path)
@@ -20,6 +20,7 @@ defmodule Mix.Tasks.Floret.PreviewTest do
         assert headers["cross-origin-opener-policy"] == "same-origin"
         assert headers["cross-origin-embedder-policy"] == "require-corp"
         assert {200, _, "doc/index.html"} = get(url, "/doc/")
+        assert {200, _, "assets/app.css"} = get(url, "/assets/app.css?v=0.3.0")
         assert {200, %{"content-type" => "application/wasm"}, _} = get(url, "/out/runtime.wasm")
         assert {200, %{"content-type" => "text/javascript"}, _} = get(url, "/out/index.mjs")
         assert {404, _, _} = get(url, "/out/missing.js")

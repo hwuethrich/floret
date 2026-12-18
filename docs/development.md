@@ -41,7 +41,7 @@ Run [`mix floret.preview`](../lib/mix/tasks/floret.preview.ex) to serve an exist
 
 ## Browser assets
 
-Edit the sources in [`assets/`](../assets/). [Tailwind CSS and esbuild](../config/config.exs) compile [`css/app.css`](../assets/css/app.css) and [`js/app.js`](../assets/js/app.js) into `public/assets/app.css` and `public/assets/app.js`. [`public/index.html`](../public/index.html) loads both using relative URLs. Both compilers run through Mix without Node.js.
+Edit the sources in [`assets/`](../assets/). [Tailwind CSS and esbuild](../config/config.exs) compile [`css/app.css`](../assets/css/app.css) and [`js/app.js`](../assets/js/app.js) into `public/assets/app.css` and `public/assets/app.js`. [`public/index.html`](../public/index.html) loads both using relative URLs that end in the release version, such as `app.css?v=0.3.0`. GitHub Pages lets browsers cache files for ten minutes, so the version makes a new release load its own stylesheet and script. release-please updates the version with `mix.exs`. Both compilers run through Mix without Node.js.
 
 | Source directory | Contents |
 | --- | --- |
