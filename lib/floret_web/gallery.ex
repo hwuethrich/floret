@@ -6,7 +6,7 @@ defmodule FloretWeb.Gallery do
 
   alias FloretWeb.Playground.Examples
 
-  @featured ~w(alpine_dusk paper_butterfly disco_garden fireworks boing off_air)
+  @featured ~w(alpine_dusk paper_butterfly disco_garden fireworks boing fireflies truchet_tiles afterglow sunflower kaleidoscope inchworm orrery)
   @entries for group <- Examples.groups(), example <- group.examples, into: %{}, do: {Atom.to_string(example.id), example}
 
   @garden_path "priv/examples/home/garden.exs"
@@ -15,7 +15,12 @@ defmodule FloretWeb.Gallery do
 
   @sketches (for id <- @featured do
                %{source: source, label: label} = Map.fetch!(@entries, id)
-               scene = Floret.Script.eval(source, file: "#{id}.exs")
+               # A sketch that ends in save/2 shows the picture it saves.
+               scene =
+                 case Floret.Script.eval(source, file: "#{id}.exs") do
+                   %Floret.Export{picture: picture} -> picture
+                   scene -> scene
+                 end
 
                # The gallery draws the scene directly, without loading music.
                reel = %{scene | song: nil} |> Floret.Asobi.to_reel() |> JSON.encode!()

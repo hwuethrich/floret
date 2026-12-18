@@ -897,19 +897,24 @@ defmodule FloretWeb.Browser.PlaygroundTest do
     assert about |> Locator.locator(".about-headline") |> Locator.inner_text!() =~
              ~r/Elixir and Phoenix LiveView\s+running in your browser/
 
-    assert about |> Locator.get_by_role(:heading, name: "Thank you, asobi", exact: true) |> Locator.count!() == 1
-
-    assert about |> Locator.get_by_role(:link, name: "asobi", exact: true) |> Locator.get_attribute!("href") ==
-             "https://asobi.myura.me/"
-
-    assert about |> Locator.locator(".tribute") |> Locator.inner_text!() =~ "Hayato1031"
-    assert Locator.inner_text!(about) =~ "asobi’s animation player"
+    assert about |> Locator.get_by_role(:heading, name: "How it works") |> Locator.count!() == 1
+    assert about |> Locator.get_by_role(:listitem) |> Locator.count!() == 4
+    assert about |> Locator.get_by_role(:figure) |> Locator.inner_text!() =~ "Web worker"
 
     assert about |> Locator.get_by_role(:link, name: "Popcorn") |> Locator.get_attribute!("href") ==
              "https://popcorn.swmansion.com/"
 
+    # The tribute to asobi has its own section after About.
+    asobi = Page.get_by_role(page, :region, name: "Thank you, asobi")
+
+    assert asobi |> Locator.get_by_role(:link, name: "asobi", exact: true) |> Locator.get_attribute!("href") ==
+             "https://asobi.myura.me/"
+
+    assert Locator.inner_text!(asobi) =~ "Hayato1031"
+    assert Locator.inner_text!(asobi) =~ "asobi’s player draws"
+
     gallery = Page.locator(page, ".sketches")
-    assert gallery |> Locator.get_by_role(:link) |> Locator.count!() == 6
+    assert gallery |> Locator.get_by_role(:link) |> Locator.count!() == 12
 
     watch_motion(home)
     pause = Locator.get_by_role(home, :button, name: "Pause")
@@ -955,13 +960,6 @@ defmodule FloretWeb.Browser.PlaygroundTest do
     assert frame(home) != paused
     Locator.press!(petals, "ArrowLeft")
     wait_for_flower.(12, 1)
-    about |> Locator.get_by_role(:link, name: "repeat(12)") |> Locator.click!()
-
-    Page.wait_for_function!(
-      page,
-      ~s|() => document.querySelector("#flower").getBoundingClientRect().top < 2 && window.scrollY < 200|
-    )
-
     assert Locator.get_attribute!(petals, "aria-valuenow") == "12"
     home |> Locator.get_by_role(:button, name: "Change shape") |> Locator.click!()
     gradient = Locator.get_by_role(home, :button, name: ~r/Change gradient/)
@@ -1065,7 +1063,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
         |> Locator.locator("article")
         |> Locator.evaluate_all!("cards => new Set(cards.map(card => card.getBoundingClientRect().left)).size")
 
-      assert columns == if(width == 760, do: 3, else: 1), "Gallery columns at #{width}"
+      assert columns == if(width == 760, do: 3, else: 2), "Gallery columns at #{width}"
       assert_no_overflow(page, "Overflow at #{width}")
       assert list |> Locator.locator("code") |> Locator.evaluate!("el => el.scrollWidth <= el.clientWidth")
       assert home |> Locator.locator("code") |> Locator.evaluate!("el => el.scrollWidth <= el.clientWidth")
@@ -1123,7 +1121,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
           paper_butterfly: "patterns",
           fireworks: "advanced",
           boing: "basics",
-          off_air: "advanced",
+          fireflies: "basics",
           disco_garden: "advanced"
         ] do
       id = Atom.to_string(id)
