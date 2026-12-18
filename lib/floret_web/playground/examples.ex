@@ -12,8 +12,6 @@ defmodule FloretWeb.Playground.Examples do
        fireflies: "Fireflies",
        comet_tails: "Comet tails",
        clock: "Clock",
-       typewriter: "Typewriter",
-       rain_window: "Rain on a window",
        aurora: "Aurora"
      ]},
     {:patterns, "Generative art",
@@ -41,9 +39,7 @@ defmodule FloretWeb.Playground.Examples do
        sing_to_me: "Sing to me",
        glass_harp: "Glass harp",
        step_sequencer: "Step sequencer",
-       theremin: "Theremin",
-       falling_sand: "Falling sand",
-       firefly_jar: "Firefly jar"
+       falling_sand: "Falling sand"
      ]},
     {:advanced, "Going further",
      [
@@ -58,11 +54,7 @@ defmodule FloretWeb.Playground.Examples do
        event_horizon: "Event horizon",
        lit_cube: "Lit cube",
        flock: "Flock",
-       double_pendulum: "Double pendulum",
-       langtons_ant: "Langton’s ant",
-       own_shape: "Your own shape",
-       week_chart: "Week in a chart",
-       greeting_card: "Greeting card"
+       double_pendulum: "Double pendulum"
      ]}
   ]
 
