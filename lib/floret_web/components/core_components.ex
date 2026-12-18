@@ -20,6 +20,7 @@ defmodule FloretWeb.CoreComponents do
   attr :sliders, :list, required: true
   attr :revision, :integer, required: true
   attr :on_change, :string, required: true
+  attr :class, :any, default: nil
 
   def slider_controls(assigns) do
     ~H"""
@@ -28,9 +29,11 @@ defmodule FloretWeb.CoreComponents do
       id={@id}
       class={[
         "mt-2 grid max-h-[34%] w-[min(92%,700px)] grid-cols-[repeat(auto-fit,minmax(min(235px,100%),1fr))] gap-x-6 gap-y-0.5 self-center overflow-y-auto",
-        "can-hover:mb-3 can-hover:max-h-[min(30dvh,10rem)] can-hover:justify-self-center",
+        "can-hover:max-h-[min(30dvh,10rem)]",
+        length(@sliders) == 1 && "can-hover:w-[min(92%,380px)]",
         length(@sliders) == 3 &&
-          "xl:grid-cols-3 xl:gap-x-7 xl:[--slider-gap:8px] xl:[--slider-padding:0px]"
+          "xl:grid-cols-3 xl:gap-x-7 xl:[--slider-gap:8px] xl:[--slider-padding:0px]",
+        @class
       ]}
       role="group"
       aria-label="Sketch controls"

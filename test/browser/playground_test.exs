@@ -401,6 +401,11 @@ defmodule FloretWeb.Browser.PlaygroundTest do
     count = Locator.get_by_role(controls, :slider, name: "Petals")
     speed = Locator.get_by_role(controls, :slider, name: "Speed")
     assert Locator.input_value!(count) == "6"
+    # With a mouse, the sliders float over the drawing and appear only while the pointer is on the preview.
+    opacity = ~s|want => getComputedStyle(document.querySelector("#sketch-controls")).opacity === want|
+    Page.wait_for_function!(page, opacity, "0")
+    Page.hover!(page, "#stage")
+    Page.wait_for_function!(page, opacity, "1")
     Page.click!(page, "#expand")
     Page.wait_for_selector!(page, ".preview.expanded")
     Locator.press!(count, "End")

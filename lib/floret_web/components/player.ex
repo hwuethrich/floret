@@ -80,6 +80,7 @@ defmodule FloretWeb.Player do
         sliders={@preview.sliders}
         revision={@preview.revision}
         on_change={@on_adjust}
+        class="preview-sliders"
       />
       <footer
         id="preview-footer"
