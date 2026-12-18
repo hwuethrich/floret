@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/hwuethrich/floret/compare/v0.2.0...v0.3.0) (2026-12-18)
+
+
+### Features
+
+* **home:** explain how Floret runs in the browser and show twelve sketches ([#9](https://github.com/hwuethrich/floret/issues/9)) ([25b1b76](https://github.com/hwuethrich/floret/commit/25b1b763cdee159cded5824bf282222ea12cba8a))
+* simulate/4 for stateful sketches with live input ([#8](https://github.com/hwuethrich/floret/issues/8)) ([2f27668](https://github.com/hwuethrich/floret/commit/2f27668380094f829ebf33aa6d6a6a4ded3d0865))
+
+
+### Bug Fixes
+
+* stop the browser VM from leaking memory on large heaps ([#6](https://github.com/hwuethrich/floret/issues/6)) ([d5f79f0](https://github.com/hwuethrich/floret/commit/d5f79f04e80e8dee55e66a7ffc1c176b8a2f8b43))
+
 ## [0.2.0](https://github.com/hwuethrich/floret/compare/v0.1.0...v0.2.0) (2026-12-17)
 
 
