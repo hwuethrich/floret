@@ -158,7 +158,7 @@ MIX_ENV=prod mix floret.build
 mix docs --warnings-as-errors
 ```
 
-`mix lint` audits the Hex packages, rejects unused lock entries, checks formatting and compiles with warnings as errors.
+`mix lint` audits the Hex packages, rejects unused lock entries, checks formatting, compiles with warnings as errors and runs Dialyzer against the typespecs. Dialyzer keeps its PLTs in `_build/plts`. The first run builds them in under a minute, later runs reuse them.
 
 The browser tests drive Chrome with [PhoenixTest.Playwright](https://hexdocs.pm/phoenix_test_playwright). They are excluded from `mix test` because they need a build. Install the Playwright driver once, then run them against `public/`.
 

@@ -15,18 +15,30 @@ defmodule Floret.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       aliases: aliases(),
       deps: deps(),
-      usage_rules: usage_rules()
+      usage_rules: usage_rules(),
+      dialyzer: dialyzer()
     ]
   end
 
   # LocalLiveView selects its browser dispatcher at compile time.
   # usage_rules reads the test-only browser test dependencies.
-  def cli, do: [default_target: :wasm, preferred_envs: [docs: :docs, lint: :test, "usage_rules.sync": :test]]
+  def cli,
+    do: [default_target: :wasm, preferred_envs: [docs: :docs, lint: :test, dialyzer: :test, "usage_rules.sync": :test]]
 
   def application do
     [
       extra_applications: [:logger],
       mod: {Floret.Application, []}
+    ]
+  end
+
+  # CI caches _build, so the PLTs live there too. Add the apps Floret
+  # calls without listing them as runtime dependencies.
+  defp dialyzer do
+    [
+      plt_core_path: "_build/plts",
+      plt_local_path: "_build/plts",
+      plt_add_apps: [:ex_unit, :mix, :inets, :phoenix_live_view, :file_system, :playwright]
     ]
   end
 
@@ -58,7 +70,8 @@ defmodule Floret.MixProject do
       {:phoenix_test_playwright, "~> 0.20.0-rc.3", only: :test, runtime: false},
       {:playwright, "~> 1.65", hex: :playwright_ex, only: :test, runtime: false},
       {:bandit, "~> 1.6", only: :test},
-      {:usage_rules, "~> 1.3", only: :test, runtime: false}
+      {:usage_rules, "~> 1.3", only: :test, runtime: false},
+      {:dialyxir, "~> 1.4", only: :test, runtime: false}
     ]
   end
 
@@ -99,7 +112,8 @@ defmodule Floret.MixProject do
         "hex.audit",
         "deps.unlock --check-unused",
         "format --check-formatted",
-        "compile --all-warnings --warnings-as-errors"
+        "compile --all-warnings --warnings-as-errors",
+        "dialyzer"
       ]
     ]
   end
