@@ -62,3 +62,7 @@ Open the [homepage](http://127.0.0.1:4000/) or [playground](http://127.0.0.1:400
 Hannes Wüthrich created Floret as an Elixir take on [asobi](https://github.com/Hayato1031/asobi), Hayato1031’s creative coding library for Ruby. Floret uses asobi’s Canvas player, scene validator and WebGL effects. Its color palette and several sketches, including [Fireworks](priv/examples/advanced/fireworks.exs), are adapted from asobi.
 
 Thanks to [Software Mansion](https://github.com/software-mansion/popcorn) and the Popcorn and LocalLiveView contributors for bringing the BEAM to the browser. See [upstream projects and licenses](docs/development.md#upstream-sources-and-notices) for the full credits.
+
+## License
+
+Floret is released under the [MIT License](LICENSE). Bundled third-party code keeps its own license. See [upstream sources and notices](docs/development.md#upstream-sources-and-notices).

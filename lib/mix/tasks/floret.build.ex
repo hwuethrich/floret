@@ -54,6 +54,7 @@ defmodule Mix.Tasks.Floret.Build do
 
   defp copy_licenses(licenses) do
     File.mkdir_p!(licenses)
+    File.cp!("LICENSE", Path.join(licenses, "floret-LICENSE"))
     File.cp!("assets/vendor/asobi/LICENSE", Path.join(licenses, "asobi-LICENSE"))
 
     for path <- Path.wildcard("assets/vendor/*-{LICENSE,NOTICE}") do
