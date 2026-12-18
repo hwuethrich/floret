@@ -6,7 +6,7 @@ defmodule FloretWeb.Gallery do
 
   alias FloretWeb.Playground.Examples
 
-  @featured ~w(alpine_dusk paper_butterfly disco_garden fireworks boing fireflies truchet_tiles afterglow sunflower kaleidoscope inchworm orrery)
+  @featured ~w(alpine_dusk paper_butterfly disco_garden fireworks fractal_tree fireflies truchet_tiles afterglow sunflower kaleidoscope aurora orrery)
   @entries for group <- Examples.groups(), example <- group.examples, into: %{}, do: {Atom.to_string(example.id), example}
 
   @garden_path "priv/examples/home/garden.exs"

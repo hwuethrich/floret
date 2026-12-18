@@ -1122,7 +1122,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
           alpine_dusk: "patterns",
           paper_butterfly: "patterns",
           fireworks: "advanced",
-          boing: "basics",
+          fractal_tree: "patterns",
           fireflies: "basics",
           disco_garden: "advanced"
         ] do
