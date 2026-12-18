@@ -15,6 +15,11 @@ defmodule Floret.Simulation.Runner do
   # owner enforces the time limit, since a process cannot interrupt its own
   # busy loop. A separate process keeps a stuck sketch from blocking the
   # playground and frees the simulation's memory in one piece when it exits.
+  # The runner monitors its owner rather than linking to it, because the
+  # owner kills it with stop/1, and it stops when the owner goes away.
+  #
+  # Steps and views read sliders with the values of the evaluation that
+  # made the simulation, as the sketch itself did.
   use GenServer
 
   alias Floret.Simulation
@@ -34,6 +39,7 @@ defmodule Floret.Simulation.Runner do
     runner = %{
       sim: sim,
       owner: owner,
+      watch: Process.monitor(owner),
       view: nil,
       state: sim.initial,
       frame: 0,
@@ -53,7 +59,7 @@ defmodule Floret.Simulation.Runner do
     guard(runner, fn runner ->
       # The evaluator already showed the first state with the same view.
       # Seed afterwards, as pre-rendering does, so both draw the same frames.
-      runner = %{runner | view: Simulation.view(runner.sim)}
+      runner = %{runner | view: with_sliders(runner.sim, fn -> Simulation.view(runner.sim) end)}
       :rand.seed(:exsss, runner.sim.seed)
 
       runner
@@ -74,9 +80,11 @@ defmodule Floret.Simulation.Runner do
   # one already uses the new code.
   def handle_info({:swap, sim}, runner) do
     guard(runner, fn runner ->
-      %{runner | sim: sim, view: Simulation.view(sim)}
+      %{runner | sim: sim, view: with_sliders(sim, fn -> Simulation.view(sim) end)}
     end)
   end
+
+  def handle_info({:DOWN, ref, :process, _, _}, %{watch: ref} = runner), do: {:stop, :normal, runner}
 
   # A sketch's own messages, for example from send(self(), ...) in a step.
   def handle_info(_message, runner), do: {:noreply, runner}
@@ -99,12 +107,19 @@ defmodule Floret.Simulation.Runner do
     started = now()
     frame = runner.frame + 1
     input = %{runner.input | t: frame / sim.fps, dt: 1 / sim.fps, frame: frame}
-    {status, state} = Simulation.advance(sim, runner.state, input)
-    reel = sim |> Simulation.scene(state, runner.view) |> Floret.Asobi.to_reel()
+
+    {status, state, reel} =
+      with_sliders(sim, fn ->
+        {status, state} = Simulation.advance(sim, runner.state, input)
+        {status, state, sim |> Simulation.scene(state, runner.view) |> Floret.Asobi.to_reel()}
+      end)
+
     input = %{input | pressed: [], clicks: [], music: %{input.music | beat: false}}
     ms = (now() - started) / 1000
     %{runner | state: state, frame: frame, input: input, next: {frame, reel, status, ms}}
   end
+
+  defp with_sliders(sim, fun), do: sim.sliders |> Floret.Slider.collect(fun) |> elem(0)
 
   defp guard(runner, fun) do
     {:noreply, fun.(runner)}
@@ -140,7 +155,7 @@ defmodule Floret.Simulation.Runner do
     }
   end
 
-  # Levels from 0 to 1, and whether a beat came since the previous step.
+  # Levels from 0 to 1, and whether a beat came that no step has seen yet.
   defp music(music, %{} = heard) do
     levels =
       for key <- [:volume, :low, :mid, :high, :pitch], into: %{} do

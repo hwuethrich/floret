@@ -8,6 +8,9 @@ defmodule Floret.Simulation do
   # Steps use a fixed time step of 1/fps, and `:rand` starts from `seed`, so
   # a run without input matches the pre-rendered frames.
   #
+  # `sliders` holds the slider values of the evaluation that made the
+  # simulation, so slider/3 inside a step or view returns them in the runner.
+  #
   # `play/3` attaches a song to every frame. The player keeps a song with the
   # same id running across frames and reports what it hears in `input.music`.
 
@@ -19,7 +22,7 @@ defmodule Floret.Simulation do
   alias Floret.Scene
 
   @enforce_keys [:initial, :step, :view]
-  defstruct [:initial, :step, :view, :song, fps: 30, seconds: 10, seed: 0, show: []]
+  defstruct [:initial, :step, :view, :song, fps: 30, seconds: 10, seed: 0, show: [], sliders: %{}]
 
   @type t :: %__MODULE__{
           initial: term(),
@@ -29,7 +32,8 @@ defmodule Floret.Simulation do
           fps: 1..60,
           seconds: number(),
           seed: integer(),
-          show: keyword()
+          show: keyword(),
+          sliders: %{optional(String.t()) => number()}
         }
 
   def new(initial, step, opts, []) when is_list(opts), do: new(initial, step, nil, opts)
@@ -94,9 +98,9 @@ defmodule Floret.Simulation do
   state, so the canvas does not rescale as the drawing moves or grows.
   Pass the view when it is already known.
   """
-  def scene(%__MODULE__{} = sim, state, view \\ nil) do
-    %{Scene.new(listening(sim, draw(sim, state)), sim.show) | view: view || view(sim), song: sim.song}
-  end
+  def scene(%__MODULE__{} = sim, state, view \\ nil), do: framed(sim, draw(sim, state), view || view(sim))
+
+  defp framed(sim, pic, view), do: %{Scene.new(listening(sim, pic), sim.show) | view: view, song: sim.song}
 
   # The player measures a song only while the picture follows it, so a
   # simulation with a song carries one invisible part that does.
@@ -122,23 +126,24 @@ defmodule Floret.Simulation do
     %{Scene.new(bake(sim), sim.show) | view: view(sim), song: sim.song}
   end
 
-  @doc "The scene at `t` seconds into the pre-rendered loop."
+  @doc """
+  The scene at `t` seconds into the pre-rendered loop. It draws the frames
+  before it too, so a view that calls :rand matches the loop.
+  """
   def scene_at(%__MODULE__{} = sim, t) do
     n = frame_count(sim)
     index = rem(floor(t * sim.fps + 1.0e-6), n)
     index = if index < 0, do: index + n, else: index
-    view = view(sim)
-    state = seeded(sim.seed, fn -> state_after(sim, sim.initial, 1, index) end)
-    scene(sim, state, view)
+    framed(sim, sim |> frames(index + 1) |> List.last(), view(sim))
   end
 
   defp frame_count(sim), do: ceil(sim.seconds * sim.fps)
 
-  defp frames(sim) do
+  defp frames(sim, count \\ nil) do
     # Draw the first state before seeding, as the playground draws it
     # during evaluation, so both runs consume the same random numbers.
     first = draw(sim, sim.initial)
-    [first | seeded(sim.seed, fn -> run(sim, sim.initial, 1, frame_count(sim), []) end)]
+    [first | seeded(sim.seed, fn -> run(sim, sim.initial, 1, count || frame_count(sim), []) end)]
   end
 
   defp run(_sim, _state, frame, n, pics) when frame >= n, do: Enum.reverse(pics)
@@ -147,15 +152,6 @@ defmodule Floret.Simulation do
     case advance(sim, state, input(frame, sim.fps)) do
       {:cont, state} -> run(sim, state, frame + 1, n, [draw(sim, state) | pics])
       {:halt, state} -> Enum.reverse(pics, List.duplicate(draw(sim, state), n - frame))
-    end
-  end
-
-  defp state_after(_sim, state, frame, last) when frame > last, do: state
-
-  defp state_after(sim, state, frame, last) do
-    case advance(sim, state, input(frame, sim.fps)) do
-      {:cont, state} -> state_after(sim, state, frame + 1, last)
-      {:halt, state} -> state
     end
   end
 

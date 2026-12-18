@@ -12,7 +12,8 @@ defmodule FloretWeb.PlaygroundLive do
   alias FloretWeb.Playground.Session
   alias Phoenix.LiveView.JS
 
-  # The longest a simulation may take for one frame.
+  # The longest a simulation may take for one frame, on top of the time
+  # between frames.
   @sim_limit 1_000
 
   # A running simulation and the evaluation in progress live in private,
@@ -33,7 +34,7 @@ defmodule FloretWeb.PlaygroundLive do
     # acknowledges a local change and may arrive after the next edit.
     load = route.params["load"]
     %{route: previous, document: document} = socket.assigns
-    socket = assign(socket, :route, route)
+    socket = socket |> assign(:route, route) |> resume_sim()
 
     if is_nil(previous) and load != document.load do
       {:ok, open_link(socket, Document.open(load))}
@@ -42,7 +43,9 @@ defmodule FloretWeb.PlaygroundLive do
     end
   end
 
-  def update(%{page: _}, socket), do: {:ok, socket |> stop_sim() |> assign(:route, nil)}
+  # Leaving the playground pauses a simulation: its acknowledgements wait
+  # until the playground is back.
+  def update(%{page: _}, socket), do: {:ok, assign(socket, :route, nil)}
 
   defp open_link(socket, nil), do: socket
   defp open_link(%{assigns: %{initialized: false}} = socket, document), do: assign(socket, :document, document)
@@ -108,13 +111,29 @@ defmodule FloretWeb.PlaygroundLive do
   end
 
   # Each acknowledgement carries the input since the previous one.
-  def handle_event("sim:ack", %{"frame" => frame} = params, %{private: %{sim: %{pid: pid}}} = socket) do
-    Runner.ack(pid, frame, params)
-    Process.send_after(self(), {:sim_watchdog, pid, frame}, @sim_limit)
+  def handle_event("sim:ack", params, %{private: %{sim: %{} = sim}, assigns: %{route: nil}} = socket) do
+    {:noreply, put_private(socket, :sim, %{sim | held: params})}
+  end
+
+  def handle_event("sim:ack", %{"frame" => frame} = params, %{private: %{sim: %{} = sim}} = socket) do
+    Runner.ack(sim.pid, frame, params)
+    watch(sim, frame)
     {:noreply, socket}
   end
 
   def handle_event("sim:ack", _, socket), do: {:noreply, socket}
+
+  # The player could not show a frame, for example one that asobi rejects.
+  def handle_event(
+        "sim:error",
+        %{"frame" => frame, "message" => message},
+        %{private: %{sim: %{pid: pid, frame: frame}}} = socket
+      ) do
+    Runner.stop(pid)
+    {:noreply, sim_failed(socket, "The player could not show frame #{frame}: #{message}")}
+  end
+
+  def handle_event("sim:error", _, socket), do: {:noreply, socket}
 
   def handle_event("player:error", %{"request_id" => id, "message" => message}, socket) do
     {:noreply, transition(socket, Session.render_failed(socket.assigns.session, id, message))}
@@ -163,8 +182,9 @@ defmodule FloretWeb.PlaygroundLive do
     sim = result["live"]
 
     case socket.private.sim do
-      %{pid: pid, initial: initial} when mode == :rerun and not is_nil(sim) and initial == sim.initial ->
+      %{pid: pid, initial: initial} = running when mode == :rerun and not is_nil(sim) and initial == sim.initial ->
         Runner.swap(pid, sim)
+        socket = put_private(socket, :sim, %{running | interval: interval(sim)})
         {socket, Map.put(result, "continue", true)}
 
       _ ->
@@ -179,11 +199,25 @@ defmodule FloretWeb.PlaygroundLive do
     socket = socket |> stop_sim() |> put_private(:pending, nil)
     {:ok, pid} = Runner.start(sim, self())
     Process.monitor(pid)
-    Process.send_after(self(), {:sim_watchdog, pid, 0}, @sim_limit)
-    put_private(socket, :sim, %{pid: pid, frame: 0, initial: sim.initial})
+    running = %{pid: pid, frame: 0, initial: sim.initial, interval: interval(sim), held: nil}
+    watch(running, 0)
+    put_private(socket, :sim, running)
   end
 
   defp start_sim(socket, _id), do: socket
+
+  # The runner sends a frame on its next tick, so a healthy step at a low
+  # frame rate may take a whole interval before the limit starts.
+  defp interval(sim), do: div(1000, sim.fps)
+  defp watch(sim, frame), do: Process.send_after(self(), {:sim_watchdog, sim.pid, frame}, sim.interval + @sim_limit)
+
+  defp resume_sim(%{private: %{sim: %{held: %{"frame" => frame} = params} = sim}} = socket) do
+    Runner.ack(sim.pid, frame, params)
+    watch(sim, frame)
+    put_private(socket, :sim, %{sim | held: nil})
+  end
+
+  defp resume_sim(socket), do: socket
 
   defp stop_sim(%{private: %{sim: %{pid: pid}}} = socket) do
     Runner.stop(pid)

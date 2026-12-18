@@ -71,6 +71,16 @@ defmodule Floret.SimulationTest do
       assert :rand.uniform() == expected
     end
 
+    test "at/2 shows the pre-rendered frame even when the view calls :rand" do
+      sim = simulate(0, fn n, _ -> n + 1 end, fn n -> circle(n + :rand.uniform(9)) end, fps: 4, seconds: 2)
+      loop = Simulation.bake_scene(sim)
+
+      # The first frame is drawn before seeding, as in the playground.
+      for t <- [0.25, 1, 1.75, 2.5] do
+        assert Floret.at(sim, t).picture == Floret.at(loop, t).picture
+      end
+    end
+
     test "without a view a list draws its items on top of each other and other values draw themselves" do
       list = simulate([circle(2), %Dot{}], fn state, _ -> state end)
 
@@ -163,6 +173,14 @@ defmodule Floret.SimulationTest do
       # A beat counts once. Without a song the music is silent.
       assert input.music == Simulation.silence()
       Runner.stop(pid)
+    end
+
+    test "stops when its owner exits" do
+      owner = spawn(fn -> receive do: (:exit -> :ok) end)
+      {:ok, pid} = Runner.start(simulate(0, fn n, _ -> n + 1 end, &circle(1 + &1)), owner)
+      ref = Process.monitor(pid)
+      send(owner, :exit)
+      assert_receive {:DOWN, ^ref, :process, ^pid, :normal}, 1_000
     end
 
     test "a stale acknowledgement adds its input but does not release the next frame" do

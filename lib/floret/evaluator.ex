@@ -72,19 +72,20 @@ defmodule Floret.Evaluator do
   end
 
   defp evaluate(source, values, compiled) do
-    {value, sliders} = Floret.Slider.collect(values, fn -> call(compiled, source) end)
+    {value, sliders} = Floret.Slider.collect(values, fn -> compiled |> call(source) |> first_frame() end)
 
     case value do
       %Floret.Export{picture: pic, name: name, mime: mime, data: data} ->
         Map.put(render(pic, sliders), "file", %{"name" => name, "mime" => mime, "data" => data})
 
-      # Draw the first state now. The playground runs the rest once the
-      # player shows this frame.
-      %Floret.Simulation{} = sim ->
-        sim
-        |> Floret.Simulation.scene(sim.initial)
+      # The playground runs the rest once the player shows the first frame.
+      # The runner reads the sliders with the values of this evaluation.
+      {%Floret.Simulation{} = sim, scene} ->
+        bindings = Map.new(sliders, &{&1.name, &1.value})
+
+        scene
         |> render(sliders)
-        |> Map.put("live", sim)
+        |> Map.put("live", %{sim | sliders: bindings})
 
       pic ->
         render(pic, sliders)
@@ -103,6 +104,11 @@ defmodule Floret.Evaluator do
 
   defp call({:ok, module}, _source), do: Script.run(module)
   defp call(:error, source), do: Script.eval(source, file: "sketch.exs")
+
+  # Draw a simulation's first state while sliders are collected, so a
+  # slider read in its view gets a control.
+  defp first_frame(%Floret.Simulation{} = sim), do: {sim, Floret.Simulation.scene(sim, sim.initial)}
+  defp first_frame(value), do: value
 
   defp render(pic, sliders) do
     {reel, summary} = Floret.Asobi.compile_with_summary(pic)

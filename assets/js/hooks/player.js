@@ -13,9 +13,16 @@ export const Player = {
       }
       this.pushEvent(this.el.dataset.onRendered, { request_id });
     });
-    // Frames of a running simulation, acknowledged with the input since the previous one.
+    // Frames of a running simulation, acknowledged with the input since the
+    // previous one. A frame the player rejects ends the simulation.
     this.handleEvent("player:frame", payload => {
-      const ack = this.player.frame(payload);
+      let ack;
+      try {
+        ack = this.player.frame(payload);
+      } catch (error) {
+        this.pushEvent("sim:error", { frame: payload.frame, message: error.message });
+        return;
+      }
       if (ack) this.pushEvent("sim:ack", ack);
     });
   },

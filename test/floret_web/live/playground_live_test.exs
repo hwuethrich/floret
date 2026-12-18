@@ -110,6 +110,11 @@ defmodule FloretWeb.PlaygroundLiveTest do
     socket
   end
 
+  defp playground(socket) do
+    {:ok, socket} = PlaygroundLive.update(%{page: :playground, params: %{}}, socket)
+    socket
+  end
+
   defp next_frame(socket) do
     %{pid: pid} = socket.private.sim
     assert_receive {:sim_frame, ^pid, frame, _reel, _} = message, 1_000
@@ -121,6 +126,7 @@ defmodule FloretWeb.PlaygroundLiveTest do
   test "a simulation runs after its first frame, keeps its state across sliders and restarts on Run", %{
     socket: socket
   } do
+    socket = playground(socket)
     {:noreply, running} = PlaygroundLive.handle_event("run", %{"source" => @simulation}, socket)
     rendering = evaluated(running, 1)
     assert [["player:render", %{live: true, continue: false}]] = Utils.get_push_events(rendering)
@@ -167,7 +173,58 @@ defmodule FloretWeb.PlaygroundLiveTest do
     assert ["player:frame", %{stop: true}] = List.last(Utils.get_push_events(rerun))
   end
 
+  test "leaving the playground pauses a simulation and returning resumes it", %{socket: socket} do
+    {:noreply, running} = PlaygroundLive.handle_event("run", %{"source" => @simulation}, playground(socket))
+    live = running |> evaluated(1) |> rendered(1)
+    {1, live} = next_frame(live)
+    %{pid: pid} = live.private.sim
+
+    # The player acknowledges a frame while the home page shows. The runner
+    # does not hear about it, so no new frame comes.
+    {:ok, away} = PlaygroundLive.update(@home, live)
+    assert_receive {:sim_frame, ^pid, 2, _, _} = frame, 1_000
+    {:noreply, away} = PlaygroundLive.handle_info(frame, away)
+    {:noreply, away} = PlaygroundLive.handle_event("sim:ack", %{"frame" => 2}, away)
+    assert %{held: %{"frame" => 2}} = away.private.sim
+    refute_receive {:sim_frame, ^pid, 3, _, _}, 200
+    assert Process.alive?(pid)
+
+    {:ok, back} = PlaygroundLive.update(%{page: :playground, params: %{}}, away)
+    assert %{pid: ^pid, held: nil} = back.private.sim
+    assert {3, _} = next_frame(back)
+  end
+
+  test "a frame the player rejects ends the simulation with its message", %{socket: socket} do
+    {:noreply, running} = PlaygroundLive.handle_event("run", %{"source" => @simulation}, playground(socket))
+    live = running |> evaluated(1) |> rendered(1)
+    {1, live} = next_frame(live)
+    %{pid: pid} = live.private.sim
+    assert_receive {:sim_frame, ^pid, 2, _, _} = frame, 1_000
+    {:noreply, live} = PlaygroundLive.handle_info(frame, live)
+
+    {:noreply, stale} = PlaygroundLive.handle_event("sim:error", %{"frame" => 1, "message" => "old"}, live)
+    assert stale.private.sim
+
+    {:noreply, failed} = PlaygroundLive.handle_event("sim:error", %{"frame" => 2, "message" => "too long"}, live)
+    refute Process.alive?(pid)
+    assert is_nil(failed.private.sim)
+    assert failed.assigns.session.error =~ "could not show frame 2: too long"
+  end
+
+  test "the time limit starts after the interval between frames", %{socket: socket} do
+    source = "import Floret\nsimulate(0, fn n, _ -> n + 1 end, &circle(1 + &1), fps: 1)"
+    {:noreply, running} = PlaygroundLive.handle_event("run", %{"source" => source}, playground(socket))
+    live = running |> evaluated(1) |> rendered(1)
+    %{pid: pid} = live.private.sim
+    # At 1 fps frame 1 is due after a second, so the limit starts after that.
+    refute_receive {:sim_watchdog, ^pid, 0}, 1_500
+    assert_received {:sim_frame, ^pid, 1, _, _}
+    Floret.Simulation.Runner.stop(pid)
+  end
+
   test "a slow frame, an exception and a halt end the simulation", %{socket: socket} do
+    socket = playground(socket)
+
     run = fn socket, id, step ->
       source = "import Floret\nsimulate(0, #{step}, &circle(1 + &1))"
       {:noreply, running} = PlaygroundLive.handle_event("run", %{"source" => source}, socket)

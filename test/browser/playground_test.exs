@@ -340,6 +340,35 @@ defmodule FloretWeb.Browser.PlaygroundTest do
     |> show(grain: true, crt: slider(:crt))
     """)
 
+    # Real pointer, click and key events reach a simulation's step. Each
+    # square stays lit once its kind of input has arrived.
+    sketch.("""
+    simulate(%{click: false, pressed: false, held: false, pointer: false}, fn seen, input ->
+      %{seen | click: seen.click or input.clicks != [],
+               pressed: seen.pressed or "k" in input.pressed,
+               held: seen.held or MapSet.member?(input.keys, "h"),
+               pointer: seen.pointer or match?({x, _} when x > 5, input.pointer)}
+    end, fn seen ->
+      [{seen.click, "#ffd700"}, {seen.pressed, "#fa8072"}, {seen.held, "#40e0d0"}, {seen.pointer, "#da70d6"}]
+      |> Enum.map(fn {lit, color} -> square(30) |> colored(if lit, do: color, else: "#808080") end)
+      |> in_row(gap: 4)
+    end)
+    """)
+
+    has_colors(page, [0x808080])
+    stage = stage_canvas(page)
+    Locator.click!(stage)
+    has_colors(page, [0xFFD700])
+    press(page, "k")
+    has_colors(page, [0xFA8072])
+    page |> Page.keyboard() |> Keyboard.down!("h")
+    has_colors(page, [0x40E0D0])
+    page |> Page.keyboard() |> Keyboard.up!("h")
+    %{x: x, y: y, width: width, height: height} = Locator.bounding_box!(stage)
+    page |> Page.mouse() |> Mouse.move!(x + width * 0.65, y + height / 2, steps: 4)
+    has_colors(page, [0xDA70D6])
+    page |> Page.mouse() |> Mouse.move!(0, 0)
+
     sketch.(~s|text("<Floret & you>") \|> save("type.svg")|)
     svg = download_text(page)
     assert svg =~ "&lt;Floret &amp; you&gt;"

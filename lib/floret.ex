@@ -1441,14 +1441,19 @@ defmodule Floret do
     * `pointer`, the pointer's position as `{x, y}` in drawing units,
       or `nil` when it is outside the picture.
     * `down`, which is `true` while the pointer is pressed.
-    * `clicks`, the points clicked since the previous step.
+    * `clicks`, the points clicked that no earlier step has seen.
     * `keys`, a `MapSet` of the keys held down, such as `"a"`,
       `" "` or `"ArrowLeft"`.
-    * `pressed`, the keys that went down since the previous step.
+    * `pressed`, the keys that went down that no earlier step has
+      seen.
     * `music`, what the player hears of the track from `play/3`:
       `volume`, `low`, `mid`, `high` and `pitch` from 0 to 1, and
-      `beat`, which is `true` when a beat came since the previous step.
-      Everything is zero until the music starts.
+      `beat`, which is `true` when a beat came that no earlier step
+      has seen. Everything is zero until the music starts.
+
+  Each click, key press and beat reaches exactly one step. The player
+  shows one frame while the next is computed, so input reaches a step
+  a frame or two after it happens.
 
   Choose **Open in playground** and move the pointer over the picture.
   The fireflies gather around it. Here they gather in the middle.
@@ -1497,11 +1502,14 @@ defmodule Floret do
   In the playground the simulation keeps running while the preview
   shows it. Click the picture before pressing keys. Run starts over.
   Moving a slider keeps the current state unless the starting state
-  changed. The preview footer shows the frame rate and how long each
+  changed. Read sliders at the top of the sketch or in the view. A
+  slider that only the step reads gets no control and keeps its
+  default. The preview footer shows the frame rate and how long each
   step takes. When a step needs longer than a frame, the frame rate
-  drops while `dt` stays the same. Elsewhere, such as in these docs, in `save/2` or inside
-  another picture, a simulation plays its first `seconds:` without
-  input. Each pre-rendered frame stores the whole drawing, so keep
+  drops while `dt` stays the same.
+
+  Elsewhere, such as in these docs, in `save/2` or inside another
+  picture, a simulation plays its first `seconds:` without input. Each pre-rendered frame stores the whole drawing, so keep
   `seconds:` and `fps:` low for large drawings. The picture is framed
   around the starting state, or 200 by 200 when that is empty. Pass
   `show(size: {w, h})` for a drawing that moves or grows.
