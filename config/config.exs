@@ -13,7 +13,7 @@ config :esbuild,
     args: ~w(assets/js/app.js --bundle --format=esm --loader:.mp3=dataurl
       --entry-names=[name] --outdir=public/assets
       --alias:local_live_view=./deps/local_live_view/local-live-view/assets/local_live_view/index.ts
-      --alias:@swmansion/popcorn=../out/index.mjs
+      --alias:@swmansion/popcorn=./assets/js/popcorn.js
       --alias:floret/functions=../out/functions.js
       --external:../out/*)
   ]
