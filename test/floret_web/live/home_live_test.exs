@@ -22,7 +22,7 @@ defmodule FloretWeb.HomeLiveTest do
     {:ok, editor} = PlaygroundLive.mount(%{}, %{}, %Socket{})
 
     assert Enum.map(Gallery.sketches(), & &1.id) ==
-             ~w(alpine_dusk paper_butterfly disco_garden fireworks boing fireflies)
+             ~w(alpine_dusk paper_butterfly disco_garden fireworks boing fireflies truchet_tiles afterglow sunflower kaleidoscope inchworm orrery)
 
     for sketch <- Gallery.sketches() do
       path = Router.example_path(sketch.id)
@@ -31,7 +31,13 @@ defmodule FloretWeb.HomeLiveTest do
       {:noreply, page} = AppLive.handle_params(params, path, app)
       assert page.assigns.route.page == :playground
       {:ok, opened} = PlaygroundLive.update(page.assigns.route, editor)
-      scene = Floret.Script.eval(opened.assigns.document.source)
+      # Truchet tiles ends in save/2, and the gallery shows the saved picture.
+      scene =
+        case Floret.Script.eval(opened.assigns.document.source) do
+          %Floret.Export{picture: picture} -> picture
+          scene -> scene
+        end
+
       assert JSON.decode!(sketch.reel) == Asobi.to_reel(%{scene | song: nil})
       if sketch.id == "disco_garden", do: assert(scene.song["src"] == "assets/groove.mp3")
     end

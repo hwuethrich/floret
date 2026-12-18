@@ -914,7 +914,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
     assert Locator.inner_text!(asobi) =~ "asobi’s player draws"
 
     gallery = Page.locator(page, ".sketches")
-    assert gallery |> Locator.get_by_role(:link) |> Locator.count!() == 6
+    assert gallery |> Locator.get_by_role(:link) |> Locator.count!() == 12
 
     watch_motion(home)
     pause = Locator.get_by_role(home, :button, name: "Pause")
@@ -1063,7 +1063,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
         |> Locator.locator("article")
         |> Locator.evaluate_all!("cards => new Set(cards.map(card => card.getBoundingClientRect().left)).size")
 
-      assert columns == if(width == 760, do: 3, else: 1), "Gallery columns at #{width}"
+      assert columns == if(width == 760, do: 3, else: 2), "Gallery columns at #{width}"
       assert_no_overflow(page, "Overflow at #{width}")
       assert list |> Locator.locator("code") |> Locator.evaluate!("el => el.scrollWidth <= el.clientWidth")
       assert home |> Locator.locator("code") |> Locator.evaluate!("el => el.scrollWidth <= el.clientWidth")

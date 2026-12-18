@@ -222,7 +222,7 @@ defmodule FloretWeb.HomeLive do
       <p class="mt-3 mb-0 text-[17px] leading-normal max-tablet:text-center">
         Open a sketch to change its code.
       </p>
-      <div class="sketches mx-auto mt-7.5 grid max-w-[440px] grid-cols-1 gap-8 tablet:mt-9.5 tablet:max-w-none tablet:grid-cols-3 tablet:gap-3.5 desktop:gap-6">
+      <div class="sketches mt-7.5 grid grid-cols-2 gap-x-3 gap-y-6 tablet:mt-9.5 tablet:grid-cols-3 tablet:gap-x-3.5 tablet:gap-y-8 desktop:gap-6">
         <article
           :for={sketch <- @gallery}
           id={"gallery-#{sketch.id}"}
@@ -235,7 +235,12 @@ defmodule FloretWeb.HomeLive do
             class="block text-inherit no-underline hover:text-berry"
             patch={Router.example_path(sketch.id)}
           >
-            <canvas class="block w-full rounded-xl" width="640" height="360" aria-hidden="true"></canvas>
+            <canvas
+              class="block w-full rounded-xl ring-1 ring-[#1f241f14]"
+              width="640"
+              height="360"
+              aria-hidden="true"
+            ></canvas>
             <span class="mt-3 flex items-center gap-1.5 font-[550]">
               {sketch.label} <.icon name="tabler-arrow-up-right" class="size-[1.1em]" />
               <.icon
@@ -245,7 +250,7 @@ defmodule FloretWeb.HomeLive do
               />
             </span>
           </.link>
-          <.motion_button class="right-2.5 bottom-12.5 size-8.25 bg-[#16142dc2] text-white hover:bg-[#5035a8]" />
+          <.motion_button class="right-1.5 bottom-[42px] size-7 bg-[#16142dc2] text-white hover:bg-[#5035a8] tablet:right-2.5 tablet:bottom-12.5 tablet:size-8.25" />
         </article>
       </div>
       <div class="mt-11 flex justify-center tablet:mt-14">

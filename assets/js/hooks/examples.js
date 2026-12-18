@@ -49,7 +49,11 @@ export const MotionPreview = {
       const [r, g, b, a] = reel.background;
       this.el.querySelector("canvas").style.backgroundColor = `rgb(${r} ${g} ${b} / ${a})`;
     }
-    this.player = playback(this.el, this.el.querySelector("button"), preparePreview(this.el, reel).draw);
+    const preview = preparePreview(this.el, reel);
+    const button = this.el.querySelector("button");
+    // A still picture has nothing to play.
+    if (!preview.moving) button.style.display = "none";
+    this.player = playback(this.el, button, preview.draw);
   },
 
   destroyed() { this.player.destroy(); }
