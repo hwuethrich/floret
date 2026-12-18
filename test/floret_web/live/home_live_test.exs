@@ -22,7 +22,7 @@ defmodule FloretWeb.HomeLiveTest do
     {:ok, editor} = PlaygroundLive.mount(%{}, %{}, %Socket{})
 
     assert Enum.map(Gallery.sketches(), & &1.id) ==
-             ~w(alpine_dusk paper_butterfly disco_garden fireworks boing off_air)
+             ~w(alpine_dusk paper_butterfly disco_garden fireworks boing fireflies)
 
     for sketch <- Gallery.sketches() do
       path = Router.example_path(sketch.id)
