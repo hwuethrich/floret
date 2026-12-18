@@ -10,7 +10,9 @@ defmodule FloretWeb.Playground.Examples do
        color_theory: "Color theory",
        boing: "Boing!",
        fireflies: "Fireflies",
-       comet_tails: "Comet tails"
+       comet_tails: "Comet tails",
+       clock: "Clock",
+       aurora: "Aurora"
      ]},
     {:patterns, "Generative art",
      [
@@ -19,7 +21,12 @@ defmodule FloretWeb.Playground.Examples do
        alpine_dusk: "Alpine dusk",
        paper_butterfly: "Paper butterfly",
        string_art: "String art",
-       chladni_plates: "Chladni plates"
+       chladni_plates: "Chladni plates",
+       fractal_tree: "Fractal tree",
+       maze: "Maze",
+       moire: "Moiré",
+       harmonograph: "Harmonograph",
+       hex_quilt: "Hex quilt"
      ]},
     {:interactive, "Play with it",
      [
@@ -30,7 +37,8 @@ defmodule FloretWeb.Playground.Examples do
        paper_boat: "Paper boat",
        pocket_drums: "Pocket drums",
        sing_to_me: "Sing to me",
-       glass_harp: "Glass harp"
+       glass_harp: "Glass harp",
+       falling_sand: "Falling sand"
      ]},
     {:advanced, "Going further",
      [
@@ -43,7 +51,9 @@ defmodule FloretWeb.Playground.Examples do
        afterglow: "Afterglow",
        suminagashi: "Suminagashi",
        event_horizon: "Event horizon",
-       lit_cube: "Lit cube"
+       lit_cube: "Lit cube",
+       flock: "Flock",
+       double_pendulum: "Double pendulum"
      ]}
   ]
 

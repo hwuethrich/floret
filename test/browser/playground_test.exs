@@ -1,6 +1,8 @@
 defmodule FloretWeb.Browser.PlaygroundTest do
   use FloretWeb.BrowserCase, async: true
 
+  alias FloretWeb.Playground.Examples
+
   @moduletag browser: :playground
   @moduletag timeout: 180_000
 
@@ -233,7 +235,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
              ["Getting started", "Generative art", "Play with it", "Going further"]
 
     examples = groups |> Locator.locator("option") |> Locator.evaluate_all!("options => options.map(o => o.value)")
-    assert examples |> Enum.uniq() |> length() == 30
+    assert examples == for(group <- Examples.groups(), entry <- group.examples, do: Atom.to_string(entry.id))
     Locator.select_option!(picker, "cellular_automata")
     Page.wait_for_url!(page, url <> "playground?load=example:cellular_automata")
     assert Locator.input_value!(source) =~ "Stream.iterate"
@@ -1121,7 +1123,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
           alpine_dusk: "patterns",
           paper_butterfly: "patterns",
           fireworks: "advanced",
-          boing: "basics",
+          fractal_tree: "patterns",
           fireflies: "basics",
           disco_garden: "advanced"
         ] do
