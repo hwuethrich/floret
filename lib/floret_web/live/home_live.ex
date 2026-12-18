@@ -289,44 +289,39 @@ defmodule FloretWeb.HomeLive do
       </p>
 
       <div class={[
-        "grid grid-cols-1 items-start gap-x-[7%] gap-y-10 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]",
         "[&_p]:leading-[1.6] [&_p]:text-[#3d423d] tablet:[&_p]:text-[17px]",
         "[&_a]:text-berry-dark [&_a]:underline-offset-3"
       ]}>
-        <div>
-          <h3 class="mt-0 mb-4.5 font-serif text-[clamp(29px,2.6vw,37px)] leading-[1.2] font-semibold tracking-[-.04em]">
-            How it works
-          </h3>
-          <p class="m-0">
-            Floret has no server. Your browser downloads a few static files once,
-            and everything else happens in this tab.
-          </p>
-          <ol class="mt-6 mb-0 grid list-none gap-5 p-0">
-            <.how_step step={1} title="The Erlang VM, in WebAssembly.">
-              <a href="https://popcorn.swmansion.com/" target="_blank" rel="noopener">Popcorn</a>
-              by Software Mansion compiles the BEAM to WebAssembly and starts it in a web worker.
-              Elixir, Phoenix LiveView and Floret load into it as ordinary bytecode.
-            </.how_step>
-            <.how_step step={2} title="LiveView, without a socket.">
-              Pressing <strong>Run</strong>, moving a slider or dragging a number on this page sends a
-              LiveView event.
-              <a href="https://local-live-view.hexdocs.pm/" target="_blank" rel="noopener">LocalLiveView</a>
-              delivers it to the worker instead of a server.
-            </.how_step>
-            <.how_step step={3} title="Your sketch, in Elixir.">
-              LiveView handles the event, Elixir compiles and runs your sketch, and Floret turns the
-              picture into a compact animation reel.
-            </.how_step>
-            <.how_step step={4} title="Drawn by asobi.">
-              asobi’s player animates the reel on a canvas without calling the VM again.
-            </.how_step>
-          </ol>
-          <p class="mt-6 mb-0">
-            Because it is the real Erlang VM, your sketches can define modules and protocols,
-            pattern match and pipe like any other Elixir code.
-          </p>
-        </div>
+        <h3 class="mt-0 mb-4.5 font-serif text-[clamp(29px,2.6vw,37px)] leading-[1.2] font-semibold tracking-[-.04em]">
+          How it works
+        </h3>
+        <p class="m-0 max-w-[46em]">
+          Floret has no server. Your browser downloads a few static files once, and everything
+          else happens in this tab. It is the real Erlang VM, so your sketches can define modules
+          and protocols, pattern match and pipe like any other Elixir code.
+        </p>
         <.how_diagram />
+        <ol class="mt-[clamp(32px,4vw,48px)] mb-0 grid list-none grid-cols-1 gap-x-[clamp(24px,3vw,40px)] gap-y-7 p-0 tablet:grid-cols-2 desktop:grid-cols-4">
+          <.how_step step={1} title="The BEAM in your tab.">
+            <a href="https://popcorn.swmansion.com/" target="_blank" rel="noopener">Popcorn</a>
+            by Software Mansion runs the Erlang VM as WebAssembly in a web worker. Elixir,
+            LiveView and Floret load into it as ordinary bytecode.
+          </.how_step>
+          <.how_step step={2} title="LiveView, no socket.">
+            Pressing <strong>Run</strong>, moving a slider or dragging a number sends a LiveView
+            event.
+            <a href="https://local-live-view.hexdocs.pm/" target="_blank" rel="noopener">LocalLiveView</a>
+            delivers it to the worker instead of a server.
+          </.how_step>
+          <.how_step step={3} title="Your sketch, in Elixir.">
+            LiveView handles the event, Elixir runs your sketch, and Floret turns the picture into
+            a compact animation reel.
+          </.how_step>
+          <.how_step step={4} title="Drawn by asobi.">
+            asobi’s player animates the reel on a canvas, frame by frame, without calling the VM
+            again until something changes.
+          </.how_step>
+        </ol>
       </div>
     </section>
     """
@@ -338,12 +333,12 @@ defmodule FloretWeb.HomeLive do
 
   defp how_step(assigns) do
     ~H"""
-    <li class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5">
-      <.step_badge step={@step} class="mt-0.5" />
-      <p class="m-0">
-        <strong class="font-[620] text-[#1f241f]">{@title}</strong>
-        {render_slot(@inner_block)}
-      </p>
+    <li class="min-w-0">
+      <div class="flex items-center gap-2.5">
+        <.step_badge step={@step} />
+        <strong class="font-[620] text-[#1f241f] tablet:text-[17px]">{@title}</strong>
+      </div>
+      <p class="mt-2 mb-0">{render_slot(@inner_block)}</p>
     </li>
     """
   end
@@ -367,65 +362,55 @@ defmodule FloretWeb.HomeLive do
     """
   end
 
-  # A picture of the browser tab from the steps above. Its labels repeat the
-  # steps, so screen readers hear a short summary instead.
+  # A picture of the browser tab, numbered like the steps below it. Its labels
+  # repeat the steps, so screen readers hear a short summary instead. Wide
+  # screens show the flow from left to right, narrow ones from top to bottom.
   defp how_diagram(assigns) do
     ~H"""
-    <figure class="m-0 font-system text-[14px] leading-[1.35]">
+    <figure class="m-0 mt-[clamp(28px,3.5vw,44px)] font-system text-[14px] leading-[1.35]">
       <figcaption class="sr-only">
         Inside the browser tab, the page sends events to a web worker running the Erlang VM,
         and gets back reels for asobi’s player. The tab only downloads static files.
       </figcaption>
       <div
         id="how-diagram"
-        class="overflow-hidden rounded-2xl border border-[#ecc6c3] bg-paper shadow-[0_22px_44px_-26px_#8d113d66]"
+        class="overflow-hidden rounded-2xl border border-[#ecc6c3] bg-paper shadow-[0_24px_48px_-28px_#8d113d66]"
         aria-hidden="true"
       >
-        <div class="flex items-center gap-1.5 border-b border-[#f3d8d5] bg-[#fff5f3] px-3.5 py-2.5">
+        <div class="flex items-center gap-1.5 border-x-0 border-t-0 border-b border-solid border-[#f3d8d5] bg-[#fff5f3] px-4 py-2.5">
           <span class="size-2.5 rounded-full bg-[#f4a9a3]"></span>
           <span class="size-2.5 rounded-full bg-[#f6d08a]"></span>
           <span class="size-2.5 rounded-full bg-[#a9d59a]"></span>
-          <span class="ml-2.5 min-w-0 flex-1 truncate rounded-full bg-white px-3 py-1 text-[12.5px] text-[#727672]">
+          <span class="mx-auto w-[min(100%-40px,340px)] truncate rounded-full bg-white px-3 py-1 text-center text-[12.5px] text-[#727672]">
             This tab
           </span>
         </div>
-        <div class="grid gap-y-1 p-3.5 tablet:p-5">
-          <div class="text-[12px] font-semibold tracking-[.08em] text-[#8d8f8a] uppercase">Page</div>
-          <div class="grid grid-cols-2 gap-3">
-            <.diagram_box icon="tabler-adjustments-horizontal" title="Editor and sliders" step={2}>
-              you change something
-            </.diagram_box>
-            <.diagram_box icon="tabler-player-play" title="asobi player" step={4}>
-              draws the canvas
-            </.diagram_box>
-          </div>
-          <div class="grid grid-cols-2 gap-3 py-1.5 text-[13px] font-medium text-berry-dark">
-            <span class="flex items-center justify-center gap-1">
-              <.icon name="tabler-arrow-down" class="size-4" /> event
-            </span>
-            <span class="flex items-center justify-center gap-1">
-              <.icon name="tabler-arrow-up" class="size-4" /> reel
-            </span>
-          </div>
-          <div class="rounded-xl bg-forest p-3 text-white tablet:p-4">
-            <div class="flex items-center gap-2">
-              <.step_badge step={1} dark />
-              <div class="min-w-0">
-                <div class="font-semibold">Web worker</div>
-                <div class="text-[12.5px] text-[#bfe0cf]">Popcorn: the Erlang VM in WebAssembly</div>
-              </div>
+        <div class="grid grid-cols-1 items-center gap-2 px-4 pt-6 pb-5 tablet:px-7 desktop:grid-cols-[minmax(0,1fr)_auto_minmax(0,2.6fr)_auto_minmax(0,1fr)] desktop:gap-3 desktop:pt-8 desktop:pb-7">
+          <.page_box icon="tabler-adjustments-horizontal" title="Editor and sliders" step={2}>
+            you change something
+          </.page_box>
+          <.flow_arrow label="event" />
+          <div class="relative rounded-xl bg-forest p-3.5 text-white tablet:p-4">
+            <.step_badge step={1} dark class="absolute -top-2.5 -left-2" />
+            <div class="text-center">
+              <div class="font-semibold">Web worker</div>
+              <div class="text-[12.5px] text-[#bfe0cf]">Popcorn: the Erlang VM in WebAssembly</div>
             </div>
-            <div class="relative mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-1">
+            <div class="relative mt-3.5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-1.5">
               <.step_badge step={3} dark class="absolute -top-2.5 -right-2 z-1" />
-              <.worker_box title="Phoenix LiveView" note="handles the event" />
+              <.worker_box title="LiveView" note="handles the event" />
               <.icon name="tabler-chevron-right" class="size-4 self-center text-[#ffadba]" />
               <.worker_box title="Elixir" note="runs your sketch" />
               <.icon name="tabler-chevron-right" class="size-4 self-center text-[#ffadba]" />
               <.worker_box title="Floret" note="builds the reel" />
             </div>
           </div>
+          <.flow_arrow label="reel" />
+          <.page_box icon="tabler-player-play" title="asobi player" step={4}>
+            draws the canvas
+          </.page_box>
         </div>
-        <div class="flex items-center gap-2.5 border-x-0 border-t border-b-0 border-dashed border-[#ecc6c3] bg-[#fffaf8] px-3.5 py-3 text-[13px] text-[#5d625d] tablet:px-5">
+        <div class="flex items-center justify-center gap-2.5 border-x-0 border-t border-b-0 border-dashed border-[#ecc6c3] bg-[#fffaf8] px-4 py-3 text-[13px] text-[#5d625d] tablet:px-7">
           <.icon name="tabler-server-off" class="size-5 shrink-0 text-berry" />
           <span>
             <strong class="font-semibold text-[#1f241f]">No app server.</strong>
@@ -437,18 +422,32 @@ defmodule FloretWeb.HomeLive do
     """
   end
 
+  attr :label, :string, required: true
+
+  defp flow_arrow(assigns) do
+    ~H"""
+    <div class="flex items-center justify-center gap-1 text-[13px] font-medium text-berry-dark desktop:flex-col desktop:gap-0.5">
+      <.icon name="tabler-arrow-right" class="size-4 max-desktop:rotate-90" />
+      <span>{@label}</span>
+    </div>
+    """
+  end
+
   attr :icon, :string, required: true
   attr :title, :string, required: true
   attr :step, :integer, required: true
   slot :inner_block, required: true
 
-  defp diagram_box(assigns) do
+  defp page_box(assigns) do
     ~H"""
-    <div class="relative rounded-xl border border-[#ecdcda] bg-white px-3 py-2.5">
+    <div class="relative rounded-xl border border-[#ecdcda] bg-white px-3.5 py-3 max-desktop:mx-auto max-desktop:w-full max-desktop:max-w-[300px]">
       <.step_badge step={@step} class="absolute -top-2.5 -right-2" />
-      <.icon name={@icon} class="size-5 text-berry" />
-      <div class="mt-1 font-semibold text-[#1f241f]">{@title}</div>
-      <div class="text-[12.5px] text-[#6b706b]">{render_slot(@inner_block)}</div>
+      <div class="text-[11px] font-semibold tracking-[.08em] text-[#8d8f8a] uppercase">Page</div>
+      <div class="mt-1.5 flex items-center gap-2">
+        <.icon name={@icon} class="size-5 shrink-0 text-berry" />
+        <div class="font-semibold text-[#1f241f]">{@title}</div>
+      </div>
+      <div class="mt-0.5 text-[12.5px] text-[#6b706b]">{render_slot(@inner_block)}</div>
     </div>
     """
   end
