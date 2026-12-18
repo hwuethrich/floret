@@ -17,7 +17,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
   """
 
   @animations ~w(hello_floret inchworm boing fireflies comet_tails sunflower paper_butterfly kaleidoscope orrery
-                 fireworks disco_garden afterglow event_horizon)
+                 fireworks disco_garden afterglow event_horizon pebbles paper_boat game_of_life suminagashi)
   @composited ~w(comet_tails sunflower chladni_plates cellular_automata paper_butterfly fireworks afterglow
                  event_horizon lit_cube)
 
@@ -232,7 +232,7 @@ defmodule FloretWeb.Browser.PlaygroundTest do
              ["Getting started", "Generative art", "Play with it", "Going further"]
 
     examples = groups |> Locator.locator("option") |> Locator.evaluate_all!("options => options.map(o => o.value)")
-    assert examples |> Enum.uniq() |> length() == 26
+    assert examples |> Enum.uniq() |> length() == 30
     Locator.select_option!(picker, "cellular_automata")
     Page.wait_for_url!(page, url <> "playground?load=example:cellular_automata")
     assert Locator.input_value!(source) =~ "Stream.iterate"

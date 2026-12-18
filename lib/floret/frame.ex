@@ -5,6 +5,7 @@ defmodule Floret.Frame do
   alias Floret.Style
 
   def at(%Scene{} = scene, t), do: %{scene | picture: at(scene.picture, t), song: nil, screen: %{}}
+  def at(%Floret.Simulation{} = sim, t), do: sim |> Floret.Simulation.scene_at(t) |> at(t)
 
   def at(%Picture{node: {:delay, lag, pic}}, t), do: at(pic, t - lag)
   def at(%Picture{node: {:react, _, pic}}, _), do: at(pic, 0)

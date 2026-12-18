@@ -1,5 +1,5 @@
 import groove from "../../audio/groove.mp3";
-import { liveInput, liveStats } from "./live.js";
+import { heardMusic, liveInput, liveStats } from "./live.js";
 
 // asobi keeps its clock running between updates. Offset an outer loop so
 // changing its period preserves its current position in the cycle.
@@ -48,7 +48,9 @@ export function mountPlayer(preview) {
   stop.onclick = stopAudio;
   let previous, lastRevision, downloadUrl;
   const input = liveInput(preview, stage);
-  const stats = liveStats(preview);
+  const stats = liveStats(preview.querySelector("#sim-stats"));
+  const music = heardMusic();
+  let listening = false;
 
   // LiveView owns the label and filename. Blob URLs belong to this player.
   function sync() {
@@ -57,35 +59,30 @@ export function mountPlayer(preview) {
     else download.removeAttribute("href");
   }
 
-  // PROTOTYPE: one frame of a live simulation. update() checks the reel
-  // itself, so skip the slider bookkeeping and the separate check in present().
-  function frame_(payload) { return frame(payload); }
-  function frame({ frame, reel, stats: beam, stop: stopped }) {
+  // One frame of a running simulation. Returns the acknowledgement with the
+  // input since the previous frame. update() checks the reel itself.
+  function frame({ frame, reel, stats: timing, stop: stopped }) {
     if (stopped) {
-      window.floretSimFrame = null;
       input.stop();
-      stats.stop();
+      stats.clear();
       return null;
     }
-    const start = performance.now();
     if (player.update(reel) !== reel) throw new Error("asobi could not display this frame.");
-    const update_ms = performance.now() - start;
-    stats.record({ frame, ...beam, update_ms, bytes: window.simMeasureBytes ? JSON.stringify(reel).length : undefined });
-    return { frame, update_ms, ...input.take() };
+    stats.frame(timing);
+    const events = { frame, ...input.take() };
+    if (listening) events.music = music.take();
+    return events;
   }
 
-  function present({ reel, file, interactive, revision, live }) {
+  // `keep` means a slider changed a running simulation. Its next frame
+  // replaces the current one, so showing the starting state would flicker.
+  function present({ reel, file, interactive, revision, live, continue: keep }) {
     if (live) input.start(reel.view);
     else input.stop();
-    // PROTOTYPE: transport: :direct calls this through Popcorn.JS.run and takes the input as its answer.
-    window.floretSimFrame = live ? (frame, json, beam) => {
-      if (!window.floretSimFrame) return null;
-      const start = performance.now();
-      const reel = JSON.parse(json);
-      const parse_ms = performance.now() - start;
-      const ack = frame_({ frame, reel, stats: { ...beam, parse_ms } });
-      return ack;
-    } : null;
+    if (!keep) stats.clear();
+    // A simulation with a song tells its steps what the player hears.
+    if (!keep) music.reset();
+    listening = Boolean(live && reel.song);
     const checked = window.AsobiCheck.reel(reel);
     if (lastRevision !== revision) stopAudio();
     const [kind, word] = checked.scene;
@@ -94,7 +91,7 @@ export function mountPlayer(preview) {
       const delay = loopDelay(player, previous, word.every);
       if (delay) word.delay = delay;
     }
-    if (player.update(checked) !== checked) throw new Error("asobi could not display this reel.");
+    if (!keep && player.update(checked) !== checked) throw new Error("asobi could not display this reel.");
     lastRevision = revision;
     previous = loop ? { revision, is: word.is, every: word.every, delay: word.delay || 0 } : null;
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);

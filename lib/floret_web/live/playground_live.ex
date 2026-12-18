@@ -5,25 +5,26 @@ defmodule FloretWeb.PlaygroundLive do
   import Phoenix.LiveView, only: [push_event: 3, put_private: 3]
 
   alias Floret.Evaluator
+  alias Floret.Simulation.Runner
   alias FloretWeb.Editor
   alias FloretWeb.Player
   alias FloretWeb.Playground.Document
   alias FloretWeb.Playground.Session
   alias Phoenix.LiveView.JS
 
-  # PROTOTYPE: the longest a live simulation may take for one frame.
+  # The longest a simulation may take for one frame.
   @sim_limit 1_000
 
+  # A running simulation and the evaluation in progress live in private,
+  # so frames never re-render the page.
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
-     assign(socket,
-       document: Document.initial(),
-       session: %Session{},
-       route: nil,
-       initialized: false,
-       live: nil
-     )}
+     socket
+     |> assign(document: Document.initial(), session: %Session{}, route: nil, initialized: false)
+     |> put_private(:sim, nil)
+     |> put_private(:pending, nil)
+     |> put_private(:evaluation, nil)}
   end
 
   @impl true
@@ -102,13 +103,13 @@ defmodule FloretWeb.PlaygroundLive do
   end
 
   def handle_event("player:rendered", %{"request_id" => id}, socket) do
-    socket = transition(socket, Session.rendered(socket.assigns.session, id))
-    {:noreply, start_sim(socket, id)}
+    socket = start_sim(socket, id)
+    {:noreply, transition(socket, Session.rendered(socket.assigns.session, id))}
   end
 
-  # PROTOTYPE: each acknowledgement carries the input since the last one.
+  # Each acknowledgement carries the input since the previous one.
   def handle_event("sim:ack", %{"frame" => frame} = params, %{private: %{sim: %{pid: pid}}} = socket) do
-    Floret.Sim.ack(pid, frame, params)
+    Runner.ack(pid, frame, params)
     Process.send_after(self(), {:sim_watchdog, pid, frame}, @sim_limit)
     {:noreply, socket}
   end
@@ -121,20 +122,15 @@ defmodule FloretWeb.PlaygroundLive do
 
   @impl true
   def handle_info({:evaluated, id, result}, socket) do
-    socket = if live = result["live"], do: assign(socket, :live, {id, live}), else: socket
+    {socket, result} = take_result(socket, id, result)
     {:noreply, transition(socket, Session.evaluated(socket.assigns.session, id, result))}
   end
 
-  def handle_info({:sim_frame, pid, frame, reel, stats}, %{private: %{sim: %{pid: pid}}} = socket) do
+  def handle_info({:sim_frame, pid, frame, reel, stats}, %{private: %{sim: %{pid: pid} = sim}} = socket) do
     {:noreply,
      socket
-     |> put_private(:sim, %{pid: pid, frame: frame})
+     |> put_private(:sim, %{sim | frame: frame})
      |> push_event("player:frame", %{frame: frame, reel: reel, stats: stats})}
-  end
-
-  def handle_info({:sim_alive, pid, frame}, %{private: %{sim: %{pid: pid}}} = socket) do
-    Process.send_after(self(), {:sim_watchdog, pid, frame}, @sim_limit)
-    {:noreply, put_private(socket, :sim, %{pid: pid, frame: frame})}
   end
 
   def handle_info({:sim_error, pid, message}, %{private: %{sim: %{pid: pid}}} = socket) do
@@ -143,8 +139,13 @@ defmodule FloretWeb.PlaygroundLive do
 
   # A frame that never arrived means step or view is still running.
   def handle_info({:sim_watchdog, pid, frame}, %{private: %{sim: %{pid: pid, frame: frame}}} = socket) do
-    Floret.Sim.stop(pid)
+    Runner.stop(pid)
     {:noreply, sim_failed(socket, "The simulation stopped: one frame took longer than #{@sim_limit} ms.")}
+  end
+
+  # A step returned {:halt, state}. Its last frame stays on screen.
+  def handle_info({:DOWN, _, :process, pid, :normal}, %{private: %{sim: %{pid: pid}}} = socket) do
+    {:noreply, socket |> put_private(:sim, nil) |> push_event("player:frame", %{stop: true})}
   end
 
   def handle_info({:DOWN, _, :process, pid, reason}, %{private: %{sim: %{pid: pid}}} = socket) do
@@ -153,18 +154,39 @@ defmodule FloretWeb.PlaygroundLive do
 
   def handle_info(_stale, socket), do: {:noreply, socket}
 
-  # The running simulation lives in private so its frames never re-render the page.
-  defp start_sim(%{assigns: %{live: {id, live}}} = socket, id) do
-    socket = stop_sim(socket)
-    {:ok, pid} = Floret.Sim.start(live, self())
+  # A new drawing replaces the running simulation before the player shows
+  # it. A slider that leaves the starting state alone continues the current
+  # state with the new code instead, and the player keeps the current frame.
+  # A failed evaluation leaves the simulation running behind its error.
+  defp take_result(%{private: %{evaluation: {id, mode}}} = socket, id, %{"ok" => true} = result) do
+    socket = put_private(socket, :evaluation, nil)
+    sim = result["live"]
+
+    case socket.private.sim do
+      %{pid: pid, initial: initial} when mode == :rerun and not is_nil(sim) and initial == sim.initial ->
+        Runner.swap(pid, sim)
+        {socket, Map.put(result, "continue", true)}
+
+      _ ->
+        socket = stop_sim(socket)
+        {if(sim, do: put_private(socket, :pending, {id, sim}), else: socket), result}
+    end
+  end
+
+  defp take_result(socket, _id, result), do: {socket, result}
+
+  defp start_sim(%{private: %{pending: {id, sim}}} = socket, id) do
+    socket = socket |> stop_sim() |> put_private(:pending, nil)
+    {:ok, pid} = Runner.start(sim, self())
     Process.monitor(pid)
-    socket |> assign(:live, nil) |> put_private(:sim, %{pid: pid, frame: 0})
+    Process.send_after(self(), {:sim_watchdog, pid, 0}, @sim_limit)
+    put_private(socket, :sim, %{pid: pid, frame: 0, initial: sim.initial})
   end
 
   defp start_sim(socket, _id), do: socket
 
   defp stop_sim(%{private: %{sim: %{pid: pid}}} = socket) do
-    Floret.Sim.stop(pid)
+    Runner.stop(pid)
     socket |> put_private(:sim, nil) |> push_event("player:frame", %{stop: true})
   end
 
@@ -186,7 +208,9 @@ defmodule FloretWeb.PlaygroundLive do
 
       {:evaluate, id, source, values, mode} ->
         Evaluator.submit(source, values, id, mode)
-        socket |> assign(:live, nil) |> stop_sim()
+        socket = socket |> put_private(:evaluation, {id, mode}) |> put_private(:pending, nil)
+        # Run starts over. A slider decides once the result arrives.
+        if mode == :run, do: stop_sim(socket), else: socket
 
       {:render, payload} ->
         push_event(socket, "player:render", payload)

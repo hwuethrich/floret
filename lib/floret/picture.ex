@@ -93,6 +93,8 @@ defmodule Floret.Picture do
 
   @doc false
   def coerce(%__MODULE__{} = pic), do: pic
+  # Inside another picture a simulation plays its pre-rendered frames.
+  def coerce(sim) when is_struct(sim, Floret.Simulation), do: Floret.Simulation.bake(sim)
 
   def coerce(items) do
     if Enumerable.impl_for(items) do

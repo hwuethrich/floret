@@ -171,7 +171,17 @@ defmodule Floret.Motion do
         Picture.coerce(frame)
       end
 
-    box = frames |> Enum.map(& &1.box) |> Enum.reduce(&G.union/2)
-    Picture.new({:frames, Map.put(track, :base, pic), frames}, box)
+    frames(Map.put(track, :base, pic), frames)
+  end
+
+  @doc false
+  # Pictures shown one after another, evenly spread over `seconds`.
+  def frames(pics, seconds) when is_number(seconds) do
+    frames(%{every: seconds, n: length(pics), base: Picture.empty()}, pics)
+  end
+
+  def frames(track, pics) do
+    box = pics |> Enum.map(& &1.box) |> Enum.reduce(&G.union/2)
+    Picture.new({:frames, track, pics}, box)
   end
 end

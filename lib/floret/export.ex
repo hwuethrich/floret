@@ -6,6 +6,9 @@ defmodule Floret.Export do
   @enforce_keys [:picture, :name, :data, :mime]
   defstruct [:picture, :name, :data, :mime]
 
+  @typedoc "The saved value, which may be a picture, a scene or a simulation, and the file."
+  @type t :: %__MODULE__{picture: term(), name: String.t(), data: binary(), mime: String.t()}
+
   @vendor Path.expand("../../assets/vendor/asobi", __DIR__)
   for file <- ~w(LICENSE check.js paint.js screen.js player.js) do
     @external_resource Path.join(@vendor, file)

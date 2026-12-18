@@ -135,7 +135,7 @@
     @apply pointer-events-none absolute inset-x-0 z-1 row-start-1 row-end-2 gap-2 opacity-0 motion-safe:transition-opacity motion-safe:duration-200;
     & > * { @apply rounded-control bg-stage/65 text-white backdrop-blur-sm; }
     & h2 { @apply px-3 py-2.5; }
-    & :is(a, #details) { @apply px-2.5 py-1.75 text-xs; }
+    & :is(a, #details, #sim-stats) { @apply px-2.5 py-1.75 text-xs; }
     & :is(button, a) { @apply pointer-events-auto hover:bg-stage/90; }
     & .text-hint { @apply text-white; }
     .preview:hover &, .preview:has(:focus-visible) & { @apply opacity-100; }

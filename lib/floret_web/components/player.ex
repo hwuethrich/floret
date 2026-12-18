@@ -91,7 +91,16 @@ defmodule FloretWeb.Player do
           hidden={is_nil(@preview.download)}
           download={@preview.download && @preview.download.name}
         >{@preview.download && @preview.download.label}</a>
-        <span id="details" class="ml-auto shrink-0 font-mono">{@preview.details}</span>
+        <span
+          id="sim-stats"
+          class="ml-auto shrink-0 font-mono empty:hidden max-sm:hidden"
+          title="Frames shown in the last second out of the requested rate, and the average time Elixir needs to compute one"
+          phx-update="ignore"
+        ></span>
+        <span
+          id="details"
+          class="ml-auto shrink-0 font-mono sm:[#sim-stats:not(:empty)+&]:ml-3"
+        >{@preview.details}</span>
       </footer>
     </section>
     """

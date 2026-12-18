@@ -78,13 +78,13 @@ defmodule Floret.Evaluator do
       %Floret.Export{picture: pic, name: name, mime: mime, data: data} ->
         Map.put(render(pic, sliders), "file", %{"name" => name, "mime" => mime, "data" => data})
 
-      # PROTOTYPE: draw the first state now. The playground starts Floret.Sim
-      # for the rest once the player shows this frame.
-      %Floret.Live{} = live ->
-        live
-        |> Floret.Live.scene(live.initial)
+      # Draw the first state now. The playground runs the rest once the
+      # player shows this frame.
+      %Floret.Simulation{} = sim ->
+        sim
+        |> Floret.Simulation.scene(sim.initial)
         |> render(sliders)
-        |> Map.put("live", live)
+        |> Map.put("live", sim)
 
       pic ->
         render(pic, sliders)
@@ -110,7 +110,7 @@ defmodule Floret.Evaluator do
   end
 
   @doc false
-  # PROTOTYPE: shared with Floret.Sim, whose step and view run outside evaluate/3.
+  # Shared with Floret.Simulation.Runner, which runs sketch code after evaluate/3.
   def describe_error(kind, reason, stacktrace) do
     line = Enum.find_value(stacktrace, &sketch_line/1)
 
