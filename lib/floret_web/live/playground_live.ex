@@ -2,6 +2,8 @@ defmodule FloretWeb.PlaygroundLive do
   @moduledoc "Coordinates document navigation, evaluation and the two playground panels."
   use FloretWeb, :live_view
 
+  import Phoenix.LiveView, only: [push_event: 3, put_private: 3]
+
   alias Floret.Evaluator
   alias FloretWeb.Editor
   alias FloretWeb.Player
@@ -9,9 +11,19 @@ defmodule FloretWeb.PlaygroundLive do
   alias FloretWeb.Playground.Session
   alias Phoenix.LiveView.JS
 
+  # PROTOTYPE: the longest a live simulation may take for one frame.
+  @sim_limit 1_000
+
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, document: Document.initial(), session: %Session{}, route: nil, initialized: false)}
+    {:ok,
+     assign(socket,
+       document: Document.initial(),
+       session: %Session{},
+       route: nil,
+       initialized: false,
+       live: nil
+     )}
   end
 
   @impl true
@@ -29,7 +41,7 @@ defmodule FloretWeb.PlaygroundLive do
     end
   end
 
-  def update(%{page: _}, socket), do: {:ok, assign(socket, :route, nil)}
+  def update(%{page: _}, socket), do: {:ok, socket |> stop_sim() |> assign(:route, nil)}
 
   defp open_link(socket, nil), do: socket
   defp open_link(%{assigns: %{initialized: false}} = socket, document), do: assign(socket, :document, document)
@@ -90,8 +102,18 @@ defmodule FloretWeb.PlaygroundLive do
   end
 
   def handle_event("player:rendered", %{"request_id" => id}, socket) do
-    {:noreply, transition(socket, Session.rendered(socket.assigns.session, id))}
+    socket = transition(socket, Session.rendered(socket.assigns.session, id))
+    {:noreply, start_sim(socket, id)}
   end
+
+  # PROTOTYPE: each acknowledgement carries the input since the last one.
+  def handle_event("sim:ack", %{"frame" => frame} = params, %{private: %{sim: %{pid: pid}}} = socket) do
+    Floret.Sim.ack(pid, frame, params)
+    Process.send_after(self(), {:sim_watchdog, pid, frame}, @sim_limit)
+    {:noreply, socket}
+  end
+
+  def handle_event("sim:ack", _, socket), do: {:noreply, socket}
 
   def handle_event("player:error", %{"request_id" => id, "message" => message}, socket) do
     {:noreply, transition(socket, Session.render_failed(socket.assigns.session, id, message))}
@@ -99,7 +121,60 @@ defmodule FloretWeb.PlaygroundLive do
 
   @impl true
   def handle_info({:evaluated, id, result}, socket) do
+    socket = if live = result["live"], do: assign(socket, :live, {id, live}), else: socket
     {:noreply, transition(socket, Session.evaluated(socket.assigns.session, id, result))}
+  end
+
+  def handle_info({:sim_frame, pid, frame, reel, stats}, %{private: %{sim: %{pid: pid}}} = socket) do
+    {:noreply,
+     socket
+     |> put_private(:sim, %{pid: pid, frame: frame})
+     |> push_event("player:frame", %{frame: frame, reel: reel, stats: stats})}
+  end
+
+  def handle_info({:sim_alive, pid, frame}, %{private: %{sim: %{pid: pid}}} = socket) do
+    Process.send_after(self(), {:sim_watchdog, pid, frame}, @sim_limit)
+    {:noreply, put_private(socket, :sim, %{pid: pid, frame: frame})}
+  end
+
+  def handle_info({:sim_error, pid, message}, %{private: %{sim: %{pid: pid}}} = socket) do
+    {:noreply, sim_failed(socket, message)}
+  end
+
+  # A frame that never arrived means step or view is still running.
+  def handle_info({:sim_watchdog, pid, frame}, %{private: %{sim: %{pid: pid, frame: frame}}} = socket) do
+    Floret.Sim.stop(pid)
+    {:noreply, sim_failed(socket, "The simulation stopped: one frame took longer than #{@sim_limit} ms.")}
+  end
+
+  def handle_info({:DOWN, _, :process, pid, reason}, %{private: %{sim: %{pid: pid}}} = socket) do
+    {:noreply, sim_failed(socket, "The simulation exited: #{inspect(reason)}")}
+  end
+
+  def handle_info(_stale, socket), do: {:noreply, socket}
+
+  # The running simulation lives in private so its frames never re-render the page.
+  defp start_sim(%{assigns: %{live: {id, live}}} = socket, id) do
+    socket = stop_sim(socket)
+    {:ok, pid} = Floret.Sim.start(live, self())
+    Process.monitor(pid)
+    socket |> assign(:live, nil) |> put_private(:sim, %{pid: pid, frame: 0})
+  end
+
+  defp start_sim(socket, _id), do: socket
+
+  defp stop_sim(%{private: %{sim: %{pid: pid}}} = socket) do
+    Floret.Sim.stop(pid)
+    socket |> put_private(:sim, nil) |> push_event("player:frame", %{stop: true})
+  end
+
+  defp stop_sim(socket), do: socket
+
+  defp sim_failed(socket, message) do
+    socket
+    |> put_private(:sim, nil)
+    |> assign(:session, Session.sim_failed(socket.assigns.session, message))
+    |> push_event("player:frame", %{stop: true})
   end
 
   defp transition(socket, {session, action}) do
@@ -111,7 +186,7 @@ defmodule FloretWeb.PlaygroundLive do
 
       {:evaluate, id, source, values, mode} ->
         Evaluator.submit(source, values, id, mode)
-        socket
+        socket |> assign(:live, nil) |> stop_sim()
 
       {:render, payload} ->
         push_event(socket, "player:render", payload)

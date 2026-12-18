@@ -1260,6 +1260,35 @@ defmodule Floret do
   """
   defdelegate animate(pic, opts, fun), to: Motion
 
+  @doc group: "Motion"
+  @doc """
+  PROTOTYPE. Run a simulation on the BEAM while the preview plays. Pass `live: true`.
+
+  `step` turns the state and an input map into the next state. `view`
+  draws a state. The input holds `t`, `dt`, `frame`, `mouse`, `keys`,
+  `pressed` and `clicks`. Coordinates are drawing units.
+
+  ```elixir
+  # Fireflies that drift toward the pointer
+  flies = for i <- 1..40, do: %{pos: {i * 7 - 140, 0}, speed: rem(i, 7) / 7 + 0.2}
+
+  seek = fn flies, %{dt: dt, mouse: mouse} ->
+    {mx, my} = mouse || {0, 0}
+
+    for %{pos: {x, y}, speed: s} = fly <- flies do
+      %{fly | pos: {x + (mx - x) * dt * s, y + (my - y) * dt * s}}
+    end
+  end
+
+  flies
+  |> simulate(seek, fn flies ->
+    for %{pos: {x, y}} <- flies, do: circle(3) |> colored(:gold) |> move(x, y)
+  end, live: true)
+  |> show(size: {320, 200})
+  ```
+  """
+  def simulate(initial, step, view, opts \\ []), do: Floret.Live.new(initial, step, view, opts)
+
   @doc group: "Inputs and sound"
   @doc """
   Return a number from zero to one, set with a slider. Try `opacity(pic, slider(:fade))`.

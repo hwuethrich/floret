@@ -13,6 +13,11 @@ export const Player = {
       }
       this.pushEvent(this.el.dataset.onRendered, { request_id });
     });
+    // PROTOTYPE: frames of a live simulation, acknowledged with the input since the last one.
+    this.handleEvent("player:frame", payload => {
+      const ack = this.player.frame(payload);
+      if (ack) this.pushEvent("sim:ack", ack);
+    });
   },
 
   updated() {

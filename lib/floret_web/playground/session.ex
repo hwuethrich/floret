@@ -68,6 +68,9 @@ defmodule FloretWeb.Playground.Session do
   def render_failed(%{request_id: id, candidate: %Preview{}} = session, id, message), do: finish(session, message)
   def render_failed(session, _, _), do: {session, :none}
 
+  # PROTOTYPE: a live simulation failed after its first frame was shown.
+  def sim_failed(session, message), do: %{session | status: :error, error: message}
+
   defp finish(%{pending: values, preview: preview} = session, _) when is_map(values) do
     evaluate(session, preview.source, preview.revision, values, :rerun)
   end

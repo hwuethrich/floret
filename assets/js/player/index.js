@@ -1,4 +1,5 @@
 import groove from "../../audio/groove.mp3";
+import { liveInput, liveStats } from "./live.js";
 
 // asobi keeps its clock running between updates. Offset an outer loop so
 // changing its period preserves its current position in the cycle.
@@ -46,6 +47,8 @@ export function mountPlayer(preview) {
 
   stop.onclick = stopAudio;
   let previous, lastRevision, downloadUrl;
+  const input = liveInput(preview, stage);
+  const stats = liveStats(preview);
 
   // LiveView owns the label and filename. Blob URLs belong to this player.
   function sync() {
@@ -54,7 +57,35 @@ export function mountPlayer(preview) {
     else download.removeAttribute("href");
   }
 
-  function present({ reel, file, interactive, revision }) {
+  // PROTOTYPE: one frame of a live simulation. update() checks the reel
+  // itself, so skip the slider bookkeeping and the separate check in present().
+  function frame_(payload) { return frame(payload); }
+  function frame({ frame, reel, stats: beam, stop: stopped }) {
+    if (stopped) {
+      window.floretSimFrame = null;
+      input.stop();
+      stats.stop();
+      return null;
+    }
+    const start = performance.now();
+    if (player.update(reel) !== reel) throw new Error("asobi could not display this frame.");
+    const update_ms = performance.now() - start;
+    stats.record({ frame, ...beam, update_ms, bytes: window.simMeasureBytes ? JSON.stringify(reel).length : undefined });
+    return { frame, update_ms, ...input.take() };
+  }
+
+  function present({ reel, file, interactive, revision, live }) {
+    if (live) input.start(reel.view);
+    else input.stop();
+    // PROTOTYPE: transport: :direct calls this through Popcorn.JS.run and takes the input as its answer.
+    window.floretSimFrame = live ? (frame, json, beam) => {
+      if (!window.floretSimFrame) return null;
+      const start = performance.now();
+      const reel = JSON.parse(json);
+      const parse_ms = performance.now() - start;
+      const ack = frame_({ frame, reel, stats: { ...beam, parse_ms } });
+      return ack;
+    } : null;
     const checked = window.AsobiCheck.reel(reel);
     if (lastRevision !== revision) stopAudio();
     const [kind, word] = checked.scene;
@@ -75,8 +106,10 @@ export function mountPlayer(preview) {
 
   return {
     present,
+    frame,
     sync,
     destroy() {
+      input.destroy();
       stop.onclick = null;
       stopAudio();
       if (downloadUrl) URL.revokeObjectURL(downloadUrl);

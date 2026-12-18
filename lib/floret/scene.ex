@@ -8,6 +8,12 @@ defmodule Floret.Scene do
   defstruct [:picture, :view, :background, :grain, :song, screen: %{}]
   @type t :: %__MODULE__{picture: Picture.t(), view: Geometry.box()}
 
+  # PROTOTYPE: a live simulation applies the settings to every frame it draws.
+  def new(%Floret.Live{} = live, opts) do
+    _ = new(Picture.empty(), opts)
+    %{live | show: opts}
+  end
+
   def new(value, opts) do
     pic = Picture.coerce(value)
 

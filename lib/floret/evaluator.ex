@@ -78,6 +78,14 @@ defmodule Floret.Evaluator do
       %Floret.Export{picture: pic, name: name, mime: mime, data: data} ->
         Map.put(render(pic, sliders), "file", %{"name" => name, "mime" => mime, "data" => data})
 
+      # PROTOTYPE: draw the first state now. The playground starts Floret.Sim
+      # for the rest once the player shows this frame.
+      %Floret.Live{} = live ->
+        live
+        |> Floret.Live.scene(live.initial)
+        |> render(sliders)
+        |> Map.put("live", live)
+
       pic ->
         render(pic, sliders)
     end
@@ -99,6 +107,21 @@ defmodule Floret.Evaluator do
   defp render(pic, sliders) do
     {reel, summary} = Floret.Asobi.compile_with_summary(pic)
     %{"ok" => true, "summary" => summary, "reel" => reel, "sliders" => sliders}
+  end
+
+  @doc false
+  # PROTOTYPE: shared with Floret.Sim, whose step and view run outside evaluate/3.
+  def describe_error(kind, reason, stacktrace) do
+    line = Enum.find_value(stacktrace, &sketch_line/1)
+
+    case kind do
+      :error ->
+        error = Exception.normalize(:error, reason, stacktrace)
+        failure(Exception.message(error), Map.get(error, :line) || line)["message"]
+
+      _ ->
+        failure(Exception.format_banner(kind, reason), line)["message"]
+    end
   end
 
   defp failure(message, line) do
