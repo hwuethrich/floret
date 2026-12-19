@@ -29,8 +29,10 @@ defmodule FloretWeb.PlaygroundLiveTest do
     {:ok, opened} = PlaygroundLive.update(@example, socket)
     {:noreply, recovered} = PlaygroundLive.handle_event("editor:ready", %{"restored" => true}, opened)
     {:ok, hidden} = PlaygroundLive.update(@home, recovered)
+    # Leaving restores a full-screen preview. Events pile up here without a render.
+    assert Utils.get_push_events(hidden) == [["player:collapse", %{}]]
     {:ok, returned} = PlaygroundLive.update(put_in(@example.params["ref"], "share"), hidden)
-    assert Utils.get_push_events(returned) == []
+    assert Utils.get_push_events(returned) == Utils.get_push_events(hidden)
     assert returned.assigns.session.status == :ready
     refute_receive {:evaluated, _, _}
 
@@ -38,8 +40,9 @@ defmodule FloretWeb.PlaygroundLiveTest do
     {:ok, hidden} = PlaygroundLive.update(@home, draft)
     {:ok, reopened} = PlaygroundLive.update(@example, hidden)
 
-    assert [["editor:load", %{source: source, example: :paper_butterfly, origin: :link}]] =
-             Utils.get_push_events(reopened)
+    events = Utils.get_push_events(reopened)
+    assert Enum.drop(events, -1) == Utils.get_push_events(hidden)
+    assert ["editor:load", %{source: source, example: :paper_butterfly, origin: :link}] = List.last(events)
 
     assert source == opened.assigns.document.source
     assert_receive {:evaluated, 1, %{"ok" => true}}, 1_000

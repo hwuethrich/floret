@@ -46,10 +46,31 @@ defmodule FloretWeb.Player do
           <.icon name="tabler-player-stop-filled" class="size-4" />
           <span id="audio-label">Stop audio</span>
         </button>
+        <%!-- A sketch run from the examples page opens as an overlay. Closing it goes back there. --%>
+        <button
+          id="edit-code"
+          type="button"
+          class="group hidden hover:bg-white/10 in-[[data-overlay]]:flex [#stop-audio[hidden]+&]:ml-auto"
+          phx-click={
+            @on_collapse |> JS.remove_attribute("data-overlay", to: "##{@id}") |> collapse(@id)
+          }
+        >
+          <.icon name="tabler-code" class="size-5 text-hint group-hover:text-white" /> Edit code
+        </button>
+        <button
+          id="close-preview"
+          type="button"
+          class="group hidden hover:bg-white/10 in-[[data-overlay]]:flex"
+          aria-label="Close"
+          title="Close"
+          phx-click={collapse(@on_collapse, @id)}
+        >
+          <.icon name="tabler-x" class="size-5 text-hint group-hover:text-white" />
+        </button>
         <button
           id="expand"
           type="button"
-          class="group hover:bg-white/10"
+          class="group hover:bg-white/10 in-[[data-overlay]]:hidden"
           aria-label="Expand preview"
           title="Expand preview"
           phx-click={toggle(@on_toggle, @id)}
@@ -117,7 +138,7 @@ defmodule FloretWeb.Player do
   defp collapse(js, id) do
     js
     |> JS.remove_class("expanded", to: "##{id}")
-    |> JS.set_attribute({"aria-label", "Expand preview"})
-    |> JS.set_attribute({"title", "Expand preview"})
+    |> JS.set_attribute({"aria-label", "Expand preview"}, to: "#expand")
+    |> JS.set_attribute({"title", "Expand preview"}, to: "#expand")
   end
 end

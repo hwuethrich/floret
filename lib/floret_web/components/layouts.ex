@@ -13,7 +13,7 @@ defmodule FloretWeb.Layouts do
 
   def version, do: @version
 
-  attr :page, :atom, required: true, values: [:home, :playground]
+  attr :page, :atom, required: true, values: [:home, :examples, :playground]
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -29,7 +29,7 @@ defmodule FloretWeb.Layouts do
         aria-label="Floret home"
       >
         <img class="max-tablet:size-7.25" src={mark()} width="36" height="36" alt="" />
-        <span class="max-[360px]:hidden">Floret</span>
+        <span class="max-xs:hidden">Floret</span>
       </.link>
       <a
         href={"https://github.com/hwuethrich/floret/releases/tag/v#{version()}"}
@@ -44,6 +44,13 @@ defmodule FloretWeb.Layouts do
         class="ml-auto flex items-center gap-2.25 text-[12px] text-[#454454] xs:text-[13px] sm:gap-3.75 tablet:gap-[clamp(18px,2.6vw,34px)] tablet:text-[14px]"
         aria-label="Floret"
       >
+        <.link
+          patch={Router.examples_path()}
+          aria-current={if @page == :examples, do: "page"}
+          class="examples-link inline-flex items-center gap-1 py-3 font-[560] text-inherit no-underline hover:text-berry aria-[current=page]:text-berry"
+        >
+          Examples
+        </.link>
         <a
           href={Router.learn_path()}
           target="_blank"
@@ -76,11 +83,13 @@ defmodule FloretWeb.Layouts do
           <span class="max-compact:hidden">GitHub</span>
         </a>
         <.link
-          :if={@page == :home}
-          class="launch-link inline-flex items-center gap-[.55em] rounded-full bg-forest p-2.5 font-[560] text-white no-underline hover:bg-berry xs:px-3.5 tablet:px-5 tablet:py-3.25"
+          :if={@page != :playground}
+          class="launch-link inline-flex items-center gap-[.55em] rounded-full bg-forest p-2.5 font-[560] whitespace-nowrap text-white no-underline hover:bg-berry xs:px-3.5 tablet:px-5 tablet:py-3.25"
           patch={Router.playground_path()}
         >
-          Open playground <.icon class="max-tablet:hidden" name="tabler-arrow-right" />
+          <span class="max-compact:hidden">Open playground</span>
+          <span class="compact:hidden">Playground</span>
+          <.icon class="max-tablet:hidden" name="tabler-arrow-right" />
         </.link>
       </nav>
     </header>
