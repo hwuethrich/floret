@@ -29,19 +29,19 @@ defmodule FloretWeb.Layouts do
         aria-label="Floret home"
       >
         <img class="max-tablet:size-7.25" src={mark()} width="36" height="36" alt="" />
-        <span class="max-xs:hidden">Floret</span>
+        <span class="max-sm:hidden">Floret</span>
       </.link>
       <a
         href={"https://github.com/hwuethrich/floret/releases/tag/v#{version()}"}
         target="_blank"
         rel="noopener"
         title="Open the release notes in a new tab"
-        class="version ml-1.5 self-center rounded-full border border-current/25 px-1.5 py-0.5 text-[11px] leading-none font-[560] text-muted tabular-nums no-underline hover:text-berry max-compact:hidden tablet:ml-2.5 tablet:text-[12px]"
+        class="version ml-1.5 self-center rounded-full border border-current/25 px-1.5 py-0.5 text-[11px] leading-none font-[560] text-muted tabular-nums no-underline hover:text-berry max-desktop:hidden tablet:ml-2.5 tablet:text-[12px]"
       >
         v{version()}
       </a>
       <nav
-        class="ml-auto flex items-center gap-2.25 text-[12px] text-[#454454] xs:text-[13px] sm:gap-3.75 tablet:gap-[clamp(18px,2.6vw,34px)] tablet:text-[14px]"
+        class="ml-auto flex items-center gap-2.25 text-[12px] whitespace-nowrap text-[#454454] xs:text-[13px] compact:gap-3.75 tablet:gap-[clamp(18px,2.6vw,34px)] tablet:text-[14px]"
         aria-label="Floret"
       >
         <.link
@@ -58,7 +58,7 @@ defmodule FloretWeb.Layouts do
           title="Open Learn in a new tab"
           class="inline-flex items-center gap-1 py-3 font-[560] text-inherit no-underline hover:text-berry"
         >
-          Learn <.icon name="tabler-arrow-up-right" class="size-[1.1em] max-sm:hidden" />
+          Learn <.icon name="tabler-arrow-up-right" class="size-[1.1em] max-desktop:hidden" />
         </a>
         <a
           href={Router.docs_path()}
@@ -68,8 +68,8 @@ defmodule FloretWeb.Layouts do
           title="Open API docs in a new tab"
           class="inline-flex items-center gap-1 py-3 font-[560] text-inherit no-underline hover:text-berry"
         >
-          <span>API<span class="max-sm:hidden"> docs</span></span>
-          <.icon name="tabler-arrow-up-right" class="size-[1.1em] max-sm:hidden" />
+          <span>API<span class="max-compact:hidden"> docs</span></span>
+          <.icon name="tabler-arrow-up-right" class="size-[1.1em] max-desktop:hidden" />
         </a>
         <a
           href="https://github.com/hwuethrich/floret"
@@ -77,10 +77,10 @@ defmodule FloretWeb.Layouts do
           rel="noopener"
           aria-label="GitHub"
           title="Open Floret on GitHub in a new tab"
-          class="inline-flex min-w-6 items-center justify-center gap-1.5 py-3 font-[560] text-inherit no-underline hover:text-berry"
+          class="inline-flex min-w-6 items-center justify-center gap-1.5 py-3 font-[560] text-inherit no-underline hover:text-berry max-xs:hidden"
         >
           <.icon name="tabler-brand-github-filled" />
-          <span class="max-compact:hidden">GitHub</span>
+          <span class="max-tablet:hidden">GitHub</span>
         </a>
         <.link
           :if={@page != :playground}
@@ -89,7 +89,7 @@ defmodule FloretWeb.Layouts do
         >
           <span class="max-compact:hidden">Open playground</span>
           <span class="compact:hidden">Playground</span>
-          <.icon class="max-tablet:hidden" name="tabler-arrow-right" />
+          <.icon class="max-desktop:hidden" name="tabler-arrow-right" />
         </.link>
       </nav>
     </header>
