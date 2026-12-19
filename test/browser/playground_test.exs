@@ -1120,6 +1120,9 @@ defmodule FloretWeb.Browser.PlaygroundTest do
 
     Page.click!(page, "#masthead .wordmark")
     Page.click!(page, "#gallery-cta")
+    page |> Page.locator("#example-grid") |> Locator.wait_for!()
+    assert Page.url(page) =~ ~r|/examples$|
+    Page.click!(page, "#examples-masthead .launch-link")
     Locator.wait_for!(source)
     assert renders(page) == 3
 

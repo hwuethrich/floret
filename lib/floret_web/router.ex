@@ -1,6 +1,6 @@
 defmodule FloretWeb.Router do
   @moduledoc """
-  Static routes for the main LocalLiveView. Both pages share the same
+  Static routes for the main LocalLiveView. All pages share the same
   parent directory, so links also work under a GitHub project prefix.
   """
 
@@ -16,12 +16,14 @@ defmodule FloretWeb.Router do
   defp page(path) do
     case Path.basename(path || "/") do
       "playground" -> :playground
+      "examples" -> :examples
       _ -> :home
     end
   end
 
   def home_path, do: "./"
   def playground_path, do: "playground"
+  def examples_path, do: "examples"
 
   def playground_path(route, load) do
     params = Map.delete(route.params, "load")
@@ -35,6 +37,9 @@ defmodule FloretWeb.Router do
   def docs_path, do: "doc/index.html"
 
   def example_path(id), do: playground_path() <> "?load=example:" <> URI.encode_www_form(id)
+
+  @doc "Opens a bundled example with the preview expanded to fill the window."
+  def run_path(id), do: example_path(id) <> "&expand=1"
 
   def demo_path(%{name: name, values: values}) do
     playground_path() <> "?load=#{name}:#{Enum.join(values, ",")}"

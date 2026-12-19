@@ -13,10 +13,37 @@ import { Editor } from "./hooks/editor.js";
 import { Player } from "./hooks/player.js";
 import { SketchControls } from "./hooks/sliders.js";
 
+// LocalLiveView writes history entries without state, so save the scroll
+// position in the current entry here. Back and Forward return to an entry
+// with its position. A link creates a new entry and starts at the top.
 const Navigation = {
   mounted() {
     document.querySelector("link[rel=icon]").href = this.el.dataset.mark;
+    this.controls = new AbortController();
+    const { signal } = this.controls;
+    // Browsers limit how often a page may replace history state.
+    let timer;
+    window.addEventListener("scroll", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => this.saveScroll(), 150);
+    }, { passive: true, signal });
+    // Save a position right before a click can navigate away from it.
+    document.addEventListener("click", () => {
+      clearTimeout(timer);
+      this.saveScroll();
+    }, { capture: true, signal });
     this.syncPage(false);
+  },
+
+  destroyed() {
+    this.controls.abort();
+  },
+
+  // Only while the page that scrolled is still shown, so a late timer never
+  // writes into the entry of the next page.
+  saveScroll() {
+    if (this.el.dataset.page !== this.page) return;
+    history.replaceState({ ...history.state, scroll: window.scrollY }, "", location.href);
   },
 
   updated() {
@@ -29,23 +56,26 @@ const Navigation = {
     this.page = page;
     document.title = {
       home: "Floret",
-      playground: "Floret · Elixir playground"
+      examples: "Floret · Examples",
+      playground: "Floret · Playground"
     }[page];
     if (focus) {
       this.el.querySelector("#" + page + "-page").focus({ preventScroll: true });
-      window.scrollTo(0, 0);
+      window.scrollTo(0, history.state?.scroll ?? 0);
     }
   }
 };
 
-// Static hosts serve a directory index at playground/. Keep both LiveView
-// routes at the same level so their relative links resolve identically.
-function normalizePlaygroundPath() {
+// Static hosts serve a directory index at playground/ and examples/. Keep all
+// LiveView routes at the same level so their relative links resolve identically.
+function normalizePagePath() {
   const url = new URL(location.href);
-  const playground = new URL("../playground", import.meta.url).pathname;
-  if (url.pathname === playground + "/" || url.pathname === playground + "/index.html") {
-    url.pathname = playground;
-    history.replaceState(history.state, "", url);
+  for (const name of ["playground", "examples"]) {
+    const page = new URL("../" + name, import.meta.url).pathname;
+    if (url.pathname === page + "/" || url.pathname === page + "/index.html") {
+      url.pathname = page;
+      history.replaceState(history.state, "", url);
+    }
   }
 }
 
@@ -74,7 +104,7 @@ async function isolatePage() {
 async function boot() {
   if (!window.crossOriginIsolated) return isolatePage();
   if (typeof SharedArrayBuffer === "undefined") throw new Error("This browser needs SharedArrayBuffer support.");
-  normalizePlaygroundPath();
+  normalizePagePath();
   // LocalLiveView routes this page's channels to Popcorn inside the worker.
   const hooks = { Editor, Player, SketchControls, Navigation, Bloom, Garden, Snippet, MotionPreview };
   const live = new LiveSocket("/live", Socket, { hooks });

@@ -36,6 +36,8 @@ defmodule FloretWeb.PlaygroundLive do
     %{route: previous, document: document} = socket.assigns
     socket = socket |> assign(:route, route) |> resume_sim()
 
+    socket = if is_nil(previous), do: expand(socket, route), else: socket
+
     if is_nil(previous) and load != document.load do
       {:ok, open_link(socket, Document.open(load))}
     else
@@ -45,7 +47,26 @@ defmodule FloretWeb.PlaygroundLive do
 
   # Leaving the playground pauses a simulation: its acknowledgements wait
   # until the playground is back.
-  def update(%{page: _}, socket), do: {:ok, assign(socket, :route, nil)}
+  # It also leaves full screen, so only Run on the examples page opens it.
+  def update(%{page: _}, %{assigns: %{route: nil}} = socket), do: {:ok, socket}
+
+  def update(%{page: _}, socket) do
+    {:ok, socket |> assign(:route, nil) |> push_event("player:collapse", %{})}
+  end
+
+  # Run on the examples page fills the window with the preview. Closing it
+  # there goes back to the examples. The parameter is dropped so that a
+  # reload or a later edit shows the editor again.
+  defp expand(socket, %{params: %{"expand" => _} = params} = route) do
+    route = %{route | params: Map.delete(params, "expand")}
+
+    socket
+    |> assign(:route, route)
+    |> push_event("player:expand", %{overlay: route[:from] == :examples})
+    |> push_patch(to: Router.playground_path(route, params["load"]), replace: true)
+  end
+
+  defp expand(socket, _route), do: socket
 
   defp open_link(socket, nil), do: socket
   defp open_link(%{assigns: %{initialized: false}} = socket, document), do: assign(socket, :document, document)

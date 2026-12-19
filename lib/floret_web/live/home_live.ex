@@ -257,9 +257,9 @@ defmodule FloretWeb.HomeLive do
         <.link
           id="gallery-cta"
           class="inline-flex items-center gap-[.55em] rounded-full bg-forest px-6 py-3.5 text-[17px] font-[560] text-white no-underline hover:bg-berry"
-          patch={Router.playground_path()}
+          patch={Router.examples_path()}
         >
-          Try all {Gallery.count()} in the playground <.icon name="tabler-arrow-right" />
+          Browse all {Gallery.count()} examples <.icon name="tabler-arrow-right" />
         </.link>
       </div>
     </section>
