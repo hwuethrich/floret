@@ -18,7 +18,7 @@ var ROOM = 16; // layers in use: ROOM canvases' pixels
 var SMALL = 4; // the fallback blurs a copy made small enough to blur by SMALL pixels
 var GENERIC = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-.*)$/;
 var CMDS = ["moveTo", "lineTo", "bezierCurveTo", "quadraticCurveTo", "closePath"], ARGS = [2, 2, 6, 4, 0];
-var POOLS = [[], []], POOL, M = new Float64Array(6), BOX = [0, 0, 0, 0], HOME = { ox: 0, oy: 0 }, BLACK = "rgba(0,0,0,1)", NONE = Object.freeze([]), HC, tile, filterBlurs;
+var POOLS = [[], []], POOL, M = new Float64Array(6), BOX = [0, 0, 0, 0, 0], HOME = { ox: 0, oy: 0 }, BLACK = "rgba(0,0,0,1)", NONE = Object.freeze([]), HC, tile, filterBlurs;
 var CALM = global.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
 
 // ---- prepare: the reel's tables, and its scene as nodes { k: kind, ... }
@@ -58,7 +58,7 @@ Picture.prototype.compile = function (n, R) {
     case "word":
       lengthen(p, R, o.every);
       r = { k: WORD, o: o, every: o.every, delay: o.delay || 0, peak: o.peak, n: p.compile(n[2], null), box: corners(n[3]) };
-      if (o.is === "fade" || o.is === "flash") { r.simple = simple(p, r.n); r.lay = { k: LOOK, n: r.n, alpha: 1, fx: [] }; }
+      if (o.is === "fade" || o.is === "flash") { r.simple = simple(p, r.n); r.lay = { k: LOOK, n: r.n, alpha: 1, fx: [], pass: !!lone(r.n) }; }
       if (o.is === "shift_color") r.C = [o.from, o.to, ...o.more || []].map((k) => ends(p, p.reel.colors[k]));
       return r;
   }
@@ -66,6 +66,10 @@ Picture.prototype.compile = function (n, R) {
     fx: (o.effects || []).map((x) => (x[0] === "clip" || x[0] === "tile" ? [x[0], p.compile(x[1], R)] : x)) };
   // Floret: trails of a single shape can use the same direct alpha as a fade.
   r.simple = r.alpha < 1 && !r.sheet && !r.blend && !r.fx.length && simple(p, r.n);
+  // Floret: a gradient sheet on one shape filled in one colour is that shape filled with the gradient.
+  if (r.sheet && !r.blend && !r.fx.length) r.fa = sheeted(p, r.n);
+  // Floret: a look of only alpha or a blend around a lone look draws no layer of its own.
+  r.pass = !r.sheet && !r.fx.length && !!lone(r.n);
   return r;
 };
 
@@ -103,6 +107,23 @@ function simple(p, n) {
   while (n.k === MOVE || n.k === WORD || n.k === REACT || n.k === LATER) n = n.n;
   var l = n.k === DRAW && p.looks[n.l];
   return !!l && p.shapes[n.s][0] !== "text" && (l.f === null) !== (l.s === null) && typeof (l.f === null ? l.s : l.f) !== "number";
+}
+
+// Floret: the alpha of the colour that fills shape n alone (a mask the sheet
+// shows through), or undefined when n is not one such shape.
+function sheeted(p, n) {
+  var l = n.k === DRAW && p.reel.looks[n.l];
+  if (!l || p.shapes[n.s][0] === "text" || !(l.fill >= 0) || p.looks[n.l].s !== null) return undefined;
+  return +p.reel.colors[l.fill][3];
+}
+
+// Floret: the look that is all of n (through moves, words, reacts and laters),
+// drawn on a layer of its own; null when there is none. A layer drawn alone on
+// a clear one comes out the same whatever its blend, so the look around it can
+// draw it in its place: with the outer blend and both alphas.
+function lone(n) {
+  while (n.k === MOVE || n.k === LATER || n.k === REACT || n.k === WORD) n = n.n;
+  return n.k === LOOK && !n.op && !n.simple && n.fa === undefined ? n : null;
 }
 
 // Marks p.moving and each react's length (the longest every it drives; a
@@ -296,7 +317,7 @@ function home(t) { t.ctx.setTransform(1, 0, 0, 1, 0, 0); t.flat = true; }
 function mode(t, op) { t.ctx.globalCompositeOperation = op; }
 
 // The walk's state at the scene.
-function start(p) { p.lag = p.rl = 0; p.rd = -1; p.al = 1; p.sh = BLACK; p.fr = null; p.win = p.got = false; p.stack.length = 0; }
+function start(p) { p.lag = p.rl = 0; p.rd = -1; p.al = 1; p.sh = BLACK; p.fr = null; p.win = p.got = false; p.stack.length = 0; p.pa = undefined; }
 
 Picture.prototype.draw = function (ctx, width, height, options) {
   var p = this, o = options || {}, v = o.view || p.view, w = p.view, K = p.K, dv = o.drive, i, at;
@@ -350,6 +371,7 @@ function walk(p, n, a, b, c, d, e, f, t) {
     a * n.e + c * n.f + e, b * n.e + d * n.f + f, t);
   if (k === GROUP) { for (q = n.list, i = q.length; i-- && !p.got; ) walk(p, q[t ? q.length - 1 - i : i], a, b, c, d, e, f, t); return; }
   if (k === LOOK && n.simple) return alpha(p, n, n.alpha, a, b, c, d, e, f, t);
+  if (k === LOOK && t && n.fa !== undefined) return sheet(p, n, a, b, c, d, e, f, t);
   if (k === LOOK) return look(p, n, a, b, c, d, e, f, t);
   if (k === WORD) return word(p, n, a, b, c, d, e, f, t);
   if (k === LATER) { s = p.lag; p.lag = s + n.s; walk(p, n.n, a, b, c, d, e, f, t); p.lag = s; return; }
@@ -404,6 +426,31 @@ function shape(p, n, a, b, c, d, e, f, t) {
     if (path === true) ctx.strokeRect(r, sh[2], sh[3], sh[4]);
     else ctx.stroke(path);
   }
+}
+
+// Floret: shape n.n filled with n's sheet, without the layer look would draw
+// it on. The gradient lies under the look's matrix, so the shape's own matrix
+// goes into its outline, made once. Cut to the sheet, as on the layer: where
+// the two meet, an edge pixel is covered by both (as SVG's mask is).
+function sheet(p, n, a, b, c, d, e, f, t) {
+  var s = n.n, ctx = t.ctx, P = s.P, g = n.sheet, ga = p.al * n.alpha * n.fa;
+  if (!under(s, a, b, c, d, e, f, t) || !(ga > 0)) return;
+  if (!P) {
+    P = p.path(s.s);
+    if (s.a !== 1 || s.b || s.c || s.d !== 1 || s.e || s.f) { (s.P = new Path2D()).addPath(P, { a: s.a, b: s.b, c: s.c, d: s.d, e: s.e, f: s.f }); s.P.rule = P.rule; P = s.P; }
+    else s.P = P = p.shapes[s.s][0] === "rect" || P; // a rect where it is: fillRect, as shape draws it
+  }
+  ctx.setTransform(a, b, c, d, e - t.ox, f - t.oy);
+  t.flat = false;
+  if (t.ga !== ga) ctx.globalAlpha = t.ga = ga;
+  fill(p, t, g[0]);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(g[1], g[2], g[3], g[4]);
+  ctx.clip();
+  if (P === true) ctx.fillRect((P = p.shapes[s.s])[1], P[2], P[3], P[4]);
+  else ctx.fill(P, P.rule);
+  ctx.restore(); // to the transform, alpha and fill t holds
 }
 
 function fill(p, t, v) {
@@ -521,13 +568,20 @@ function release(p, L) { p.room += L.w * L.h; POOL.push(L); return null; }
 // A layer for box (under the matrix; null: anywhere) cut to the canvas grown by
 // more pixels, or as far as the layer around it, at most a quarter of the longer side.
 function layer(p, box, more, a, b, c, d, e, f) {
-  var q = BOX, m = Math.min(Math.max(more, p.m), Math.max(p.W, p.H) / 4), x, y, w, h, L;
+  var q = area(p, box, more, a, b, c, d, e, f), L;
+  if (q[2] > 0 && q[3] > 0 && (L = acquire(p, q[0], q[1], q[2], q[3]))) L.m = q[4];
+  return L || null;
+}
+
+// Where layer puts that layer: its x, y, w, h and the margin m, in BOX.
+function area(p, box, more, a, b, c, d, e, f) {
+  var q = BOX, m = Math.min(Math.max(more, p.m), Math.max(p.W, p.H) / 4), x, y;
   q[0] = q[1] = box ? Infinity : -Infinity; q[2] = q[3] = -q[0];
   if (box) spread(q, box, a, b, c, d, e, f);
   x = Math.floor(Math.max(q[0], -m)); y = Math.floor(Math.max(q[1], -m));
-  w = Math.ceil(Math.min(q[2], p.W + m)) - x; h = Math.ceil(Math.min(q[3], p.H + m)) - y;
-  if (w > 0 && h > 0 && (L = acquire(p, x, y, w, h))) L.m = m;
-  return L || null;
+  q[2] = Math.ceil(Math.min(q[2], p.W + m)) - x; q[3] = Math.ceil(Math.min(q[3], p.H + m)) - y;
+  q[0] = x; q[1] = y; q[4] = m;
+  return q;
 }
 
 // Copies layer L onto T where it lies on the canvas.
@@ -551,7 +605,16 @@ function look(p, n, a, b, c, d, e, f, t) {
     more += x[0] === "shadow" ? 3 * x[3] + Math.abs(x[1]) + Math.abs(x[2]) : x[0] === "glow" || x[0] === "blur" ? 3 * x[1] : 0;
   }
   if (!t) return walk(p, n.n, a, b, c, d, e, f, t);
-  L = layer(p, bounds(p, n), more * Math.sqrt(a * a + b * b + c * c + d * d), a, b, c, d, e, f);
+  if (n.pass) return pass(p, n, a, b, c, d, e, f, t);
+  var pa = p.pa, pb = p.pb; // Floret: what a look around this one passed down
+  p.pa = undefined;
+  if (pa !== undefined) alpha *= pa;
+  more *= Math.sqrt(a * a + b * b + c * c + d * d);
+  if (fx.length === 1 && fx[0][0] === "blur" && !n.sheet && p.filter) { // Floret
+    x = Math.min(fx[0][1] * Math.sqrt(Math.abs(a * d - b * c)), p.far) || 0;
+    if (x > 1.5 * SMALL) return blurry(p, n, x, more, alpha, pa === undefined ? n.blend : pb, a, b, c, d, e, f, t);
+  }
+  L = layer(p, bounds(p, n), more, a, b, c, d, e, f);
   if (!L) return;
   p.m = L.m;
   if (n.op) mode(L, L.op = n.op);
@@ -569,10 +632,44 @@ function look(p, n, a, b, c, d, e, f, t) {
   p.m = keep;
   if (!L) return;
   home(t);
-  t.ctx.globalAlpha = alpha; mode(t, n.blend || t.op);
+  t.ctx.globalAlpha = alpha; mode(t, (pa === undefined ? n.blend : pb) || t.op);
   copy(t, L);
   t.ctx.globalAlpha = t.ga = 1; mode(t, t.op);
   release(p, L);
+}
+
+// Floret: look n, which only blurs, by sd pixels: drawn 1/s the size, so that the
+// blur is SMALL pixels (as soften blurs), then drawn back s times the size. What is
+// blurred needs no more pixels, and where the canvas draws on the CPU (Firefox),
+// each pixel costs.
+function blurry(p, n, sd, more, alpha, blend, a, b, c, d, e, f, t) {
+  var q = area(p, bounds(p, n), more, a, b, c, d, e, f), x = q[0], y = q[1], s = sd / SMALL, keep = p.m, L, O, w, h;
+  if (!(q[2] > 0 && q[3] > 0)) return;
+  w = Math.ceil(q[2] / s) + 2; h = Math.ceil(q[3] / s) + 2;
+  if (!(L = acquire(p, 0, 0, w, h))) return;
+  p.m = q[4] / s;
+  walk(p, n.n, a / s, b / s, c / s, d / s, (e - x) / s, (f - y) / s, L);
+  p.m = keep;
+  if (!(O = acquire(p, 0, 0, w, h))) return release(p, L);
+  O.ctx.filter = "blur(" + SMALL + "px)";
+  copy(O, L);
+  O.ctx.filter = "none";
+  release(p, L);
+  home(t);
+  t.ctx.globalAlpha = alpha; mode(t, blend || t.op);
+  t.ctx.drawImage(O.canvas, 0, 0, w, h, x - t.ox, y - t.oy, w * s, h * s);
+  t.ctx.globalAlpha = t.ga = 1; mode(t, t.op);
+  release(p, O);
+}
+
+// Floret: look n, all of which is one look, passes its alpha and blend down to it
+// (the outermost blend: inner ones blend with a clear layer).
+function pass(p, n, a, b, c, d, e, f, t) {
+  var pa = p.pa, pb = p.pb;
+  if (pa === undefined) p.pb = n.blend;
+  p.pa = (pa === undefined ? 1 : pa) * n.alpha;
+  walk(p, n.n, a, b, c, d, e, f, t);
+  p.pa = pa; p.pb = pb;
 }
 
 // A window of one shape that is not words (or any): the canvas cuts with its outline.
@@ -609,16 +706,26 @@ function effect(p, x, L, a, b, c, d, e, f) {
       o.shadowOffsetY = shadow ? clamp(b * x[1] + d * x[2], p.far) : 0;
       o.drawImage(L.canvas, 0, 0, L.w, L.h, -off, 0, L.w, L.h);
       o.shadowColor = "rgba(0,0,0,0)";
-    } else if (p.filter) {
-      o.filter = "blur(" + sd + "px)";
-      copy(O, L);
-      o.filter = "none";
-    } else soften(p, O, L, sd);
+    } else if (p.filter) shrunk(p, O, L, sd);
+    else soften(p, O, L, sd);
     if (kind === "glow") copy(O, O); // SVG's glow merges the blur twice, then the picture
     if (kind !== "blur") copy(O, L);
   }
   release(p, L);
   return O;
+}
+
+// Floret: L blurred by sd into O with the canvas's filter. A wide blur blurs a copy
+// small enough to blur by SMALL pixels, as soften does: where the canvas blurs on
+// the CPU (Firefox), a blur's cost grows with its pixels.
+function shrunk(p, O, L, sd) {
+  var s = sd / SMALL, S = s > 2 && acquire(p, 0, 0, Math.ceil(L.w / s) + 2, Math.ceil(L.h / s) + 2), o = (S || O).ctx;
+  if (!S) s = 1;
+  o.imageSmoothingQuality = "high";
+  o.filter = "blur(" + sd / s + "px)";
+  o.drawImage(L.canvas, 0, 0, L.w, L.h, 0, 0, L.w / s, L.h / s);
+  o.filter = "none";
+  if (S) { O.ctx.imageSmoothingQuality = "high"; O.ctx.drawImage(S.canvas, 0, 0, L.w / s, L.h / s, 0, 0, L.w, L.h); release(p, S); }
 }
 
 function clamp(v, m) { return v > m ? m : v < -m ? -m : v || 0; }
