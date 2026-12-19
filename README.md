@@ -34,7 +34,7 @@ petal(32, 14)
 
 ## Explore the 40 sketches
 
-Browse them on the [examples page](https://floret.5px.ch/examples). Search by name or by a function such as `orbit`, and filter by feature (animation, interactive, sliders, sound, simulation) and difficulty. **Run** opens a sketch full screen. **Open in playground** shows its code. In the playground, the filename dropdown above the editor lists the same sketches. Choose **Restore my sketch** to return to your edits.
+Browse them on the [examples page](https://floret.5px.ch/examples). Search by name or by a function such as `orbit`, and filter by feature (animation, interactive, sliders, sound, simulation) and difficulty. Click a thumbnail to play the sketch full screen, or the `</>` icon after its title to open its code in the playground. In the playground, the filename dropdown above the editor lists the same sketches. Choose **Restore my sketch** to return to your edits.
 
 - **Getting started** — Combine two rotations in [Comet tails](https://floret.5px.ch/playground?load=example:comet_tails).
 - **Generative art** — Change the frequency in [Chladni plates](https://floret.5px.ch/playground?load=example:chladni_plates) to rearrange thousands of grains.

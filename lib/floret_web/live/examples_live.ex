@@ -165,12 +165,10 @@ defmodule FloretWeb.ExamplesLive do
   defp card(assigns) do
     ~H"""
     <li id={"example-#{@example.id}"} class="flex min-w-0 flex-col" hidden={@hidden}>
-      <%!-- The Run button below repeats this link for keyboards and screen readers. --%>
       <.link
-        class="group relative block rounded-xl"
+        class="run-example group relative block rounded-xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
         patch={Router.run_path(Atom.to_string(@example.id))}
-        tabindex="-1"
-        aria-hidden="true"
+        aria-label={"Run #{@example.label}"}
       >
         <img
           class="block aspect-video h-auto w-full rounded-xl ring-1 ring-[#1f241f14]"
@@ -185,7 +183,17 @@ defmodule FloretWeb.ExamplesLive do
         </span>
       </.link>
       <div class="mt-3 flex items-baseline justify-between gap-3">
-        <h2 class="m-0 text-[18px] leading-[1.3] font-[620]">{@example.label}</h2>
+        <h2 class="m-0 text-[18px] leading-[1.3] font-[620]">
+          {@example.label}
+          <.link
+            class="open-example ml-0.5 inline-grid size-7 place-content-center rounded-full align-[-5px] text-berry-dark no-underline hover:bg-blush focus-visible:outline-3 focus-visible:outline-focus"
+            patch={Router.example_path(Atom.to_string(@example.id))}
+            aria-label={"Open #{@example.label} in the playground"}
+            title="Open in playground"
+          >
+            <.icon name="tabler-code" class="size-4.5" />
+          </.link>
+        </h2>
         <span
           class="flex shrink-0 items-center gap-1.5 text-[13px] text-muted"
           title={level_label(@example.level)}
@@ -206,22 +214,6 @@ defmodule FloretWeb.ExamplesLive do
           {feature_label(feature)}
         </li>
       </ul>
-      <div class="mt-auto flex flex-wrap items-center gap-1 pt-3">
-        <.link
-          class="run-example inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-[14px] font-[560] text-white no-underline hover:bg-berry"
-          patch={Router.run_path(Atom.to_string(@example.id))}
-          aria-label={"Run #{@example.label}"}
-        >
-          <.icon name="tabler-player-play-filled" class="size-4" /> Run
-        </.link>
-        <.link
-          class="open-example inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] font-[560] text-berry-dark no-underline hover:bg-blush"
-          patch={Router.example_path(Atom.to_string(@example.id))}
-          aria-label={"Open #{@example.label} in the playground"}
-        >
-          <.icon name="tabler-code" class="size-4" /> Open in playground
-        </.link>
-      </div>
     </li>
     """
   end
